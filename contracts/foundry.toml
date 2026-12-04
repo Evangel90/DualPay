@@ -17,3 +17,7 @@ runs = 512
 
 [rpc_endpoints]
 aevum = "https://rpc-test.qday.info"
+
+[lint]
+# Expiry checks compare against block.timestamp by design; minute-level drift is harmless here.
+exclude_lints = ["block-timestamp"]
