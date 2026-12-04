@@ -265,6 +265,26 @@ contract AgentWalletTest is RouterFixture {
         assertEq(wallet.balance(), 1_000_000_000 - 5_000_000 - 100_000_000);
     }
 
+    function test_allowlistIsEnumerableAndDeduplicated() public {
+        address third = makeAddr("third");
+        vm.startPrank(walletOwner);
+        wallet.setMerchantAllowed(merchant, true); // already allowed: no duplicate
+        wallet.setMerchantAllowed(otherMerchant, true);
+        wallet.setMerchantAllowed(third, true);
+        assertEq(wallet.allowedMerchants().length, 3);
+
+        wallet.setMerchantAllowed(merchant, false);
+        wallet.setMerchantAllowed(merchant, false); // already removed: no-op
+        vm.stopPrank();
+
+        address[] memory list = wallet.allowedMerchants();
+        assertEq(list.length, 2);
+        assertTrue(list[0] != merchant && list[1] != merchant);
+        assertFalse(wallet.isMerchantAllowed(merchant));
+        assertTrue(wallet.isMerchantAllowed(otherMerchant));
+        assertTrue(wallet.isMerchantAllowed(third));
+    }
+
     // --------------------------------------------------------------- fuzz
 
     function testFuzz_capAndAllowlist(uint256 amount, bool allowed) public {

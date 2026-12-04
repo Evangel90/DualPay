@@ -40,6 +40,8 @@ contract AgentWallet is EIP712 {
     bool public revoked;
 
     mapping(address merchant => bool) public isMerchantAllowed;
+    /// @dev Enumerable copy of the allowlist, so it can be read without scanning events.
+    address[] private _merchants;
     Bucket[BUCKETS] private _buckets;
 
     event AgentPayment(bytes32 indexed invoiceId, address indexed merchant, uint256 amount);
@@ -87,8 +89,7 @@ contract AgentWallet is EIP712 {
         emit AgentChanged(agent_);
         emit LimitsChanged(perPaymentCap_, dailyLimit_, expiresAt_);
         for (uint256 i = 0; i < merchants.length; i++) {
-            isMerchantAllowed[merchants[i]] = true;
-            emit MerchantAllowed(merchants[i], true);
+            _setMerchantAllowed(merchants[i], true);
         }
     }
 
@@ -148,7 +149,24 @@ contract AgentWallet is EIP712 {
     }
 
     function setMerchantAllowed(address merchant, bool allowed) external onlyOwner {
+        _setMerchantAllowed(merchant, allowed);
+    }
+
+    function _setMerchantAllowed(address merchant, bool allowed) private {
+        if (isMerchantAllowed[merchant] == allowed) return;
         isMerchantAllowed[merchant] = allowed;
+        if (allowed) {
+            _merchants.push(merchant);
+        } else {
+            uint256 last = _merchants.length - 1;
+            for (uint256 i = 0; i <= last; i++) {
+                if (_merchants[i] == merchant) {
+                    _merchants[i] = _merchants[last];
+                    _merchants.pop();
+                    break;
+                }
+            }
+        }
         emit MerchantAllowed(merchant, allowed);
     }
 
@@ -193,6 +211,11 @@ contract AgentWallet is EIP712 {
     function remainingDaily() external view returns (uint256) {
         uint256 spent = spentLast24h();
         return dailyLimit > spent ? dailyLimit - spent : 0;
+    }
+
+    /// @notice Every merchant the agent may currently pay.
+    function allowedMerchants() external view returns (address[] memory) {
+        return _merchants;
     }
 
     function balance() external view returns (uint256) {
