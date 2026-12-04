@@ -1,4 +1,4 @@
-import { createPublicClient, createWalletClient, http, type Hex } from "viem";
+import { createPublicClient, createWalletClient, http, nonceManager, type Hex } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { aevum, invoiceTypes, routerDomain } from "@/lib/chain";
 import { env } from "@/lib/env";
@@ -24,7 +24,8 @@ export function voucherAccount() {
 export function relayer() {
   const key = env.relayerKey;
   if (!key) return null;
-  const account = privateKeyToAccount(key);
+  // The nonce manager keeps concurrent relayed transactions from colliding.
+  const account = privateKeyToAccount(key, { nonceManager });
   return { account, wallet: createWalletClient({ account, chain: aevum, transport: http(env.rpcUrl) }) };
 }
 
