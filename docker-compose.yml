@@ -1,0 +1,20 @@
+# Postgres for local development. The web service is added to this file with its Dockerfile.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: dualpay
+      POSTGRES_PASSWORD: dualpay
+      POSTGRES_DB: dualpay
+    ports:
+      - "5433:5432"
+    volumes:
+      - dualpay-db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dualpay"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+
+volumes:
+  dualpay-db:
