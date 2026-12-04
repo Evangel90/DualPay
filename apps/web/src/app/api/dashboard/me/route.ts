@@ -14,6 +14,7 @@ function view(merchant: Merchant) {
     payout_address: merchant.payoutAddress,
     router: env.routerAddress,
     token: env.tokenAddress,
+    agent_wallet_factory: env.agentWalletFactoryAddress ?? null,
     relayer: relayer()?.account.address ?? null,
   };
 }

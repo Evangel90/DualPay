@@ -33,6 +33,10 @@ export const env = {
   get routerAddress() {
     return required("ROUTER_ADDRESS") as Address;
   },
+  /** Optional: enables the agent wallet dashboard page. */
+  get agentWalletFactoryAddress() {
+    return (process.env.AGENT_WALLET_FACTORY_ADDRESS || undefined) as Address | undefined;
+  },
   get voucherSignerKey() {
     return required("VOUCHER_SIGNER_PRIVATE_KEY") as Hex;
   },

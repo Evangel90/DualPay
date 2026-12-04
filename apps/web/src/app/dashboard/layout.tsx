@@ -11,6 +11,7 @@ export interface Me {
   payout_address: string;
   router: `0x${string}`;
   token: `0x${string}`;
+  agent_wallet_factory: `0x${string}` | null;
   relayer: `0x${string}` | null;
 }
 

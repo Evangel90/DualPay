@@ -48,10 +48,61 @@ export const routerAbi = parseAbi([
   "error RefundExceedsPayment(uint256 requested, uint256 refundable)",
 ]);
 
+export const agentWalletAbi = parseAbi([
+  "struct Invoice { bytes32 id; address merchant; uint256 amount; uint64 expiry; }",
+  "function pay(Invoice invoice, bytes voucher)",
+  "function payWithSignature(Invoice invoice, bytes voucher, bytes agentSignature)",
+  "function payIntentDigest(Invoice invoice) view returns (bytes32)",
+  "function owner() view returns (address)",
+  "function agent() view returns (address)",
+  "function perPaymentCap() view returns (uint128)",
+  "function dailyLimit() view returns (uint128)",
+  "function expiresAt() view returns (uint64)",
+  "function revoked() view returns (bool)",
+  "function isActive() view returns (bool)",
+  "function isMerchantAllowed(address merchant) view returns (bool)",
+  "function spentLast24h() view returns (uint256)",
+  "function remainingDaily() view returns (uint256)",
+  "function balance() view returns (uint256)",
+  "function setLimits(uint128 perPaymentCap, uint128 dailyLimit, uint64 expiresAt)",
+  "function setMerchantAllowed(address merchant, bool allowed)",
+  "function setAgent(address newAgent)",
+  "function revoke()",
+  "function withdraw(address to, uint256 amount)",
+  "event AgentPayment(bytes32 indexed invoiceId, address indexed merchant, uint256 amount)",
+  "event MerchantAllowed(address indexed merchant, bool allowed)",
+  "error NotOwner()",
+  "error NotAgent()",
+  "error AgentRevoked()",
+  "error WalletExpired(uint64 expiresAt)",
+  "error MerchantNotAllowed(address merchant)",
+  "error OverPerPaymentCap(uint256 amount, uint256 cap)",
+  "error OverDailyLimit(uint256 amount, uint256 remaining)",
+  "error InvalidVoucher()",
+  "error InvoiceExpired(uint64 expiry)",
+  "error InvoiceAlreadyPaid(bytes32 invoiceId)",
+]);
+
+export const agentWalletFactoryAbi = parseAbi([
+  "function createWallet(address agent, uint128 perPaymentCap, uint128 dailyLimit, uint64 expiresAt, address[] merchants) returns (address)",
+  "function walletsOf(address owner) view returns (address[])",
+  "event WalletCreated(address indexed owner, address indexed wallet, address indexed agent)",
+]);
+
+/** EIP-712 type an agent key signs so a relayer can call AgentWallet.payWithSignature. */
+export const payIntentTypes = {
+  PayIntent: [{ name: "invoiceDigest", type: "bytes32" }],
+} as const;
+
+export function agentWalletDomain(wallet: `0x${string}`) {
+  return { name: "DualPayAgentWallet", version: "1", chainId: AEVUM_CHAIN_ID, verifyingContract: wallet } as const;
+}
+
 export const erc20Abi = parseAbi([
   "function balanceOf(address owner) view returns (uint256)",
   "function allowance(address owner, address spender) view returns (uint256)",
   "function approve(address spender, uint256 amount) returns (bool)",
+  "function transfer(address to, uint256 amount) returns (bool)",
   "function authorizationState(address authorizer, bytes32 nonce) view returns (bool)",
 ]);
 
