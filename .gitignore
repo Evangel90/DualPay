@@ -1,0 +1,13 @@
+node_modules/
+.env
+.env.*
+!.env.example
+.next/
+dist/
+out/
+cache/
+broadcast/*/31337/
+*.log
+.DS_Store
+*.zip
+.pnpm-store/
