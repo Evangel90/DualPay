@@ -1,3 +1,4 @@
+import path from "node:path";
 import type { NextConfig } from "next";
 
 // In the monorepo the single .env lives at the repo root.
@@ -9,6 +10,8 @@ try {
 
 const nextConfig: NextConfig = {
   output: "standalone",
+  // Trace from the monorepo root so the standalone build includes workspace dependencies.
+  outputFileTracingRoot: path.resolve(process.cwd(), "../.."),
   serverExternalPackages: ["postgres"],
   turbopack: {
     rules: {

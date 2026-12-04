@@ -1,4 +1,7 @@
-# Postgres for local development. The web service is added to this file with its Dockerfile.
+# Runs DualPay (web app, API, indexer, webhooks) and Postgres.
+#   cp .env.example .env   # fill in the keys and ROUTER_ADDRESS
+#   docker compose up --build
+# Then open http://localhost:3000 (set WEB_PORT to use another host port).
 services:
   db:
     image: postgres:17-alpine
@@ -7,7 +10,7 @@ services:
       POSTGRES_PASSWORD: dualpay
       POSTGRES_DB: dualpay
     ports:
-      - "5433:5432"
+      - "5433:5432" # for `pnpm dev` on the host
     volumes:
       - dualpay-db:/var/lib/postgresql/data
     healthcheck:
@@ -15,6 +18,22 @@ services:
       interval: 3s
       timeout: 3s
       retries: 20
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://dualpay:dualpay@db:5432/dualpay
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      db:
+        condition: service_healthy
+    # Lets webhooks reach receivers running on the host (e.g. WordPress on localhost).
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
 
 volumes:
   dualpay-db:

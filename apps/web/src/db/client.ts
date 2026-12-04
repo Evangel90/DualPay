@@ -7,7 +7,7 @@ import * as schema from "./schema";
 const globalForDb = globalThis as unknown as { __dualpaySql?: ReturnType<typeof postgres> };
 
 function sql() {
-  globalForDb.__dualpaySql ??= postgres(env.databaseUrl, { max: 10 });
+  globalForDb.__dualpaySql ??= postgres(env.databaseUrl, { max: 10, onnotice: () => {} });
   return globalForDb.__dualpaySql;
 }
 
