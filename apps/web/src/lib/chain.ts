@@ -61,6 +61,7 @@ export const agentWalletAbi = parseAbi([
   "function revoked() view returns (bool)",
   "function isActive() view returns (bool)",
   "function isMerchantAllowed(address merchant) view returns (bool)",
+  "function allowedMerchants() view returns (address[])",
   "function spentLast24h() view returns (uint256)",
   "function remainingDaily() view returns (uint256)",
   "function balance() view returns (uint256)",

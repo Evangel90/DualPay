@@ -172,6 +172,7 @@ const agentWalletAbi = parseAbi([
   "function revoked() view returns (bool)",
   "function isActive() view returns (bool)",
   "function isMerchantAllowed(address merchant) view returns (bool)",
+  "function allowedMerchants() view returns (address[])",
   "function spentLast24h() view returns (uint256)",
   "function remainingDaily() view returns (uint256)",
   "function balance() view returns (uint256)",
@@ -190,6 +191,7 @@ export interface SpendingStatus {
   daily_limit: string;
   spent_last_24h: string;
   remaining_daily: string;
+  allowed_merchants: string[];
   /** Present when `merchant` was passed. */
   merchant_allowed?: boolean;
 }
@@ -218,7 +220,7 @@ export async function getSpendingStatus(
   const read = <T>(functionName: string, args: readonly unknown[] = []) =>
     client.readContract({ address: wallet, abi: agentWalletAbi, functionName, args } as never) as Promise<T>;
 
-  const [owner, agent, active, revoked, expiresAt, balance, cap, daily, spent, remaining, merchantAllowed] =
+  const [owner, agent, active, revoked, expiresAt, balance, cap, daily, spent, remaining, merchants, merchantAllowed] =
     await Promise.all([
       read<string>("owner"),
       read<string>("agent"),
@@ -230,6 +232,7 @@ export async function getSpendingStatus(
       read<bigint>("dailyLimit"),
       read<bigint>("spentLast24h"),
       read<bigint>("remainingDaily"),
+      read<string[]>("allowedMerchants"),
       options.merchant ? read<boolean>("isMerchantAllowed", [options.merchant]) : Promise.resolve(undefined),
     ]);
   return {
@@ -244,6 +247,7 @@ export async function getSpendingStatus(
     daily_limit: formatUsd(daily),
     spent_last_24h: formatUsd(spent),
     remaining_daily: formatUsd(remaining),
+    allowed_merchants: merchants,
     ...(merchantAllowed === undefined ? {} : { merchant_allowed: merchantAllowed }),
   };
 }
