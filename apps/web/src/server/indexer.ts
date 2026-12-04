@@ -6,7 +6,8 @@ import { env } from "@/lib/env";
 import { publicClient } from "./chain";
 import { applyRefundEvent, expireInvoices, markInvoicePaid } from "./invoices";
 
-const MAX_BLOCK_RANGE = 2_000n;
+// The Aevum RPC rejects eth_getLogs ranges above 1000 blocks.
+const MAX_BLOCK_SPAN = 1_000n;
 
 async function readState(key: string): Promise<string | undefined> {
   const [row] = await db.select().from(schema.indexerState).where(eq(schema.indexerState.key, key));
@@ -36,7 +37,8 @@ export async function indexOnce(): Promise<boolean> {
   if (safeHead <= last) return false;
 
   const fromBlock = last + 1n;
-  const toBlock = safeHead - fromBlock > MAX_BLOCK_RANGE ? fromBlock + MAX_BLOCK_RANGE : safeHead;
+  const lastInSpan = fromBlock + MAX_BLOCK_SPAN - 1n;
+  const toBlock = lastInSpan < safeHead ? lastInSpan : safeHead;
 
   const rawLogs = await client.getLogs({ address: env.routerAddress, fromBlock, toBlock });
   const logs = parseEventLogs({ abi: routerAbi, logs: rawLogs });
