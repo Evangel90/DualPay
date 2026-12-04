@@ -180,8 +180,8 @@ pnpm --filter @dualpay/web seed "Demo Store" 0xYourPayoutAddress [webhookUrl]
 ### Test tokens
 
 - **tQDAY** (gas): https://faucet.qday.info/en
-- **tUSD8**: the same faucet page offers it. A payer who uses the one-signature flow needs tUSD8
-  only, no tQDAY.
+- **tUSD8**: check the same faucet page; QDay's docs do not describe a separate tUSD8 faucet. A
+  payer who uses the one-signature flow needs tUSD8 only, no tQDAY.
 
 ## API
 
