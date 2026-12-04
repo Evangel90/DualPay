@@ -1,0 +1,15 @@
+# Shopify CLI app configuration. Fill client_id and the URLs, then `shopify app deploy`
+# to publish the pay-link extension. The backend itself is src/server.ts.
+name = "DualPay"
+client_id = ""
+application_url = "https://example.com"
+embedded = false
+
+[access_scopes]
+scopes = "read_orders,write_orders"
+
+[auth]
+redirect_urls = ["https://example.com/auth/callback"]
+
+[webhooks]
+api_version = "2026-10"
