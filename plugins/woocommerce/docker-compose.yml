@@ -1,0 +1,60 @@
+# WordPress + WooCommerce with the DualPay plugin mounted, for local testing.
+#   docker compose up -d
+#   DUALPAY_API_KEY=dp_test_... DUALPAY_WEBHOOK_SECRET=whsec_... docker compose run --rm cli /setup.sh
+# Shop: http://localhost:8088   Admin: http://localhost:8088/wp-admin (admin / admin)
+services:
+  db:
+    image: mariadb:11
+    environment:
+      MARIADB_DATABASE: wordpress
+      MARIADB_USER: wordpress
+      MARIADB_PASSWORD: wordpress
+      MARIADB_ROOT_PASSWORD: root
+    volumes:
+      - wp-db:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 3s
+      retries: 30
+
+  wordpress:
+    image: wordpress:apache
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8088:80"
+    environment: &wp-env
+      WORDPRESS_DB_HOST: db
+      WORDPRESS_DB_USER: wordpress
+      WORDPRESS_DB_PASSWORD: wordpress
+      WORDPRESS_DB_NAME: wordpress
+    volumes:
+      - wp-html:/var/www/html
+      - ./dualpay-for-woocommerce:/var/www/html/wp-content/plugins/dualpay-for-woocommerce:ro
+    # So WordPress can reach a DualPay server running on the host.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+  cli:
+    image: wordpress:cli
+    profiles: ["tools"]
+    depends_on:
+      - wordpress
+    user: "33:33"
+    environment:
+      <<: *wp-env
+      # Where WordPress reaches DualPay, and the merchant credentials to configure.
+      DUALPAY_API_BASE_URL: ${DUALPAY_API_BASE_URL:-http://host.docker.internal:3000}
+      DUALPAY_API_KEY: ${DUALPAY_API_KEY:-}
+      DUALPAY_WEBHOOK_SECRET: ${DUALPAY_WEBHOOK_SECRET:-}
+    volumes:
+      - wp-html:/var/www/html
+      - ./dualpay-for-woocommerce:/var/www/html/wp-content/plugins/dualpay-for-woocommerce:ro
+      - ./setup.sh:/setup.sh:ro
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+
+volumes:
+  wp-db:
+  wp-html:
