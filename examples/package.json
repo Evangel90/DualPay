@@ -1,0 +1,16 @@
+{
+  "name": "@dualpay/examples",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "agent-pay": "tsx agent-pay.ts"
+  },
+  "dependencies": {
+    "@dualpay/sdk": "workspace:*",
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.15"
+  }
+}
