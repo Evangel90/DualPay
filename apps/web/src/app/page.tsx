@@ -72,40 +72,43 @@ export default function Home() {
       {/* Hero: the promise, then the four places a payment can come from, all ending in the same receipt. */}
       <section id="hero" className="on-dark relative isolate -mt-[4.5rem] overflow-hidden bg-signal-600 pt-[4.5rem] text-white">
         <HeroBackdrop />
-        {/* The first screen: the promise, with the stores and agents it works with along the bottom edge. */}
-        <div className="mx-auto flex min-h-[min(calc(100svh-4.5rem),52rem)] max-w-6xl flex-col px-4 sm:px-6">
-          <div className="flex flex-1 flex-col justify-center py-12">
-          <h1 className="hero-in font-display text-[2.9rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[6.25rem]">
+        {/* Sized against the screen's height, so the headline, the switcher and the logo strip below all fit at load. */}
+        <div className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 lg:pt-[2.5svh] lg:pb-[3.5svh]">
+          <h1 className="hero-in font-display text-[2.9rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[clamp(3.75rem,9.5svh,6.25rem)]">
             Checkout for{" "}
             <span className="whitespace-nowrap">
               humans <Shape kind="person" className="h-[0.62em] w-[0.62em]" />
             </span>{" "}
+            <br className="hidden lg:block" />
             and{" "}
             <span className="whitespace-nowrap">
               AI agents <Shape kind="agent" className="h-[0.62em] w-[0.62em]" />
             </span>
           </h1>
-          <div className="hero-in mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end" style={{ ["--d" as string]: "120ms" }}>
-            <p className="max-w-2xl text-xl leading-relaxed text-white/85 sm:text-2xl">
+          <div className="hero-in mt-6 grid gap-6 lg:mt-[2svh] lg:grid-cols-[1.2fr_0.8fr] lg:items-center" style={{ ["--d" as string]: "120ms" }}>
+            <p className="max-w-2xl text-xl leading-relaxed text-white/85">
               Get paid in tUSD8 wherever you sell. The money goes straight to you.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
-              <Link href="/signup" className="pill-light sm:px-8 sm:py-4 sm:text-base">
+              <Link href="/signup" className="pill-light sm:px-7">
                 Create an account
               </Link>
-              <Link href="/guides" className="pill-outline-dark sm:px-8 sm:py-4 sm:text-base">
+              <Link href="/guides" className="pill-outline-dark sm:px-7">
                 Read the guides
               </Link>
             </div>
           </div>
-          </div>
-          <div aria-label="Works with" role="group" className="hero-in border-t border-white/15 py-6" style={{ ["--d" as string]: "260ms" }}>
-            <WorksWithStrip dark />
-            <p className="mt-3 text-center text-xs text-white/60">Compatibility, not partnership.</p>
+          <div className="hero-in mt-10 lg:mt-[3.5svh]" style={{ ["--d" as string]: "260ms" }}>
+            <SurfaceSwitcher />
           </div>
         </div>
-        <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-24">
-          <SurfaceSwitcher />
+      </section>
+
+      {/* Works with: the stores it plugs into and the agents that can pay through it. */}
+      <section aria-label="Works with" className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+          <WorksWithStrip />
+          <p className="mt-1 text-center text-xs text-slate-500">Compatibility, not partnership.</p>
         </div>
       </section>
 

@@ -113,7 +113,7 @@ export function SurfaceSwitcher() {
               aria-selected={selected}
               aria-controls="surface-panel"
               onClick={() => setTick(i * PHASES)}
-              className={`relative shrink-0 rounded-t-2xl px-4 py-3 text-[15px] font-medium transition-colors sm:px-6 ${
+              className={`relative shrink-0 rounded-t-2xl px-4 py-2.5 text-[15px] font-medium transition-colors sm:px-6 ${
                 selected ? "bg-white text-ink" : "text-white/75 hover:bg-white/10 hover:text-white"
               }`}
             >
@@ -129,8 +129,8 @@ export function SurfaceSwitcher() {
         aria-labelledby={`surface-tab-${surface.id}`}
         className={`grid overflow-hidden rounded-b-3xl rounded-tr-3xl bg-white text-ink shadow-lift lg:grid-cols-[1.15fr_0.85fr] ${index === 0 ? "" : "rounded-tl-3xl"}`}
       >
-        <div className="flex min-h-[25rem] flex-col gap-6 p-5 sm:p-8">
-          <p className="max-w-xl text-[17px] leading-relaxed text-slate-600">
+        <div className="flex flex-col gap-4 p-5 sm:p-6">
+          <p className="text-[15px] leading-relaxed text-slate-600">
             {surface.summary}{" "}
             <Link href={surface.guide.href} className="font-medium whitespace-nowrap text-ink underline decoration-signal-400 decoration-2 underline-offset-4">
               {surface.guide.label}
@@ -154,15 +154,15 @@ export function SurfaceSwitcher() {
 function Receipt({ surface, phase, paid }: { surface: Surface; phase: number; paid: boolean }) {
   const settling = phase === 2;
   return (
-    <div className="flex flex-col justify-between gap-8 border-t border-slate-200 bg-canvas p-5 sm:p-8 lg:border-t-0 lg:border-l">
+    <div className="flex flex-col justify-between gap-5 border-t border-slate-200 bg-canvas p-5 sm:p-6 lg:border-t-0 lg:border-l">
       <div>
         <p className="text-sm text-slate-500">What you see</p>
-        <p className="mt-3 flex items-baseline gap-2 font-display text-6xl font-semibold tracking-[-0.04em] tabular-nums">
+        <p className="mt-1 flex items-baseline gap-2 font-display text-5xl font-semibold tracking-[-0.04em] tabular-nums">
           {surface.amount}
           <span className="text-xl font-medium tracking-normal text-slate-500">tUSD8</span>
         </p>
         <p
-          className={`mt-4 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-medium transition-colors duration-300 ${
+          className={`mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-medium transition-colors duration-300 ${
             paid ? "bg-paid-600 text-white" : settling ? "bg-agent-100 text-agent-900" : "bg-slate-200 text-slate-600"
           }`}
         >
@@ -176,11 +176,10 @@ function Receipt({ surface, phase, paid }: { surface: Surface; phase: number; pa
           {paid ? "Paid" : settling ? "Confirming on QDay Aevum" : "Waiting for payment"}
         </p>
       </div>
-      <dl className="space-y-3 text-sm">
+      <dl className="space-y-2 text-sm">
         <Line label="Sold through" value={surface.via} />
         <Line label="Paid by" value={paid ? `${surface.payerKind}, ${surface.payer}` : "Not yet"} mono={paid} />
         <Line label="Paid to" value="Your address, 0x3C44…93BC" />
-        <Line label="Held by DualPay" value="Nothing, at any point" />
       </dl>
     </div>
   );
@@ -188,7 +187,7 @@ function Receipt({ surface, phase, paid }: { surface: Surface; phase: number; pa
 
 function Line({ label, value, mono = false }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 border-t border-slate-200 pt-3">
+    <div className="flex items-baseline justify-between gap-4 border-t border-slate-200 pt-2">
       <dt className="shrink-0 text-slate-500">{label}</dt>
       <dd className={`text-right font-medium ${mono ? "tabular-nums" : ""}`}>{value}</dd>
     </div>
@@ -200,7 +199,7 @@ function Line({ label, value, mono = false }: { label: string; value: string; mo
 function Frame({ title, children, square = false }: { title: string; children: ReactNode; square?: boolean }) {
   return (
     <div className={`w-full overflow-hidden border border-slate-200 bg-white ${square ? "rounded-none" : "rounded-2xl"}`}>
-      <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2.5 text-xs text-slate-500">
+      <div className="flex items-center gap-2 border-b border-slate-200 bg-slate-50 px-4 py-2 text-xs text-slate-500">
         <span className="flex gap-1.5">
           <span className="h-2 w-2 rounded-full bg-slate-300" />
           <span className="h-2 w-2 rounded-full bg-slate-300" />
@@ -219,7 +218,7 @@ function PayButton({ phase, label }: { phase: number; label: string }) {
   const paid = phase >= 3;
   return (
     <div
-      className={`flex h-11 items-center justify-center gap-2 rounded-xl text-sm font-medium text-white transition-all duration-300 ${
+      className={`flex h-10 items-center justify-center gap-2 rounded-xl text-sm font-medium text-white transition-all duration-300 ${
         paid ? "bg-paid-600" : "bg-ink"
       } ${pressing ? "scale-[0.97] ring-4 ring-signal-200" : ""}`}
     >
@@ -231,17 +230,17 @@ function PayButton({ phase, label }: { phase: number; label: string }) {
 function StoreScene({ phase }: { phase: number }) {
   return (
     <Frame title="yourstore.com/checkout">
-      <div className="space-y-4 p-4 text-sm">
+      <div className="space-y-3 p-3 text-sm">
         <div className="flex justify-between">
           <span className="text-slate-600">Linen shirt, size M</span>
           <span className="font-medium tabular-nums">$25.00</span>
         </div>
         <div className="overflow-hidden rounded-xl border border-slate-200">
-          <div className="flex items-center gap-3 px-3 py-2.5 text-slate-500">
+          <div className="flex items-center gap-3 px-3 py-2 text-slate-500">
             <span className="h-4 w-4 rounded-full border border-slate-300" />
             Bank transfer
           </div>
-          <div className="flex items-center gap-3 border-t border-slate-200 bg-signal-50 px-3 py-2.5 font-medium">
+          <div className="flex items-center gap-3 border-t border-slate-200 bg-signal-50 px-3 py-2 font-medium">
             <span className="flex h-4 w-4 items-center justify-center rounded-full border border-ink">
               <span className="h-2 w-2 rounded-full bg-ink" />
             </span>
@@ -259,7 +258,7 @@ function SiteScene({ phase }: { phase: number }) {
     <div className="grid w-full gap-3 sm:grid-cols-[1.2fr_0.8fr]">
       <div className="overflow-hidden rounded-none bg-ink">
         <p className="border-b border-white/10 px-4 py-2.5 text-xs text-slate-400">your-server.ts</p>
-        <pre className="overflow-x-auto p-4 font-mono text-[12px] leading-relaxed text-slate-200">
+        <pre className="overflow-x-auto px-4 py-3 font-mono text-[11.5px] leading-normal text-slate-200">
           <code>
             {"const invoice = await dualpay\n  .createInvoice({\n    amount: "}
             <span className="text-paid-300">&quot;25.00&quot;</span>
@@ -339,7 +338,7 @@ function AgentScene({ phase }: { phase: number }) {
   return (
     <div className="w-full overflow-hidden rounded-none bg-ink">
       <p className="border-b border-white/10 px-4 py-2.5 text-xs text-slate-400">An agent paying for order 1002</p>
-      <div className="min-h-[11.5rem] space-y-1.5 overflow-x-auto p-4 font-mono text-[12px] leading-relaxed">
+      <div className="min-h-[9.5rem] space-y-1 overflow-x-auto px-4 py-3 font-mono text-[12px] leading-relaxed">
         {lines.map((l) => (
           <p key={l.text} className={`whitespace-pre transition-opacity duration-300 ${l.tone} ${phase >= l.from ? "opacity-100" : "opacity-0"}`}>
             {l.text}

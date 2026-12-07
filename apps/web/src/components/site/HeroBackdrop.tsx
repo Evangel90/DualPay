@@ -45,7 +45,7 @@ const RINGS = Array.from({ length: RING_COUNT }, (_, i) => {
 
 // Where the rosette is centred and how large it is, for each kind of blue surface.
 const ROSETTE = {
-  hero: "top-[82%] left-1/2 h-[92rem] w-[92rem] lg:top-[80%] lg:left-[74%] lg:h-[118rem] lg:w-[118rem]",
+  hero: "top-[78%] left-1/2 h-[92rem] w-[92rem] lg:top-[70%] lg:left-[74%] lg:h-[118rem] lg:w-[118rem]",
   band: "top-1/2 left-[85%] h-[64rem] w-[64rem] lg:left-[80%] lg:h-[80rem] lg:w-[80rem]",
   page: "top-1/2 left-1/2 h-[92rem] w-[92rem] lg:h-[110rem] lg:w-[110rem]",
   side: "top-[88%] left-1/2 h-[44rem] w-[44rem]",
@@ -105,7 +105,7 @@ export function HeroBackdrop({ lanes = true, rosette = "hero" }: { lanes?: boole
       </div>
       {/* Calm the area behind the headline and keep the edges from looking busy. */}
       {rosette === "hero" && (
-        <div className="absolute inset-0 bg-[radial-gradient(60%_40%_at_30%_22%,var(--color-signal-600)_0%,transparent_100%)] opacity-70" />
+        <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_30%_30%,var(--color-signal-600)_0%,transparent_100%)] opacity-70" />
       )}
     </div>
   );
