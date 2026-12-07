@@ -57,7 +57,7 @@ export function Field({ label, children }: { label: string; children: ReactNode 
   );
 }
 
-export function Row({ label, children }: { label: string; children: ReactNode }) {
+export function Row({ label, children }: { label: ReactNode; children: ReactNode }) {
   return (
     <div className="flex flex-col gap-0.5 border-t border-line py-2.5 first:border-t-0 sm:flex-row sm:gap-4">
       <dt className="w-40 shrink-0 text-sm text-muted">{label}</dt>
@@ -70,7 +70,7 @@ export function CopyButton({ value, label = "Copy" }: { value: string; label?: s
   return (
     <button
       type="button"
-      className="btn-secondary px-2.5 py-1 text-xs"
+      className="tap btn-secondary px-2.5 py-1 text-xs"
       onClick={(e) => {
         void navigator.clipboard.writeText(value);
         const el = e.currentTarget;

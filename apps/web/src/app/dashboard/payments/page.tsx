@@ -62,7 +62,7 @@ export default function PaymentsPage() {
               type="button"
               aria-pressed={status === f.status}
               onClick={() => setStatus(f.status)}
-              className={`rounded-full px-3 py-1 text-sm transition-colors ${
+              className={`rounded-full px-3 py-1 text-sm transition-colors max-lg:py-2.5 ${
                 status === f.status ? "bg-ink font-medium text-white" : "text-slate-600 hover:bg-canvas hover:text-ink"
               }`}
             >

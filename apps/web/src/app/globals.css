@@ -152,6 +152,71 @@ body {
     @apply border-t border-line px-4 py-3 text-sm;
   }
 
+  /*
+   * A bigger touch area for a small control without changing how it looks: an invisible box at least 44px square,
+   * centred on the control.
+   */
+  .tap,
+  .prose-doc .code-block-bar button {
+    position: relative;
+  }
+  .tap::after,
+  .prose-doc .code-block-bar button::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+
+  /*
+   * A table that turns into stacked rows on phones and small tablets: each row wraps its cells onto lines, a cell with `data-label`
+   * shows that label first, and the last cell (actions) or a cell spanning the row takes a line of its own.
+   */
+  @media (max-width: 767.98px) {
+    .stack-table thead {
+      display: none;
+    }
+    .stack-table,
+    .stack-table caption,
+    .stack-table tbody {
+      display: block;
+    }
+    .stack-table tr {
+      @apply flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line px-4 py-3;
+    }
+    .stack-table tbody tr:first-child {
+      @apply border-t-0;
+    }
+    .stack-table td {
+      @apply block border-t-0 p-0;
+    }
+    .stack-table td[data-label]::before {
+      content: attr(data-label) " ";
+      @apply font-sans text-muted;
+    }
+    .stack-table td:last-child:not(:first-child),
+    .stack-table td[colspan] {
+      @apply basis-full;
+    }
+    .stack-table td:last-child:empty {
+      display: none;
+    }
+  }
+
+  /* Phones and tablets: buttons and fields are at least 40px tall, so they're easy to tap. */
+  @media (max-width: 1023.98px) {
+    .btn:not(.tap),
+    .btn-accent:not(.tap),
+    .btn-secondary:not(.tap),
+    .btn-danger:not(.tap),
+    .input {
+      min-height: 2.5rem;
+    }
+  }
+
   /* Long-form pages rendered from Markdown: the API reference at /docs and the guides. */
   .prose-doc {
     @apply space-y-4 text-[15px] leading-7 text-slate-700;
@@ -221,6 +286,10 @@ body {
   }
   .prose-doc tr:last-child td {
     @apply border-b-0;
+  }
+  /* Long identifiers in a table cell may wrap, so a narrow screen doesn't squeeze the other columns. */
+  .prose-doc td code {
+    overflow-wrap: anywhere;
   }
 }
 
@@ -457,7 +526,3 @@ body {
     transform: none;
   }
 }
-
-
-
-

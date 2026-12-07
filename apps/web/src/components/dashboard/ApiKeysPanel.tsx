@@ -74,7 +74,7 @@ export function ApiKeysPanel() {
         {error && <Notice tone="bad">{error}</Notice>}
       </div>
       <div className="overflow-x-auto border-t border-line">
-        <table className="w-full">
+        <table className="stack-table w-full">
           <thead>
             <tr>
               <th className="th">Key</th>
@@ -95,26 +95,26 @@ export function ApiKeysPanel() {
             {keys?.map((key) => (
               <tr key={key.id}>
                 <td className="td mono whitespace-nowrap">{key.prefix}…</td>
-                <td className="td">{key.label || "—"}</td>
+                <td className="td" data-label="Label">{key.label || "—"}</td>
                 <td className="td whitespace-nowrap">
                   <StatusBadge status={key.status} />
                   {key.status === "expiring" && <span className="ml-2 text-xs text-muted">until {formatDate(key.expires_at)}</span>}
                 </td>
-                <td className="td whitespace-nowrap text-muted">{key.last_used_at ? formatDate(key.last_used_at) : "Never"}</td>
+                <td className="td whitespace-nowrap text-muted" data-label="Last used">{key.last_used_at ? formatDate(key.last_used_at) : "Never"}</td>
                 <td className="td">
                   {key.status !== "revoked" && (
-                    <div className="flex justify-end gap-2">
+                    <div className="flex flex-wrap justify-end gap-2 max-md:justify-start max-md:gap-y-3">
                       {key.status === "active" && (
                         <>
                           <button
-                            className="btn-secondary px-2.5 py-1 text-xs whitespace-nowrap"
+                            className="tap btn-secondary px-2.5 py-1 text-xs whitespace-nowrap"
                             title="Issue a replacement. This key keeps working for 24 hours."
                             onClick={() => run(() => api(`/api/dashboard/api-keys/${key.id}`, { body: {} }))}
                           >
                             Rotate (24 h overlap)
                           </button>
                           <button
-                            className="btn-secondary px-2.5 py-1 text-xs whitespace-nowrap"
+                            className="tap btn-secondary px-2.5 py-1 text-xs whitespace-nowrap"
                             title="Issue a replacement and stop this key at once"
                             onClick={() => run(() => api(`/api/dashboard/api-keys/${key.id}`, { body: { immediate: true } }))}
                           >
@@ -122,7 +122,7 @@ export function ApiKeysPanel() {
                           </button>
                         </>
                       )}
-                      <button className="btn-danger px-2.5 py-1 text-xs" onClick={() => run(() => api(`/api/dashboard/api-keys/${key.id}`, { method: "DELETE" }))}>
+                      <button className="tap btn-danger px-2.5 py-1 text-xs" onClick={() => run(() => api(`/api/dashboard/api-keys/${key.id}`, { method: "DELETE" }))}>
                         Revoke
                       </button>
                     </div>

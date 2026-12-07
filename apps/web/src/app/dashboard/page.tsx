@@ -31,7 +31,7 @@ export default function OverviewPage() {
         title="Recent invoices"
         flush
         action={
-          <Link href="/dashboard/payments" className="text-sm font-medium underline decoration-signal-400 decoration-2 underline-offset-2">
+          <Link href="/dashboard/payments" className="tap text-sm font-medium underline decoration-signal-400 decoration-2 underline-offset-2">
             See all
           </Link>
         }

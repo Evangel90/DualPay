@@ -68,7 +68,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
               <Link
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
-                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${
+                className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors max-lg:py-2.5 ${
                   active ? "bg-white font-semibold text-ink" : "text-white/85 hover:bg-white/10 hover:text-white"
                 }`}
               >
@@ -93,7 +93,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 href={h.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/85 hover:bg-white/10 hover:text-white"
+                className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/85 max-lg:py-2.5 hover:bg-white/10 hover:text-white"
               >
                 <Icon name={h.icon} className="h-[18px] w-[18px] text-white/70" />
                 <span className="flex-1">{h.label}</span>
@@ -107,7 +107,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <button
         type="button"
         onClick={signOut}
-        className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-white/85 hover:bg-white/10 hover:text-white"
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm max-lg:py-2.5 text-white/85 hover:bg-white/10 hover:text-white"
       >
         <Icon name="out" className="h-[18px] w-[18px] text-white/70" />
         Sign out
@@ -132,7 +132,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
       {/* Phones and tablets: top bar with a menu */}
       <header className="on-dark sticky top-0 z-30 bg-signal-600 text-white lg:hidden">
-        <div className="flex h-14 items-center justify-between gap-3 px-4">
+        <div className="flex h-14 items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" aria-label="DualPay home" className="rounded-lg">
             <Wordmark dark />
           </Link>
@@ -148,7 +148,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
           </button>
         </div>
         {menuOpen && (
-          <div id="dashboard-menu" className="slide-in max-h-[calc(100vh-3.5rem)] space-y-5 overflow-y-auto border-t border-white/15 px-3 py-4">
+          <div id="dashboard-menu" className="slide-in max-h-[calc(100dvh-3.5rem)] space-y-5 overflow-y-auto border-t border-white/15 px-3 py-4">
             <div className="px-2">{account}</div>
             {nav}
             {help}

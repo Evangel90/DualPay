@@ -81,14 +81,14 @@ export function PaymentLinkForm() {
             <div>
               <span className="label">Checkout link, for people</span>
               <div className="flex gap-2">
-                <input readOnly value={invoice.checkout_url} onFocus={(e) => e.target.select()} aria-label="Checkout link" className="input truncate bg-canvas font-mono" />
+                <input readOnly value={invoice.checkout_url} onFocus={(e) => e.target.select()} aria-label="Checkout link" className="input min-w-0 truncate bg-canvas font-mono" />
                 <CopyButton value={invoice.checkout_url} />
               </div>
             </div>
             <div>
               <span className="label">Pay URL, for AI agents (x402)</span>
               <div className="flex gap-2">
-                <input readOnly value={invoice.pay_url} onFocus={(e) => e.target.select()} aria-label="Pay URL" className="input truncate bg-canvas font-mono" />
+                <input readOnly value={invoice.pay_url} onFocus={(e) => e.target.select()} aria-label="Pay URL" className="input min-w-0 truncate bg-canvas font-mono" />
                 <CopyButton value={invoice.pay_url} />
               </div>
             </div>

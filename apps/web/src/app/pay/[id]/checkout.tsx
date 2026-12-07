@@ -119,7 +119,7 @@ function Shell({ children }: { children: React.ReactNode }) {
       <HeroBackdrop rosette="page" />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
         <div className="space-y-5 rounded-3xl bg-surface p-6 shadow-lift">{children}</div>
-        <Link href="/" className="mx-auto mt-6 flex items-center gap-2 text-xs text-white/80 hover:text-white">
+        <Link href="/" className="tap mx-auto mt-6 flex items-center gap-2 text-xs text-white/80 hover:text-white">
           Powered by <Wordmark dark className="!text-sm" />
         </Link>
       </div>
@@ -302,7 +302,7 @@ function MobileHandoff({ url }: { url: string }) {
 
   return (
     <details className="rounded-xl border border-line px-3 py-2 text-sm">
-      <summary className="cursor-pointer text-muted">Pay with a mobile wallet</summary>
+      <summary className="-mx-3 -my-2 cursor-pointer px-3 py-2.5 text-muted">Pay with a mobile wallet</summary>
       <div className="mt-3 flex flex-col items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         {qr && <img src={qr} alt="QR code linking to this checkout page" width={180} height={180} />}

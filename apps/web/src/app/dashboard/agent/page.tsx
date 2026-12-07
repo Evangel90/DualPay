@@ -185,7 +185,7 @@ function WalletCard({ wallet, owner }: { wallet: Address; owner: Address }) {
       </div>
 
       <div>
-        <div className="flex justify-between text-sm">
+        <div className="flex flex-wrap justify-between gap-x-4 gap-y-1 text-sm">
           <span>
             Spent in the last 24 h: <strong>{usd(data.spent)}</strong> of {usd(data.daily)} tUSD8
           </span>
@@ -212,7 +212,7 @@ function WalletCard({ wallet, owner }: { wallet: Address; owner: Address }) {
                   <span className="mono">{merchant}</span>
                   {merchant.toLowerCase() === me.payout_address.toLowerCase() && <span className="text-xs text-muted">(you)</span>}
                   <button
-                    className="text-xs text-bad underline"
+                    className="tap text-xs text-bad underline"
                     disabled={busy !== null}
                     onClick={() => run("merchant", () => call("setMerchantAllowed", [merchant, false]))}
                   >
@@ -238,9 +238,9 @@ function WalletCard({ wallet, owner }: { wallet: Address; owner: Address }) {
         >
           <span className="label">Limits</span>
           <div className="flex gap-2">
-            <input className="input" value={cap} onChange={(e) => setForm({ ...form, cap: e.target.value })} title="Per-payment cap (tUSD8)" aria-label="Per-payment cap" />
-            <input className="input" value={daily} onChange={(e) => setForm({ ...form, daily: e.target.value })} title="Daily limit (tUSD8)" aria-label="Daily limit" />
-            <input className="input" value={form.days ?? ""} onChange={(e) => setForm({ ...form, days: e.target.value })} placeholder="days" title="New expiry, in days from now (blank = unchanged)" aria-label="Expiry in days" />
+            <input className="input min-w-0" value={cap} onChange={(e) => setForm({ ...form, cap: e.target.value })} title="Per-payment cap (tUSD8)" aria-label="Per-payment cap" />
+            <input className="input min-w-0" value={daily} onChange={(e) => setForm({ ...form, daily: e.target.value })} title="Daily limit (tUSD8)" aria-label="Daily limit" />
+            <input className="input min-w-0" value={form.days ?? ""} onChange={(e) => setForm({ ...form, days: e.target.value })} placeholder="days" title="New expiry, in days from now (blank = unchanged)" aria-label="Expiry in days" />
           </div>
           <p className="text-xs text-muted">Per-payment cap · daily limit · expiry in days from now (blank keeps it)</p>
           <button className="btn-secondary" disabled={busy !== null}>
@@ -312,7 +312,7 @@ function WalletCard({ wallet, owner }: { wallet: Address; owner: Address }) {
           <ul className="space-y-1 text-sm">
             {data.payments.map((p) => (
               <li key={p.tx_hash} className="flex flex-wrap justify-between gap-2">
-                <span>
+                <span className="min-w-0 break-all">
                   {p.amount} tUSD8 to {p.merchant} <span className="text-muted">· {formatDate(p.paid_at)}</span>
                 </span>
                 <TxLink hash={p.tx_hash} />
@@ -367,7 +367,7 @@ function CreateWallet({ factory, onCreated }: { factory: Address; onCreated: () 
     <form onSubmit={create} className="space-y-4">
       <Field label="Agent address (the key your agent signs with)">
         <div className="flex flex-wrap gap-2">
-          <input className="input mono min-w-64 flex-1" value={agent} onChange={(e) => setAgent(e.target.value.trim())} placeholder="0x…" />
+          <input className="input mono min-w-0 flex-1 basis-64" value={agent} onChange={(e) => setAgent(e.target.value.trim())} placeholder="0x…" />
           <button
             type="button"
             className="btn-secondary"

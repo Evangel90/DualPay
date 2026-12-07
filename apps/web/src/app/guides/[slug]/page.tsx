@@ -54,7 +54,7 @@ export default async function GuidePage({ params }: PageProps<"/guides/[slug]">)
 
         <div className="max-w-3xl min-w-0 space-y-10">
           <details className="rounded-2xl border border-slate-200 bg-white p-4 lg:hidden">
-            <summary className="cursor-pointer text-sm font-medium">All guides</summary>
+            <summary className="-m-4 cursor-pointer p-4 text-sm font-medium">All guides</summary>
             <div className="mt-4">
               <GuidesSidebar current={guide.slug} />
             </div>

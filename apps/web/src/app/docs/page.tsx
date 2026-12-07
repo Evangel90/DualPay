@@ -44,10 +44,10 @@ export default function DocsPage() {
             Browse guides
           </Link>
         </div>
-        <ul className="flex flex-wrap gap-x-8 gap-y-2 pt-2 text-[15px]">
+        <ul className="flex flex-wrap gap-x-8 pt-0.5 text-[15px]">
           {START.map((s) => (
             <li key={s.href}>
-              <a href={s.href} title={s.body} className="font-medium underline decoration-white/40 decoration-2 underline-offset-4 hover:decoration-white">
+              <a href={s.href} title={s.body} className="inline-block py-2 font-medium underline decoration-white/40 decoration-2 underline-offset-4 hover:decoration-white">
                 {s.title}
               </a>
             </li>
@@ -78,13 +78,13 @@ export default function DocsPage() {
 
         <div className="max-w-3xl min-w-0 space-y-8">
           <details className="rounded-2xl border border-slate-200 bg-white p-4 lg:hidden">
-            <summary className="cursor-pointer text-sm font-medium">On this page</summary>
-            <ul className="mt-3 space-y-1.5 text-sm">
+            <summary className="-m-4 cursor-pointer p-4 text-sm font-medium">On this page</summary>
+            <ul className="mt-1.5 text-sm">
               {toc
                 .filter((h) => h.depth === 2)
                 .map((h) => (
                   <li key={h.id}>
-                    <a href={`#${h.id}`} className="text-slate-700 hover:text-slate-900 hover:underline">
+                    <a href={`#${h.id}`} className="block py-2 text-slate-700 hover:text-slate-900 hover:underline">
                       {h.text}
                     </a>
                   </li>

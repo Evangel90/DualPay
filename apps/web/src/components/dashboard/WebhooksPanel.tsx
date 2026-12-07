@@ -124,13 +124,13 @@ export function WebhooksPanel() {
             </form>
             <div>
               <span className="label">Signing secret</span>
-              <div className="flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2 max-lg:gap-y-3">
                 <span className="mono rounded-xl bg-canvas px-3 py-2">{showSecret ? settings.secret : "whsec_••••••••••••••••"}</span>
-                <button className="btn-secondary px-2.5 py-1 text-xs" onClick={() => setShowSecret(!showSecret)}>
+                <button className="tap btn-secondary px-2.5 py-1 text-xs" onClick={() => setShowSecret(!showSecret)}>
                   {showSecret ? "Hide" : "Reveal"}
                 </button>
                 <CopyButton value={settings.secret} />
-                <button className="btn-danger px-2.5 py-1 text-xs" onClick={() => patch({ rotate_secret: true }, "New secret issued. Update your receiver.")}>
+                <button className="tap btn-danger px-2.5 py-1 text-xs" onClick={() => patch({ rotate_secret: true }, "New secret issued. Update your receiver.")}>
                   Rotate
                 </button>
               </div>
@@ -143,7 +143,7 @@ export function WebhooksPanel() {
             </p>
           </div>
           <div className="overflow-x-auto border-t border-line">
-            <table className="w-full">
+            <table className="stack-table w-full">
               <caption className="border-b border-line px-4 py-2.5 text-left text-xs font-medium text-muted">Delivery log, last 50</caption>
               <thead>
                 <tr>
@@ -161,17 +161,17 @@ export function WebhooksPanel() {
                   <Fragment key={d.id}>
                     <tr className="cursor-pointer hover:bg-canvas" onClick={() => setOpen(open === d.id ? null : d.id)}>
                       <td className="td mono whitespace-nowrap">{d.type}</td>
-                      <td className="td mono">{d.type === "ping" ? "—" : d.invoice}</td>
+                      <td className="td mono" data-label="Invoice">{d.type === "ping" ? "—" : d.invoice}</td>
                       <td className="td">
                         <StatusBadge status={d.status} />
                       </td>
-                      <td className="td tabular-nums">{d.attempts}</td>
-                      <td className="td text-muted">{d.last_error ?? (d.last_status_code ? `HTTP ${d.last_status_code}` : "—")}</td>
+                      <td className="td tabular-nums" data-label="Attempts">{d.attempts}</td>
+                      <td className="td text-muted" data-label="Last result">{d.last_error ?? (d.last_status_code ? `HTTP ${d.last_status_code}` : "—")}</td>
                       <td className="td whitespace-nowrap text-muted">{formatDate(d.created_at)}</td>
-                      <td className="td text-right">
+                      <td className="td text-right max-md:text-left">
                         {d.status !== "delivered" && (
                           <button
-                            className="btn-secondary px-2.5 py-1 text-xs whitespace-nowrap"
+                            className="tap btn-secondary px-2.5 py-1 text-xs whitespace-nowrap"
                             onClick={async (e) => {
                               e.stopPropagation();
                               await api(`/api/dashboard/webhooks/${d.id}/retry`, { method: "POST" }).catch(() => null);
