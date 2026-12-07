@@ -14,6 +14,7 @@ The agent key cannot transfer tokens, approve spenders or change the limits. Onl
 - **A DualPay account**, to open the dashboard.
 - **An owner wallet** on the QDay Aevum testnet with some tQDAY for gas and the tUSD8 you want to give the agent. This wallet owns the agent wallet.
 - **An agent key.** You can generate one while creating the wallet.
+- **A server with agent wallets switched on.** If you run DualPay yourself, set `AGENT_WALLET_FACTORY_ADDRESS`; without it the page says agent wallets are not configured.
 
 ## Create a wallet
 
@@ -63,6 +64,7 @@ When a payment breaks a limit, the contract reverts and nothing moves. The agent
 | `MerchantNotAllowed` | The invoice's merchant is not on the allowlist. |
 | `WalletExpired` | The expiry date has passed. |
 | `AgentRevoked` | You revoked the agent. |
+| `NotAgent` | The payment was not signed by the wallet's current agent key, for example after you replaced it. |
 
 Amounts in `policy_args` are in base units, with 6 decimals: `8000000` is 8.00 tUSD8.
 

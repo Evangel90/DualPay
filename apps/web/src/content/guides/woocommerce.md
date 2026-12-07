@@ -1,7 +1,7 @@
 DualPay adds a payment method to your WooCommerce checkout. Customers are sent to DualPay's checkout page and pay the order total in tUSD8. The money goes straight to your payout address. DualPay never holds it.
 
 - Works with the classic checkout and the block checkout.
-- Orders are marked paid only when DualPay's signed webhook arrives, with the transaction hash as the transaction ID.
+- Orders are marked paid when DualPay's signed webhook arrives, with the transaction hash as the transaction ID. The order-received page also checks the invoice once, in case the webhook is late.
 - Unpaid orders are cancelled when their invoice expires.
 - Refunds start from the WooCommerce order screen.
 
@@ -68,7 +68,7 @@ Add a product to your cart and check out with **Pay with tUSD8 (DualPay)**. Pay 
 
 ## A local test store
 
-The repository includes a WordPress and WooCommerce test store in Docker. Start DualPay first, and set its webhook endpoint URL to `http://host.docker.internal:8088/wp-json/dualpay/v1/webhook`.
+The repository includes a WordPress and WooCommerce test store in Docker. Start DualPay first, and set its webhook endpoint URL to `http://localhost:8088/wp-json/dualpay/v1/webhook`. If DualPay itself runs in Docker, use `http://host.docker.internal:8088/wp-json/dualpay/v1/webhook` instead.
 
 ```bash
 cd plugins/woocommerce
@@ -87,7 +87,7 @@ When DualPay's signed `invoice.paid` webhook arrives. A request without a valid 
 
 ### What do I need to do before refunding from WooCommerce?
 
-Enable API refunds once. DualPay never holds your funds, so the refund is sent from your payout address. Open a paid invoice in the DualPay dashboard, connect the payout address and click **Enable API refunds**. Until then a refund from WooCommerce fails with `refund_not_authorized`. The [API reference](/docs#refunds) explains what that step approves.
+Enable API refunds. DualPay never holds your funds, so the refund is sent from your payout address. Open a paid invoice in the DualPay dashboard, connect the payout address, enter an allowance under **API refunds** and click **Enable API refunds**. Each refund uses up part of the allowance, so set it to cover the refunds you expect and raise it when it runs out. Without enough allowance a refund from WooCommerce fails with `refund_not_authorized`. The [API reference](/docs#refunds) explains what that step approves.
 
 ### Why is the payment method missing at checkout?
 

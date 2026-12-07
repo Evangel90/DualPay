@@ -53,6 +53,8 @@ In the DualPay dashboard, open **Developers** and set the webhook endpoint URL t
 ### 4. Start the app and install it
 
 ```bash
+pnpm install
+pnpm --filter @dualpay/sdk build
 pnpm --filter @dualpay/shopify start
 ```
 
@@ -70,7 +72,7 @@ In your Shopify admin, go to **Settings → Payments → Manual payment methods 
 The `dualpay-pay-link` extension shows the pay link on the Thank you and Order status pages.
 
 1. Put your client ID and URLs in `apps/shopify/shopify.app.toml`.
-2. Run `shopify app deploy`.
+2. Install the Shopify CLI, then run `shopify app deploy` in `apps/shopify`. This step has not been run against a real store, and the extension's own dependencies (`@shopify/ui-extensions`, `preact`) are not yet declared in the repository, so expect to add them.
 3. In the checkout editor, add the **DualPay pay link** block to the Thank you and Order status pages.
 4. Set the block's **DualPay app URL** setting to `<APP_URL>`.
 

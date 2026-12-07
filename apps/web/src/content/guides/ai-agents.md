@@ -62,7 +62,7 @@ The server gives the agent four tools.
 | --- | --- |
 | `get_invoice` | Looks up an invoice by ID or pay URL: the amount, the merchant and when it expires, or the receipt if it is paid. |
 | `get_spending_status` | Reads the agent wallet's balance, cap, daily limit, spend in the last 24 hours, expiry and allowed merchants. |
-| `pay_invoice` | Pays an invoice and returns the receipt. Takes an optional `max_amount`. |
+| `pay_invoice` | Pays an invoice and returns the receipt. Takes an optional `max_amount`, a decimal tUSD8 string such as `"20"`. |
 | `create_invoice` | Creates an invoice as a merchant. Needs `DUALPAY_API_KEY`. |
 
 Give the agent a pay URL or an invoice ID and ask it to pay. If the payment breaks one of the wallet's limits, the tool returns `spending_policy_violation` with the name of the limit, and nothing moves.
@@ -93,7 +93,7 @@ try {
 
 ## Try it from the command line
 
-The repository has a script that prints each step of the flow.
+The repository has a script that prints each step of the flow. Build the SDK first with `pnpm --filter @dualpay/sdk build`.
 
 ```bash
 AGENT_PRIVATE_KEY=0x... AGENT_WALLET_ADDRESS=0x... \

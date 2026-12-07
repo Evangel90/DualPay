@@ -106,13 +106,21 @@ const authorizationPayload = z.object({
     from: address,
     to: address,
     value: z.string(),
-    validAfter: z.string(),
-    validBefore: z.string(),
+    validAfter: z.string().regex(/^\d+$/, "must be a decimal integer string"),
+    validBefore: z.string().regex(/^\d+$/, "must be a decimal integer string"),
     nonce: hex(32),
   }),
 });
 const agentWalletPayload = z.object({ wallet: address, signature: hex(65) });
 const onchainPayload = z.object({ transaction: hex(32) });
+
+/** Parses part of a presented payment; a malformed one is the payer's error, reported like any other payment problem. */
+function parsePayment<T>(schema: z.ZodType<T>, value: unknown): T {
+  const result = schema.safeParse(value);
+  if (result.success) return result.data;
+  const issue = result.error.issues[0];
+  throw new ApiError(400, "invalid_payment", `${[HEADER_PAYMENT, ...issue.path].join(".")}: ${issue.message}`);
+}
 
 export function decodePayment(header: string) {
   let json: unknown;
@@ -121,7 +129,7 @@ export function decodePayment(header: string) {
   } catch {
     throw new ApiError(400, "invalid_payment", `${HEADER_PAYMENT} must be base64-encoded JSON`);
   }
-  return paymentSchema.parse(json);
+  return parsePayment(paymentSchema, json);
 }
 
 export interface Settlement {
@@ -133,7 +141,7 @@ export interface Settlement {
 export async function settlePayment(invoice: InvoiceRow, payment: ReturnType<typeof decodePayment>): Promise<Settlement> {
   switch (payment.accepted.scheme) {
     case SCHEME_AUTHORIZATION: {
-      const { signature, authorization } = authorizationPayload.parse(payment.payload);
+      const { signature, authorization } = parsePayment(authorizationPayload, payment.payload);
       if (getAddress(authorization.to) !== getAddress(env.routerAddress)) {
         throw new ApiError(400, "invalid_payment", "authorization.to must be the router (payTo)");
       }
@@ -152,11 +160,11 @@ export async function settlePayment(invoice: InvoiceRow, payment: ReturnType<typ
       return { transaction: txHash, payer };
     }
     case SCHEME_AGENT_WALLET: {
-      const { wallet, signature } = agentWalletPayload.parse(payment.payload);
+      const { wallet, signature } = parsePayment(agentWalletPayload, payment.payload);
       return settleViaAgentWallet(invoice, getAddress(wallet), signature as Hex);
     }
     case SCHEME_ONCHAIN: {
-      const { transaction } = onchainPayload.parse(payment.payload);
+      const { transaction } = parsePayment(onchainPayload, payment.payload);
       return confirmOnchainPayment(invoice, transaction as Hex);
     }
     default:

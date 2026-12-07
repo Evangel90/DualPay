@@ -119,7 +119,8 @@ function RefundPanel({ invoice, onDone }: { invoice: Invoice; onDone: () => void
   const [amount, setAmount] = useState(remaining);
   const [busy, setBusy] = useState<string | null>(null);
   const [message, setMessage] = useState<{ tone: "ok" | "bad" | "info"; text: string } | null>(null);
-  const [needsSetup, setNeedsSetup] = useState(false);
+  // How much the relayer may refund in total before the merchant approves more.
+  const [allowance, setAllowance] = useState(remaining);
 
   async function run(label: string, action: () => Promise<string>) {
     setBusy(label);
@@ -128,7 +129,6 @@ function RefundPanel({ invoice, onDone }: { invoice: Invoice; onDone: () => void
       setMessage({ tone: "ok", text: await action() });
       onDone();
     } catch (err) {
-      if (err instanceof ApiRequestError && err.code === "refund_not_authorized") setNeedsSetup(true);
       setMessage({ tone: "bad", text: errorMessage(err) });
     } finally {
       setBusy(null);
@@ -163,9 +163,8 @@ function RefundPanel({ invoice, onDone }: { invoice: Invoice; onDone: () => void
         functionName: "setRefundOperator",
         args: [me.relayer, true],
       });
-      await ensureAllowance(me.token, wallet, me.router, parseUnits(amount, TOKEN_DECIMALS));
-      setNeedsSetup(false);
-      return "API refunds enabled for this amount. You can now refund through DualPay.";
+      await ensureAllowance(me.token, wallet, me.router, parseUnits(allowance, TOKEN_DECIMALS));
+      return `API refunds enabled. DualPay can refund up to ${allowance} tUSD8 in total before you approve more.`;
     });
 
   return (
@@ -195,11 +194,31 @@ function RefundPanel({ invoice, onDone }: { invoice: Invoice; onDone: () => void
                 <button className="btn" disabled={busy !== null} onClick={() => viaWallet(wallet)}>
                   {busy === "wallet" ? "Check your wallet…" : "Refund with wallet"}
                 </button>
-                {needsSetup && (
-                  <button className="btn-secondary" disabled={busy !== null} onClick={() => enableRelayer(wallet)}>
-                    {busy === "setup" ? "Check your wallet…" : "Enable API refunds"}
-                  </button>
-                )}
+              </div>
+            )
+          }
+        </WalletGate>
+      </div>
+      <div className="max-w-xl space-y-3 border-t border-line pt-4">
+        <p className="text-sm font-medium">API refunds</p>
+        <p className="text-sm text-muted">
+          To refund through the API, your store plugin or the relayer button above, allow DualPay to trigger refunds from your
+          payout address. You choose a total allowance. Each refund uses some of it, and refunds stop when it runs out until you
+          approve more.
+        </p>
+        <WalletGate>
+          {(wallet) =>
+            wallet.toLowerCase() !== invoice.merchant.address.toLowerCase() ? (
+              <Notice tone="bad">Connect the payout address {invoice.merchant.address} to enable API refunds.</Notice>
+            ) : (
+              <div className="flex flex-wrap items-end gap-2">
+                <label className="block w-44">
+                  <span className="label">Allowance (tUSD8)</span>
+                  <input className="input" value={allowance} onChange={(e) => setAllowance(e.target.value)} inputMode="decimal" />
+                </label>
+                <button className="btn-secondary" disabled={busy !== null} onClick={() => enableRelayer(wallet)}>
+                  {busy === "setup" ? "Check your wallet…" : "Enable API refunds"}
+                </button>
               </div>
             )
           }

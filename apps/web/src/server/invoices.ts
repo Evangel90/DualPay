@@ -368,13 +368,20 @@ export async function refundInvoice(merchant: Merchant, id: string, rawInput: un
     throw new ApiError(409, "insufficient_merchant_balance", "The payout address does not hold enough tUSD8 to refund");
   }
 
-  const { request } = await client.simulateContract({
-    account: relay.account,
-    address: env.routerAddress,
-    abi: routerAbi,
-    functionName: "refund",
-    args: [invoice.chainInvoiceId as Hex, amount],
-  });
+  const { request } = await client
+    .simulateContract({
+      account: relay.account,
+      address: env.routerAddress,
+      abi: routerAbi,
+      functionName: "refund",
+      args: [invoice.chainInvoiceId as Hex, amount],
+    })
+    .catch((err: Error & { shortMessage?: string; cause?: { data?: { errorName?: string } } }) => {
+      // For example a second refund sent before the first is confirmed, which would exceed what is refundable.
+      throw new ApiError(409, "refund_rejected", err.shortMessage ?? err.message, {
+        contract_error: err.cause?.data?.errorName ?? null,
+      });
+    });
   const txHash = await relay.wallet.writeContract(request);
   const [refund] = await db
     .insert(schema.refunds)

@@ -19,7 +19,7 @@ Examples use `http://localhost:3000` as the base URL. Replace it with the addres
 
 ### 1. Get an API key
 
-Sign up at [/signup](/signup) with a passkey and the address you want to be paid at. Open **Developers** in the dashboard and create an API key. The key is shown once, so copy it then.
+Sign up at [/signup](/signup) with a passkey and the address you want to be paid at. Signing up shows your first API key once, so copy it then. You can create more under **Developers** in the dashboard.
 
 ```bash
 export DUALPAY_API_KEY=dp_test_...
@@ -78,7 +78,7 @@ Authorization: Bearer dp_test_...
 
 - Keys start with `dp_test_`. Create, rotate and revoke them under **Developers** in the dashboard.
 - DualPay stores only a SHA-256 hash of each key, so a key cannot be shown again after it is created.
-- Rotating a key issues a new one. The old key keeps working for 24 hours, then stops.
+- Rotating a key issues a new one. **Rotate (24 h overlap)** keeps the old key working for 24 hours; **Rotate now** stops it at once.
 - Revoking a key stops it at once.
 
 A request without a key gets `401 unauthenticated`. A wrong, revoked or expired key gets `401 invalid_api_key`.
@@ -119,6 +119,7 @@ Some errors add fields next to `code` and `message`. `refund_not_authorized`, fo
 | 409 | `invoice_not_refundable` | Only `paid` and `partially_refunded` invoices can be refunded. |
 | 409 | `refund_not_authorized` | API refunds are not enabled for the payout address. |
 | 409 | `insufficient_merchant_balance` | The payout address does not hold enough tUSD8 to refund. |
+| 409 | `refund_rejected` | The contract would reject the refund, for example because an earlier refund is still confirming. `contract_error` names the reason when known. |
 | 409 | `invoice_not_payable` | The invoice is no longer `pending`. |
 | 409 | `payment_in_progress` | Another payment for this invoice is being settled. |
 | 410 | `invoice_expired` | The invoice expired before it was paid. |
@@ -126,7 +127,9 @@ Some errors add fields next to `code` and `message`. `refund_not_authorized`, fo
 | 502 | `settlement_failed` | The settlement transaction reverted on-chain. |
 | 503 | `relayer_unavailable` | The server has no relayer key, so it cannot submit transactions. |
 
-Payment problems on the pay URL come back as `402` with their own codes. They are listed under [Payment errors](#payment-errors).
+A payment that fails a check on the pay URL comes back as `402` with its own codes, listed under [Payment errors](#payment-errors). The pay URL can also return `invoice_not_payable`, `payment_in_progress`, `invoice_expired`, `settlement_failed` and `relayer_unavailable` from the table above, with the status shown there.
+
+Merchant routes also accept the dashboard's session cookie, which is how the dashboard calls them.
 
 ## Idempotency
 
@@ -134,7 +137,7 @@ Send an `Idempotency-Key` header with `POST /v1/invoices` so that a retried requ
 
 - The key is any string of at most 255 characters, such as your order number. It is scoped to your account.
 - A repeat with the same key and the same body returns the first invoice with status `200` and the header `Idempotent-Replayed: true`. The first call returns `201`.
-- A repeat with the same key and a different body returns `409 idempotency_key_reused`.
+- A repeat with the same key and a different body returns `409 idempotency_key_reused`. Bodies are compared after defaults are applied, so leaving out `expires_in` equals sending 1800. Amounts are compared as written: `"25.0"` and `"25.00"` differ.
 
 ## Pagination
 
@@ -143,7 +146,7 @@ Send an `Idempotency-Key` header with `POST /v1/invoices` so that a retried requ
 | Parameter | Meaning |
 | --- | --- |
 | `limit` | How many to return. 1 to 100, default 20. |
-| `starting_after` | An invoice ID. Returns the invoices created before that one. |
+| `starting_after` | An invoice ID. Returns the invoices created before that one. An unknown ID gets `404 not_found`. |
 | `status` | Only invoices with this status. |
 
 The response is a list object. When `has_more` is true, pass the last invoice's `id` as `starting_after` to get the next page.
@@ -274,7 +277,7 @@ An invoice can be paid once. It counts as paid only after the chain confirms the
 
 `GET /v1/invoices/:id/pay`
 
-This is the invoice's `pay_url`. It follows the x402 version 2 message format: the requirements go out in a `PAYMENT-REQUIRED` header, the payment comes back in a `PAYMENT-SIGNATURE` header, and the result is returned in a `PAYMENT-RESPONSE` header. All three hold base64-encoded JSON. The same data is repeated in the response body.
+This is the invoice's `pay_url`. It follows the x402 version 2 message format: the requirements go out in a `PAYMENT-REQUIRED` header, the payment comes back in a `PAYMENT-SIGNATURE` header, and the result is returned in a `PAYMENT-RESPONSE` header. All three hold base64-encoded JSON. A `402` repeats the requirements in the response body; a `200` has the receipt in the body.
 
 > DualPay settles payments through its own router contract, so its schemes are specific to DualPay. A stock x402 client that only knows the `exact` scheme will not find a scheme it supports. Use the [TypeScript SDK](#sdk) or the [MCP server](#ai-agents).
 
@@ -415,15 +418,15 @@ With the first two the agent only signs. DualPay's relayer submits the transacti
 
 ### Payment errors
 
-When a payment fails a check, the reply is `402` again. The body is the requirements plus `error` (a message) and `error_code`, so the agent can correct the payment and retry. The `PAYMENT-RESPONSE` header holds `{ "success": false, "errorReason": "<code>" }`.
+When a payment fails a check, the reply is `402` again. The body is the requirements plus `error` (a message) and `error_code`, so the agent can correct the payment and retry. The `PAYMENT-RESPONSE` header holds `{ "success": false, "errorReason": "<code>", "transaction": "", "network": "eip155:44005" }`.
 
 | `error_code` | Meaning |
 | --- | --- |
-| `invalid_payment` | The header is not base64 JSON, or `to`, `value` or `nonce` do not match the invoice. |
+| `invalid_payment` | The header is not base64 JSON, a field is missing or malformed, or `to`, `value` or `nonce` do not match the invoice. |
 | `unsupported_scheme` | `accepted.scheme` is not one of the three schemes. |
 | `invalid_signature` | The authorization was not signed by `from` for this invoice. |
-| `authorization_not_yet_valid` | `validAfter` is in the future. |
-| `authorization_expired` | `validBefore` has passed. |
+| `authorization_not_yet_valid` | `validAfter` is not in the past. |
+| `authorization_expired` | `validBefore` has passed or is less than 5 seconds away. |
 | `insufficient_funds` | The payer does not hold enough tUSD8. |
 | `settlement_rejected` | The contract would reject the payment for another reason. |
 | `spending_policy_violation` | An agent wallet refused the payment. See below. |
@@ -443,7 +446,7 @@ An agent wallet that refuses a payment adds the name of the contract error and i
 }
 ```
 
-The reply also carries `resource` and `accepts` as usual. `policy_error` is one of `OverPerPaymentCap`, `OverDailyLimit`, `MerchantNotAllowed`, `WalletExpired` or `AgentRevoked`. Nothing moves when a wallet refuses.
+The reply also carries `resource` and `accepts` as usual. `policy_error` is usually one of `OverPerPaymentCap`, `OverDailyLimit`, `MerchantNotAllowed`, `WalletExpired` or `AgentRevoked`. It is `NotAgent` when the signature is not from the wallet's current agent key, and can also name a router error such as `InvoiceAlreadyPaid`. Nothing moves when a wallet refuses.
 
 ## Refunds
 
@@ -481,9 +484,11 @@ Once the chain confirms it, the invoice becomes `partially_refunded` or `refunde
 
 ### Enabling API refunds
 
-DualPay never holds your funds, so it cannot refund for you until you allow it. Open a paid invoice in the dashboard, connect the payout address and click **Enable API refunds**. That sends two transactions from your wallet: one makes DualPay's relayer a refund operator for your address on the router, the other approves the router to spend an allowance of your tUSD8.
+DualPay never holds your funds, so it cannot refund for you until you allow it. Open a paid invoice in the dashboard, connect the payout address, enter an allowance under **API refunds** and click **Enable API refunds**. That sends two transactions from your wallet: one makes DualPay's relayer a refund operator for your address on the router, the other approves the router to spend that allowance of your tUSD8.
 
-Until then the API returns `409 refund_not_authorized`. You can always refund from the invoice page with your own wallet instead, with no setup.
+Each refund uses up part of the allowance. When what is left is smaller than a refund, the API returns `409 refund_not_authorized` again until you approve more, so set the allowance to cover the refunds you expect.
+
+Until it is enabled the API returns `409 refund_not_authorized`. You can always refund from the invoice page with your own wallet instead, with no setup.
 
 ## Webhooks
 
@@ -571,7 +576,7 @@ WEBHOOK_SECRET=whsec_... node examples/webhook-receiver.mjs 4010
 
 - Reply with any `2xx` status within 10 seconds. Anything else counts as a failure, including a redirect.
 - A failed delivery is retried after 10 seconds, 30 seconds, 2 minutes, 10 minutes and 1 hour. After the sixth failed attempt it is marked `failed`.
-- The dashboard lists the last 50 deliveries with the response status, and can resend any of them.
+- The dashboard lists the last 50 deliveries with the response status, and can retry any that has not been delivered.
 - A `ping` that fails is not retried.
 - Rotating the signing secret takes effect at once. Deliveries still waiting are signed with the new secret.
 
@@ -619,7 +624,7 @@ await payInvoice(invoice.pay_url, { account, agentWallet: "0x...", maxAmount: 20
 | `getSpendingStatus(wallet, options)` | Reads an agent wallet's limits and spend from the chain. |
 | `verifyWebhook(rawBody, signature, secret)` | Verifies a webhook and returns the event. Throws if it does not verify. |
 
-`maxAmount` is a check the SDK makes before signing, in base units. A failed payment throws `DualPayError` whose `code` is the `error_code` from the reply, and `details.policy_error` names the limit an agent wallet enforced.
+`maxAmount` is a check the SDK makes before signing, in base units (the MCP tool's `max_amount` is a decimal string such as `"20"`). A failed payment throws `DualPayError` whose `code` is the error code from the reply, and `details.policy_error` names the limit an agent wallet enforced. The SDK itself throws `amount_exceeds_max`, `unsupported_scheme` and `invalid_requirements` before signing.
 
 ## AI agents
 
@@ -661,8 +666,8 @@ pnpm --filter @dualpay/mcp build
 | Tool | What it does |
 | --- | --- |
 | `create_invoice` | Creates an invoice. Takes `amount`, and optionally `description`, `expires_in`, `metadata` and `idempotency_key`. |
-| `get_invoice` | Looks up an invoice by ID or pay URL. Without a merchant key it returns what a payer sees. |
-| `pay_invoice` | Pays an invoice over HTTP 402 and returns the receipt. Takes `invoice` and an optional `max_amount`. |
+| `get_invoice` | Looks up an invoice by ID or pay URL. With a merchant key and an ID it returns the full invoice; otherwise what a payer sees. |
+| `pay_invoice` | Pays an invoice over HTTP 402 and returns the receipt. Takes `invoice` and an optional `max_amount`, a decimal tUSD8 string. |
 | `get_spending_status` | Reads the agent wallet's balance, limits, spend in the last 24 hours, expiry and allowlist. |
 
 ### Agent wallets
@@ -679,7 +684,7 @@ An `AgentWallet` is a contract its owner funds for an agent. The agent key can o
 pnpm --filter @dualpay/web seed "Demo Store" 0xYourPayoutAddress
 ```
 
-- Pay an invoice from a script:
+- Pay an invoice from a script. Build the SDK first with `pnpm --filter @dualpay/sdk build`:
 
 ```bash
 AGENT_PRIVATE_KEY=0x... pnpm --filter @dualpay/examples agent-pay <pay_url>
@@ -702,6 +707,6 @@ AGENT_PRIVATE_KEY=0x... pnpm --filter @dualpay/examples agent-pay <pay_url>
 | Webhook endpoints per account | 1 |
 | Webhook response time | 10 seconds |
 | Webhook timestamp tolerance | 5 minutes |
-| Old key after rotation | works for 24 hours |
+| Old key after rotation | works for 24 hours, or stops at once with **Rotate now** |
 
 The API has no rate limiting yet.
