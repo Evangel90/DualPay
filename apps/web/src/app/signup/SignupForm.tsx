@@ -4,10 +4,12 @@ import { startRegistration } from "@simplewebauthn/browser";
 import Link from "next/link";
 import { useState } from "react";
 import { HeroBackdrop } from "@/components/site/HeroBackdrop";
+import { providerNames, SocialButtons } from "@/components/site/SocialButtons";
 import { CopyButton, Field, Notice } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
+import type { Provider } from "@/server/oauth";
 
-export default function SignupPage() {
+export function SignupForm({ providers }: { providers: Provider[] }) {
   const [name, setName] = useState("");
   const [payoutAddress, setPayoutAddress] = useState("");
   const [busy, setBusy] = useState(false);
@@ -39,7 +41,11 @@ export default function SignupPage() {
       <div className="w-full max-w-md space-y-6">
         <div className="space-y-2 text-center text-white">
           <h1 className="display-3">Create a merchant account</h1>
-          <p className="text-white/85">A name, the address you want to be paid at, and a passkey. No password.</p>
+          <p className="text-white/85">
+            {providers.length > 0
+              ? `Continue with ${providerNames(providers)}, or use a passkey. No password.`
+              : "A name, the address you want to be paid at, and a passkey. No password."}
+          </p>
         </div>
       {apiKey ? (
         <div className="space-y-4 rounded-3xl bg-surface p-6 text-ink shadow-lift sm:p-8">
@@ -57,6 +63,7 @@ export default function SignupPage() {
         </div>
       ) : (
         <form onSubmit={submit} className="space-y-4 rounded-3xl bg-surface p-6 text-ink shadow-lift sm:p-8">
+          <SocialButtons providers={providers} />
           <Field label="Store name">
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
           </Field>

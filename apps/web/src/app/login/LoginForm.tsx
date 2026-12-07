@@ -5,13 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { HeroBackdrop } from "@/components/site/HeroBackdrop";
+import { providerNames, SocialButtons } from "@/components/site/SocialButtons";
 import { Notice } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
+import type { Provider } from "@/server/oauth";
 
-export default function LoginPage() {
+export function LoginForm({ providers, initialError }: { providers: Provider[]; initialError: string | null }) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(initialError);
 
   async function signIn() {
     setBusy(true);
@@ -36,10 +38,16 @@ export default function LoginPage() {
       <div className="w-full max-w-md space-y-6">
         <div className="space-y-2 text-center text-white">
           <h1 className="display-3">Sign in to DualPay</h1>
-          <p className="text-white/85">Use the passkey you created when you signed up. There is no password.</p>
+          <p className="text-white/85">
+            {providers.length > 0
+              ? `With ${providerNames(providers)}, or your passkey.`
+              : "Use the passkey you created when you signed up."}{" "}
+            There is no password.
+          </p>
         </div>
         <div className="space-y-4 rounded-3xl bg-surface p-6 text-ink shadow-lift sm:p-8">
           {error && <Notice tone="bad">{error}</Notice>}
+          <SocialButtons providers={providers} />
           <button className="btn w-full py-3 text-[15px]" disabled={busy} onClick={signIn}>
             {busy ? "Waiting for passkey…" : "Sign in with passkey"}
           </button>

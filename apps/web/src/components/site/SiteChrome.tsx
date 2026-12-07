@@ -20,7 +20,7 @@ const HEADER_PX = 72;
  */
 /** Pages that open with a blue band (an element with id "hero"), so the header starts in its on-blue style. */
 const opensBlue = (pathname: string) =>
-  pathname === "/" || pathname === "/docs" || pathname === "/login" || pathname === "/signup" || pathname === "/guides" || pathname.startsWith("/guides/");
+  pathname === "/" || pathname === "/docs" || pathname === "/login" || pathname.startsWith("/signup") || pathname === "/guides" || pathname.startsWith("/guides/");
 
 function useHeaderState(pathname: string) {
   const [state, setState] = useState({ dark: opensBlue(pathname), scrolled: false });

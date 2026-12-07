@@ -1,9 +1,10 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { isAddress } from "viem";
 import { useSetMe } from "@/components/dashboard/me";
+import { SignInMethods } from "@/components/dashboard/SignInMethods";
 import { AddressLink, CopyButton, Field, Notice, PageHeader, Panel, Row } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { AEVUM_CHAIN_ID } from "@/lib/chain";
@@ -100,8 +101,11 @@ export default function AccountPage() {
         </dl>
       </Panel>
 
-      <Panel title="Sign in" body="You sign in with the passkey you created at sign-up. There is no password.">
-        <button type="button" className="btn-secondary" onClick={signOut}>
+      <Panel title="Sign in" body="Ways you can sign in to this account. There is no password.">
+        <Suspense fallback={null}>
+          <SignInMethods />
+        </Suspense>
+        <button type="button" className="btn-secondary mt-6" onClick={signOut}>
           Sign out
         </button>
       </Panel>

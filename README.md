@@ -159,7 +159,9 @@ What `.env` needs:
 | `VOUCHER_SIGNER_PRIVATE_KEY` | signs invoice vouchers; holds no funds (`cast wallet new`) |
 | `RELAYER_PRIVATE_KEY` | pays gas for relayed payments and refunds; needs a little tQDAY |
 | `SESSION_SECRET` | `openssl rand -hex 32` |
-| `APP_URL` | public URL of the app; also the passkey origin |
+| `APP_URL` | public URL of the app; also the passkey origin and the base of the sign-in callback URLs |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional; adds "Continue with Google". Redirect URI: `<APP_URL>/api/auth/oauth/google/callback` |
+| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | optional; adds "Continue with GitHub". Callback URL: `<APP_URL>/api/auth/oauth/github/callback` |
 
 To deploy your own contracts:
 
@@ -172,7 +174,7 @@ forge script script/Deploy.s.sol --rpc-url aevum --broadcast --legacy
 Development without Docker: `docker compose up -d db`, `pnpm install`,
 `pnpm --filter @dualpay/web db:migrate`, `pnpm dev`.
 
-Create a merchant by signing up with a passkey at `/signup`, or from the command line:
+Create a merchant by signing up at `/signup` (passkey, or Google or GitHub when configured), or from the command line:
 
 ```sh
 pnpm --filter @dualpay/web seed "Demo Store" 0xYourPayoutAddress [webhookUrl]
@@ -267,7 +269,8 @@ writes the transaction hash to the order note.
 - **API keys** are stored as SHA-256 hashes. Rotation issues a new key and keeps the old one for
   24 hours, or revokes it at once.
 - **Webhooks** in both directions are HMAC-verified over the raw body with a timestamp.
-- **Merchant login** is a passkey (WebAuthn). No passwords.
+- **Merchant login** is a passkey (WebAuthn), or Google or GitHub (OAuth with state, plus PKCE for Google). Accounts
+  are matched on the provider's user ID, never on email. No passwords.
 - **Confirmations.** The indexer acts on events `CONFIRMATIONS` blocks behind the head (default 2).
   Invoices expire on chain time, after every block in which they could be paid has been indexed.
 
