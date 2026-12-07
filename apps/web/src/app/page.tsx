@@ -70,10 +70,10 @@ export default function Home() {
   return (
     <main className="overflow-x-clip">
       {/* Hero: the promise, then the four places a payment can come from, all ending in the same receipt. */}
-      <section id="hero" className="on-dark relative isolate -mt-[4.5rem] overflow-hidden bg-signal-600 pt-[4.5rem] text-white">
+      <section id="hero" className="on-dark relative isolate -mt-[4.5rem] overflow-hidden bg-signal-600 pt-[4.5rem] text-white lg:flex lg:min-h-[calc(100svh-5.75rem)] lg:flex-col lg:justify-center">
         <HeroBackdrop />
-        {/* Sized against the screen's height, so the headline, the switcher and the logo strip below all fit at load. */}
-        <div className="mx-auto max-w-6xl px-4 pt-10 pb-12 sm:px-6 lg:pt-[2.5svh] lg:pb-[3.5svh]">
+        {/* The hero fills the first screen, less the height of the logo strip, which shows along the bottom at load. */}
+        <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-12 sm:px-6 lg:pt-[1svh] lg:pb-[2.5svh]">
           <h1 className="hero-in font-display text-[2.9rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[clamp(3.75rem,9.5svh,6.25rem)]">
             Checkout for{" "}
             <span className="whitespace-nowrap">
@@ -98,7 +98,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <div className="hero-in mt-10 lg:mt-[3.5svh]" style={{ ["--d" as string]: "260ms" }}>
+          <div className="hero-in mt-10 lg:mt-[3svh]" style={{ ["--d" as string]: "260ms" }}>
             <SurfaceSwitcher />
           </div>
         </div>
@@ -106,7 +106,7 @@ export default function Home() {
 
       {/* Works with: the stores it plugs into and the agents that can pay through it. */}
       <section aria-label="Works with" className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6">
+        <div className="mx-auto flex max-w-6xl flex-col justify-center px-4 py-4 sm:px-6 lg:h-[5.75rem] lg:py-0">
           <WorksWithStrip />
           <p className="mt-1 text-center text-xs text-slate-500">Compatibility, not partnership.</p>
         </div>
