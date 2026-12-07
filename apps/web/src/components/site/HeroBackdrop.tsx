@@ -3,7 +3,8 @@ import type { CSSProperties } from "react";
 /**
  * The movement behind the hero: faint circles (people) and squares (agents) travelling left to right along a few
  * tilted lanes, like payments on their way to the same place. Pure CSS; the shapes are outlines at low opacity so the
- * headline stays the loudest thing. With reduced motion they sit still, spread along their lanes.
+ * headline stays the loudest thing. With reduced motion they sit still, spread along their lanes. Behind the lanes'
+ * end sits the logo itself as a large watermark.
  */
 type Traveller = { lane: number; kind: "person" | "agent"; size: number; seconds: number; start: number; filled?: boolean };
 
@@ -52,6 +53,16 @@ export function HeroBackdrop() {
           />
         ))}
       </div>
+      {/* The logo as a watermark: the tile with its two doors, large and cropped by the hero's right edge. */}
+      <svg
+        viewBox="0 0 32 32"
+        className="absolute top-[4%] -right-[12%] h-[46rem] w-[46rem] max-w-none text-white sm:-right-[6%] lg:top-[-6%] lg:h-[58rem] lg:w-[58rem]"
+        fill="none"
+      >
+        <rect x="0.25" y="0.25" width="31.5" height="31.5" rx="7.75" fill="currentColor" fillOpacity="0.035" stroke="currentColor" strokeOpacity="0.14" strokeWidth="0.12" />
+        <circle cx="11" cy="16" r="4.5" fill="currentColor" fillOpacity="0.07" />
+        <rect x="17.5" y="11.5" width="9" height="9" rx="2" fill="currentColor" fillOpacity="0.07" />
+      </svg>
       {/* Calm the area behind the headline and keep the edges from looking busy. */}
       <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_30%_30%,var(--color-signal-600)_0%,transparent_100%)] opacity-70" />
     </div>
