@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
@@ -11,6 +12,7 @@ type Surface = {
   id: string;
   tab: string;
   summary: string;
+  guide: { href: string; label: string };
   amount: string;
   payer: string;
   payerKind: "A person" | "An AI agent";
@@ -21,7 +23,8 @@ const SURFACES: Surface[] = [
   {
     id: "store",
     tab: "Online store",
-    summary: "Add DualPay to WooCommerce or Shopify. Customers choose tUSD8 when they pay for their order.",
+    summary: "Add DualPay to WooCommerce or Shopify. Customers choose tUSD8 at checkout.",
+    guide: { href: "/guides", label: "Store guides" },
     amount: "25.00",
     payer: "0x7099…79C8",
     payerKind: "A person",
@@ -30,7 +33,8 @@ const SURFACES: Surface[] = [
   {
     id: "site",
     tab: "Your own site",
-    summary: "Create an invoice with one API call from your server, then send the customer to the checkout page.",
+    summary: "One API call creates an invoice. Send the customer to its checkout page.",
+    guide: { href: "/docs#quickstart", label: "API quickstart" },
     amount: "25.00",
     payer: "0x7099…79C8",
     payerKind: "A person",
@@ -39,7 +43,8 @@ const SURFACES: Surface[] = [
   {
     id: "link",
     tab: "Payment link",
-    summary: "Create a link in the dashboard and send it by message or email, or show the QR code in person.",
+    summary: "Create a link in the dashboard and send it, or show its QR code.",
+    guide: { href: "/guides/payment-links", label: "Payment links guide" },
     amount: "25.00",
     payer: "0x7099…79C8",
     payerKind: "A person",
@@ -48,7 +53,8 @@ const SURFACES: Surface[] = [
   {
     id: "agent",
     tab: "AI agent",
-    summary: "Every invoice also has a pay URL. An agent pays it over HTTP 402, within spending limits its owner sets.",
+    summary: "Every invoice has a pay URL that an agent can pay over HTTP 402.",
+    guide: { href: "/guides/ai-agents", label: "AI agents guide" },
     amount: "3.00",
     payer: "0x5FC8…5707",
     payerKind: "An AI agent",
@@ -124,7 +130,12 @@ export function SurfaceSwitcher() {
         className={`grid overflow-hidden rounded-b-3xl rounded-tr-3xl bg-white text-ink shadow-lift lg:grid-cols-[1.15fr_0.85fr] ${index === 0 ? "" : "rounded-tl-3xl"}`}
       >
         <div className="flex min-h-[25rem] flex-col gap-6 p-5 sm:p-8">
-          <p className="max-w-xl text-[17px] leading-relaxed text-slate-600">{surface.summary}</p>
+          <p className="max-w-xl text-[17px] leading-relaxed text-slate-600">
+            {surface.summary}{" "}
+            <Link href={surface.guide.href} className="font-medium whitespace-nowrap text-ink underline decoration-signal-400 decoration-2 underline-offset-4">
+              {surface.guide.label}
+            </Link>
+          </p>
           <div aria-hidden className="flex flex-1 items-center">
             {surface.id === "store" && <StoreScene phase={phase} />}
             {surface.id === "site" && <SiteScene phase={phase} />}

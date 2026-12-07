@@ -15,89 +15,24 @@ const TOKEN = process.env.TUSD8_ADDRESS || "0x456569838f1d43009A91ebA4263147Afd7
  * logo (a circle and a square in one tile) and replaces colour-coding the two kinds of payer.
  */
 
-const channels = [
-  {
-    name: "Online stores",
-    body: "Install the WooCommerce plugin or the Shopify app. Customers choose tUSD8 at checkout and the order is marked paid for you.",
-    links: [
-      { href: "/guides/woocommerce", label: "WooCommerce guide" },
-      { href: "/guides/shopify", label: "Shopify guide" },
-    ],
-  },
-  {
-    name: "Your own site",
-    body: "Create an invoice with one API call and send the customer to its checkout page. Your server gets a signed message when it is paid.",
-    links: [
-      { href: "/docs#quickstart", label: "API quickstart" },
-      { href: "/docs#webhooks", label: "Webhooks" },
-    ],
-  },
-  {
-    name: "Payment links",
-    body: "Type an amount in the dashboard and share the link or its QR code. For invoices, social selling and in person. No code.",
-    links: [{ href: "/guides/payment-links", label: "Payment links guide" }],
-  },
-  {
-    name: "AI agents",
-    body: "Every invoice has a second address that software can pay over HTTP 402. Agents use the SDK or the MCP server.",
-    links: [
-      { href: "/guides/ai-agents", label: "AI agents guide" },
-      { href: "/docs#ai-agents", label: "MCP server" },
-    ],
-  },
-];
-
-const forPeople = [
-  ["One signature", "The customer signs once. DualPay submits the payment, so they need no gas."],
-  ["Or from their wallet", "They can send it themselves in two transactions if they prefer."],
-  ["On a phone", "A QR code and wallet links open the same page in a wallet app."],
-  ["A receipt, then back to you", "They get the transaction link and return to your site."],
-];
-
-const steps = [
-  { title: "You create an invoice", body: "From your store, your server or the dashboard. It has an amount and a time limit." },
-  { title: "Your customer pays it", body: "A person on the checkout page, or an agent at the pay URL. It is the same invoice either way." },
-  { title: "tUSD8 lands at your address", body: "The contract checks the invoice and moves the exact amount from the payer to you in one transaction." },
-  { title: "You are told", body: "The dashboard updates once the chain confirms it, and your server or store gets a signed message." },
-];
-
 const promises = [
-  ["The exact amount", "DualPay signs every invoice. The contract refuses one whose amount, merchant or time limit was changed."],
-  ["Straight to your address", "Money moves from the payer to you inside one transaction. DualPay never holds it and cannot move it."],
-  ["Paid once", "An invoice settles once. A customer's signature is good for that invoice and nothing else."],
-  ["Paid means confirmed", "An order counts as paid only after the chain confirms the payment, never on a browser's word."],
-  ["Refunds return to the payer", "Refund all or part of a payment. It can only go back to the address that paid."],
-  ["No fee taken", "The contract sends the whole amount to you. Nothing is deducted on the way."],
+  ["The exact amount", "The contract refuses an invoice whose amount or merchant was changed."],
+  ["Straight to your address", "Money moves from the payer to you in one transaction. DualPay never holds it."],
+  ["Paid means confirmed", "An order counts as paid only after the chain confirms the payment."],
 ];
 
 const faqs = [
   {
     q: "What is tUSD8?",
-    a: "The test dollar token on the QDay Aevum testnet. One tUSD8 stands for one US dollar, which is why the store plugins only offer it when your prices are in USD.",
+    a: "The test dollar token on the QDay Aevum testnet. One tUSD8 stands for one US dollar.",
   },
   {
     q: "What does a customer need to pay?",
-    a: "A browser wallet such as MetaMask that holds tUSD8. With the one-signature option they need nothing else: DualPay submits the transaction and pays the gas.",
-  },
-  {
-    q: "Where does the money go?",
-    a: "To the payout address you give when you sign up, in the same transaction the customer pays in. DualPay's contract keeps no balance.",
-  },
-  {
-    q: "How does an AI agent pay?",
-    a: "It requests the invoice's pay URL and is told the amount, the token and who to pay. It sends the request again with a signed payment and gets a receipt. The SDK and the MCP server do this for it.",
+    a: "A browser wallet such as MetaMask that holds tUSD8. They sign once and DualPay pays the gas.",
   },
   {
     q: "How do I stop an agent overspending?",
-    a: "Give it an agent wallet. You set the most it can pay at once, the most it can pay in 24 hours, which merchants it may pay and when its access ends. The wallet contract refuses anything else, and you can cut the agent off at any time.",
-  },
-  {
-    q: "Does it work with Shopify?",
-    a: "Yes, as a manual payment method. The customer chooses tUSD8, gets a pay link by email and on the order page, and the app marks the order paid. Shopify only lets approved partners add a method inside its checkout itself.",
-  },
-  {
-    q: "Can I refund a payment?",
-    a: "Yes, in full or in part, from the dashboard, the API or the WooCommerce order screen. The refund comes from your payout address.",
+    a: "Give it an agent wallet. You set the most it can pay at once and per day, and which merchants it may pay. The wallet contract refuses anything else.",
   },
   {
     q: "Is it live on mainnet?",
@@ -118,14 +53,6 @@ function Band({ id, className = "", children }: Readonly<{ id?: string; classNam
 /** The two payers as shapes: a circle for a person, a square for an agent. */
 function Shape({ kind, className = "" }: Readonly<{ kind: "person" | "agent"; className?: string }>) {
   return <span aria-hidden className={`inline-block shrink-0 bg-current ${kind === "person" ? "rounded-full" : "rounded-[12%]"} ${className}`} />;
-}
-
-function TextLink({ href, children }: Readonly<{ href: string; children: ReactNode }>) {
-  return (
-    <Link href={href} className="font-medium underline decoration-signal-400 decoration-2 underline-offset-4 hover:decoration-signal-600">
-      {children}
-    </Link>
-  );
 }
 
 /* Page ----------------------------------------------------------------------------------------------------------- */
@@ -158,8 +85,7 @@ export default function Home() {
           </h1>
           <div className="hero-in mt-8 grid gap-8 lg:grid-cols-[1.2fr_0.8fr] lg:items-end" style={{ ["--d" as string]: "120ms" }}>
             <p className="max-w-2xl text-xl leading-relaxed text-white/85 sm:text-2xl">
-              Get paid in tUSD8 wherever you sell: your online store, your own site, a payment link, or an address that software
-              can pay. The money goes straight to you.
+              Get paid in tUSD8 wherever you sell. The money goes straight to you.
             </p>
             <div className="flex flex-col gap-3 sm:flex-row lg:justify-end">
               <Link href="/signup" className="pill-light sm:px-8 sm:py-4 sm:text-base">
@@ -180,64 +106,20 @@ export default function Home() {
       <section aria-label="Works with" className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
           <WorksWithStrip />
-          <p className="mt-4 text-center text-xs text-slate-500">
-            Compatibility, not partnership. DualPay makes its own Shopify app and WooCommerce plugin, and its MCP server runs in any
-            agent that supports local MCP servers.
-          </p>
+          <p className="mt-4 text-center text-xs text-slate-500">Compatibility, not partnership.</p>
         </div>
       </section>
-
-      {/* Where you sell */}
-      <Band id="sell" className="bg-white py-20 sm:py-28">
-        <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="space-y-5 lg:sticky lg:top-28 lg:self-start">
-            <h2 className="display-2 [text-wrap:balance]">Get paid wherever you sell.</h2>
-            <p className="max-w-md text-lg leading-relaxed text-slate-600">
-              One account covers all of them. Every payment shows up in the same dashboard and arrives at the same address.
-            </p>
-          </div>
-          <ul className="border-b border-slate-200">
-            {channels.map((c) => (
-              <li key={c.name} className="grid gap-x-8 gap-y-2 border-t border-slate-200 py-7 sm:grid-cols-[11rem_1fr]">
-                <h3 className="font-display text-2xl font-semibold tracking-[-0.02em]">{c.name}</h3>
-                <div className="space-y-3">
-                  <p className="text-[17px] leading-relaxed text-slate-600">{c.body}</p>
-                  <p className="flex flex-wrap gap-x-6 gap-y-1 text-[15px]">
-                    {c.links.map((l) => (
-                      <TextLink key={l.href} href={l.href}>
-                        {l.label}
-                      </TextLink>
-                    ))}
-                  </p>
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </Band>
 
       {/* Two kinds of customer: round for people, square for agents. */}
       <Band className="bg-canvas py-20 sm:py-28">
         <h2 className="display-2 max-w-3xl [text-wrap:balance]">Two kinds of customer. One invoice.</h2>
-        <p className="mt-5 max-w-2xl text-lg leading-relaxed text-slate-600">
-          Each invoice can be paid by a person or by software. You see one status and get one message when it is paid, whoever
-          paid it.
-        </p>
         <div className="mt-12 grid gap-5 lg:grid-cols-2">
           <article id="humans" className="scroll-mt-24 space-y-8 rounded-[2.5rem] bg-white p-7 shadow-card sm:p-10">
             <div className="space-y-4">
               <Shape kind="person" className="h-10 w-10 text-signal-600" />
               <h3 className="display-3">People pay on a checkout page.</h3>
-              <p className="text-slate-600">It shows who they are paying, how much, and how long the invoice stays open.</p>
+              <p className="text-slate-600">They connect a wallet and sign once. No gas needed.</p>
             </div>
-            <dl>
-              {forPeople.map(([term, detail]) => (
-                <div key={term} className="grid gap-x-6 gap-y-1 border-t border-slate-200 py-4 sm:grid-cols-[11rem_1fr]">
-                  <dt className="font-medium">{term}</dt>
-                  <dd className="text-slate-600">{detail}</dd>
-                </div>
-              ))}
-            </dl>
             <div aria-hidden className="mx-auto max-w-sm overflow-hidden rounded-3xl border border-slate-200">
               <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 text-sm">
                 <span className="font-semibold">Merchant Store</span>
@@ -257,9 +139,7 @@ export default function Home() {
             <div className="space-y-4">
               <Shape kind="agent" className="h-10 w-10 text-agent-400" />
               <h3 className="display-3">Agents pay a URL.</h3>
-              <p className="text-slate-400">
-                The URL answers with what to pay. The agent sends the request again with a signed payment and gets a receipt.
-              </p>
+              <p className="text-slate-400">The URL says what to pay. The agent answers with a signed payment, within limits you set.</p>
             </div>
             <div className="overflow-x-auto border border-white/15 bg-black/30 p-5 font-mono text-[13px] leading-relaxed">
               <p className="text-slate-300">GET /v1/invoices/inv_7c1e…/pay</p>
@@ -269,34 +149,11 @@ export default function Home() {
               <p className="pl-4 text-slate-500">PAYMENT-SIGNATURE: signed by the agent</p>
               <p className="font-semibold text-paid-300">← 200 OK, with a receipt</p>
             </div>
-            <div className="space-y-5">
-              <h4 className="text-xl font-semibold tracking-tight">Limits the agent cannot get around</h4>
-              <p className="text-slate-400">
-                Give the agent a wallet contract, not your own key. You set the limits and the chain enforces them. Over a limit,
-                nothing moves.
-              </p>
-              <dl className="grid grid-cols-2 border-t border-l border-white/15 text-sm">
-                {[
-                  ["Most per payment", "5.00 tUSD8"],
-                  ["Most per 24 hours", "20.00 tUSD8"],
-                  ["May pay", "Merchants you list"],
-                  ["Access ends", "On a date you set"],
-                ].map(([k, v]) => (
-                  <div key={k} className="border-r border-b border-white/15 p-4">
-                    <dt className="text-slate-400">{k}</dt>
-                    <dd className="mt-1 font-medium">{v}</dd>
-                  </div>
-                ))}
-              </dl>
-              <p className="border border-agent-400/40 bg-agent-400/10 p-4 font-mono text-[13px] text-agent-200">
-                8.00 tUSD8 asked, 5.00 allowed: refused with OverPerPaymentCap
-              </p>
-              <p>
-                <Link href="/guides/agent-wallets" className="font-medium underline decoration-agent-400 decoration-2 underline-offset-4">
-                  Set up an agent wallet
-                </Link>
-              </p>
-            </div>
+            <p>
+              <Link href="/guides/agent-wallets" className="font-medium underline decoration-agent-400 decoration-2 underline-offset-4">
+                Set spending limits for an agent
+              </Link>
+            </p>
           </article>
         </div>
       </Band>
@@ -328,48 +185,23 @@ export default function Home() {
           A payment goes from your customer, through the DualPay contract, to your address in one transaction. The contract keeps
           nothing.
         </p>
-        <ol className="mt-14 grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
-          {steps.map((s, i) => (
-            <li key={s.title} className="border-t-2 border-ink pt-4">
-              <p className="font-display text-4xl font-semibold tracking-[-0.03em] text-slate-300">{i + 1}</p>
-              <h3 className="mt-3 text-lg font-semibold tracking-tight">{s.title}</h3>
-              <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{s.body}</p>
-            </li>
+        <dl className="mt-14 grid gap-x-10 sm:grid-cols-3">
+          {promises.map(([term, detail]) => (
+            <div key={term} className="border-t-2 border-ink py-5">
+              <dt className="text-lg font-semibold tracking-tight">{term}</dt>
+              <dd className="mt-2 text-[15px] leading-relaxed text-slate-600">{detail}</dd>
+            </div>
           ))}
-        </ol>
-      </Band>
-
-      {/* What a merchant can rely on */}
-      <Band id="merchants" className="bg-canvas py-20 sm:py-28">
-        <div className="grid gap-x-12 gap-y-8 lg:grid-cols-[0.8fr_1.2fr]">
-          <div className="space-y-5 lg:sticky lg:top-28 lg:self-start">
-            <h2 className="display-2 [text-wrap:balance]">What you can rely on.</h2>
-            <p className="max-w-md text-lg leading-relaxed text-slate-600">
-              These are rules in the contract, not promises from a company. Anyone can read them.
-            </p>
-            <Link href="/signup" className="pill-ink">
-              Create an account
-            </Link>
-          </div>
-          <dl className="grid gap-x-10 sm:grid-cols-2">
-            {promises.map(([term, detail]) => (
-              <div key={term} className="border-t border-slate-300 py-6">
-                <dt className="text-lg font-semibold tracking-tight">{term}</dt>
-                <dd className="mt-2 text-[15px] leading-relaxed text-slate-600">{detail}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
+        </dl>
       </Band>
 
       {/* For developers */}
-      <Band id="developers" className="bg-white py-20 sm:py-28">
+      <Band id="developers" className="bg-canvas py-20 sm:py-28">
         <div className="grid gap-12 lg:grid-cols-[0.85fr_1.15fr] lg:items-center">
           <div className="space-y-6">
             <h2 className="display-2 [text-wrap:balance]">One request to take a payment.</h2>
             <p className="max-w-md text-lg leading-relaxed text-slate-600">
-              The reply holds a checkout page for people and a pay URL for agents. Repeating a request is safe, and a signed
-              message tells your server when the invoice is paid.
+              The reply holds a checkout page for people and a pay URL for agents.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/docs" className="pill-ink">
@@ -406,14 +238,11 @@ export default function Home() {
       </Band>
 
       {/* Contracts and questions */}
-      <Band id="contracts" className="bg-canvas py-20 sm:py-28">
+      <Band id="contracts" className="bg-white py-20 sm:py-28">
         <div className="grid gap-x-12 gap-y-14 lg:grid-cols-2">
           <div className="space-y-6">
             <h2 className="display-3">Check it yourself</h2>
-            <p className="text-slate-600">
-              The code is open source under the MIT licence. Every payment and refund is a transaction you can look up on the QDay
-              explorer.
-            </p>
+            <p className="text-slate-600">Open source. Every payment is a transaction you can look up.</p>
             <ul className="border-b border-slate-300">
               {contracts.map((c) => (
                 <li key={c.name} className="space-y-1 border-t border-slate-300 py-4">
@@ -462,9 +291,7 @@ export default function Home() {
             <h2 className="max-w-3xl font-display text-5xl leading-[0.98] font-semibold tracking-[-0.035em] [text-wrap:balance] sm:text-7xl">
               Take your first payment today.
             </h2>
-            <p className="max-w-xl text-lg text-ink/75">
-              Sign up with a passkey and the address you want to be paid at, then share a payment link.
-            </p>
+            <p className="max-w-xl text-lg text-ink/75">Sign up with a passkey, then share a payment link.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <Link href="/signup" className="pill-ink sm:px-8 sm:py-4 sm:text-base">

@@ -97,7 +97,6 @@ const FOOTER = [
     links: [
       { href: "/#humans", label: "Checkout" },
       { href: "/#agents", label: "AI agents" },
-      { href: "/#sell", label: "Where you can sell" },
       { href: "/#how", label: "How it works" },
       { href: "/dashboard", label: "Dashboard" },
     ],
