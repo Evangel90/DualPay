@@ -1,6 +1,6 @@
 # Verification status
 
-Last updated: 2026-12-04.
+Last updated: 2026-12-07.
 
 "Fork" means a local Anvil fork of the Aevum testnet: real chain state and the real tUSD8
 contract, with DualPay's contracts deployed to the fork. It is not a testnet deployment.
@@ -11,8 +11,10 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
   Everything below marked "fork" still has to be repeated against the real deployment.
 - **Explorer verification** of the contracts (Blockscout) has not been attempted.
 - **Shopify** has not been run against a development store (needs partner credentials).
-- **Browser flows** (passkey signup, wallet connect, the checkout and dashboard pages) have not
-  been clicked through in a browser. The pages build, render and their APIs are exercised.
+- **Browser flows that need a passkey or a wallet** (signup, login, paying on the checkout page,
+  creating an agent wallet, refunding from the dashboard) have not been clicked through in a real
+  browser. The pages build and render, their APIs are exercised, and the signed-in dashboard was
+  checked in headless Chrome with a session cookie.
 
 ## Verified
 
@@ -33,6 +35,9 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
 | Docker | image builds, migrates on boot, serves the app | `docker compose up` against the fork |
 | WooCommerce | order via the Store API (block checkout backend), paid, completed by webhook with tx hash; admin refund; expiry cancels; forged webhook rejected | WordPress 7.1 + WooCommerce 11.3 in Docker, fork |
 | WooCommerce | block checkout page loads the plugin's payment method script and data | Page source |
+| Site | landing page, `/docs` (rendered from `docs/API.md`), `/guides` and five guides, 404 page | `next build`, HTTP 200s, headless Chrome screenshots |
+| Dashboard | overview totals, payment link form with QR, payments table, developers page, account page | Session cookie against a local chain; totals matched an invoice paid by `examples/agent-pay.ts` |
+| Webhooks | "Send test event" delivers a signed `ping`; a failed ping is not retried | Local receiver, HMAC recomputed independently |
 | Shopify | OAuth HMAC, webhook HMAC, invoice creation, mark-as-paid, session token, pay-link API | 9 unit tests with Shopify and DualPay mocked |
 
 ## Deviations from the brief

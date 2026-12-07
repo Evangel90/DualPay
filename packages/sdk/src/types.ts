@@ -64,12 +64,24 @@ export interface Receipt {
   network: string;
 }
 
-export interface WebhookEvent {
+interface WebhookEventBase {
   id: string;
-  type: "invoice.paid" | "invoice.expired" | "invoice.refunded";
   created: number;
-  data: { invoice: Invoice };
 }
+
+/** An event about an invoice. `invoice.refunded` also carries the refund that triggered it. */
+export interface InvoiceWebhookEvent extends WebhookEventBase {
+  type: "invoice.paid" | "invoice.expired" | "invoice.refunded";
+  data: { invoice: Invoice & { refund?: { amount: string; tx_hash: string; explorer_url: string } } };
+}
+
+/** The dashboard's "Send test event" button. Carries no invoice. */
+export interface PingWebhookEvent extends WebhookEventBase {
+  type: "ping";
+  data: { message: string };
+}
+
+export type WebhookEvent = InvoiceWebhookEvent | PingWebhookEvent;
 
 /** One entry of `accepts` in an x402 PaymentRequired object. */
 export interface PaymentRequirement {

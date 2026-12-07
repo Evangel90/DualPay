@@ -90,7 +90,8 @@ export const refunds = pgTable(
   (t) => [index("refunds_invoice_idx").on(t.invoiceId), index("refunds_tx_idx").on(t.txHash)],
 );
 
-export type WebhookEventType = "invoice.paid" | "invoice.expired" | "invoice.refunded";
+/** `ping` is the test event sent from the dashboard; it carries no invoice. */
+export type WebhookEventType = "invoice.paid" | "invoice.expired" | "invoice.refunded" | "ping";
 
 export const webhookDeliveries = pgTable(
   "webhook_deliveries",

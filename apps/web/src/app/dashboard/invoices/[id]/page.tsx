@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
 import { parseUnits } from "viem";
-import { AddressLink, CopyButton, formatDate, Notice, Row, StatusBadge, TxLink } from "@/components/ui";
+import { AddressLink, CopyButton, formatDate, Notice, Panel, Row, Skeleton, StatusBadge, TxLink } from "@/components/ui";
 import { WalletGate } from "@/components/wallet";
 import { api, ApiRequestError, errorMessage } from "@/lib/api";
 import { routerAbi, TOKEN_DECIMALS } from "@/lib/chain";
@@ -32,20 +32,38 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
   }, [load]);
 
   if (notFound) return <Notice tone="bad">Invoice not found.</Notice>;
-  if (!invoice) return <p className="text-sm text-muted">Loading…</p>;
+  if (!invoice) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-72" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
+      </div>
+    );
+  }
   const refundable = invoice.status === "paid" || invoice.status === "partially_refunded";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/dashboard" className="text-sm text-muted hover:text-ink">
-          ← Invoices
+    <>
+      <div className="space-y-3">
+        <Link href="/dashboard/payments" className="text-sm text-muted hover:text-ink">
+          ← Payments
         </Link>
-        <h1 className="mono text-lg font-semibold">{invoice.id}</h1>
-        <StatusBadge status={invoice.status} />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="text-2xl font-semibold tracking-[-0.03em]">{invoice.description || "Invoice"}</h1>
+              <StatusBadge status={invoice.status} />
+            </div>
+            <p className="font-mono text-xs text-muted">{invoice.id}</p>
+          </div>
+          <p className="text-3xl font-semibold tracking-[-0.04em] tabular-nums">
+            {invoice.amount} <span className="text-base font-normal text-muted">{invoice.currency}</span>
+          </p>
+        </div>
       </div>
 
-      <dl className="card">
+      <Panel title="Details">
+      <dl>
         <Row label="Amount">
           {invoice.amount} {invoice.currency}
           {invoice.refunded_amount !== "0.00" && <span className="text-muted"> · refunded {invoice.refunded_amount}</span>}
@@ -58,7 +76,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
         </Row>
         <Row label="Checkout page (people)">
           <span className="flex flex-wrap items-center gap-2">
-            <a className="mono text-accent hover:underline" href={invoice.checkout_url} target="_blank" rel="noreferrer">
+            <a className="mono text-signal-700 hover:underline" href={invoice.checkout_url} target="_blank" rel="noreferrer">
               {invoice.checkout_url}
             </a>
             <CopyButton value={invoice.checkout_url} />
@@ -88,9 +106,10 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
           <span className="mono">{invoice.chain.invoice.id}</span>
         </Row>
       </dl>
+      </Panel>
 
       {refundable && <RefundPanel invoice={invoice} onDone={load} />}
-    </div>
+    </>
   );
 }
 
@@ -150,12 +169,10 @@ function RefundPanel({ invoice, onDone }: { invoice: Invoice; onDone: () => void
     });
 
   return (
-    <div className="card space-y-4">
-      <h2 className="font-medium">Refund</h2>
-      <p className="text-sm text-muted">
-        Refunds go from your payout address back to the original payer. DualPay never holds your funds: either send the
-        refund from your wallet, or let the DualPay relayer trigger it within an allowance you approve.
-      </p>
+    <Panel
+      title="Refund"
+      body="Refunds go from your payout address back to the original payer. DualPay never holds your funds: send the refund from your wallet, or let the DualPay relayer trigger it within an allowance you approve."
+    >
       <label className="block w-40">
         <span className="label">Amount (max {remaining})</span>
         <input className="input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" />
@@ -188,6 +205,6 @@ function RefundPanel({ invoice, onDone }: { invoice: Invoice; onDone: () => void
           }
         </WalletGate>
       </div>
-    </div>
+    </Panel>
   );
 }

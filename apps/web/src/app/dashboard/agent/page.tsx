@@ -4,8 +4,9 @@ import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { formatUnits, isAddress, parseUnits } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { useConnection } from "wagmi";
 import { readContract } from "wagmi/actions";
-import { AddressLink, CopyButton, Field, formatDate, Notice, Row, StatusBadge, TxLink } from "@/components/ui";
+import { AddressLink, CopyButton, Field, formatDate, Notice, PageHeader, Panel, Row, Skeleton, StatusBadge, TxLink } from "@/components/ui";
 import { WalletGate } from "@/components/wallet";
 import { api, errorMessage } from "@/lib/api";
 import { AEVUM_CHAIN_ID, agentWalletAbi, agentWalletFactoryAbi, erc20Abi, TOKEN_DECIMALS } from "@/lib/chain";
@@ -28,24 +29,36 @@ interface WalletPayment {
 export default function AgentWalletPage() {
   const me = useMe();
   if (!me.agent_wallet_factory) {
-    return <Notice>Agent wallets are not configured on this server (AGENT_WALLET_FACTORY_ADDRESS is not set).</Notice>;
+    return (
+      <>
+        <PageHeader title="Agent wallet" />
+        <Notice>Agent wallets are not configured on this server (AGENT_WALLET_FACTORY_ADDRESS is not set).</Notice>
+      </>
+    );
   }
   const factory = me.agent_wallet_factory;
   return (
-    <div className="space-y-6">
-      <div>
-        <h1 className="text-lg font-semibold">Agent wallets</h1>
-        <p className="mt-1 max-w-2xl text-sm text-muted">
-          Fund a wallet contract for an AI agent and set what it may spend. The agent key can only pay DualPay invoices,
-          and the limits are enforced by the contract itself, so a misbehaving agent cannot exceed them. The wallet you
-          connect here is the owner.
-        </p>
+    <>
+      <PageHeader
+        title="Agent wallet"
+        body="Fund a wallet contract for an AI agent and set what it may spend. The agent key can only pay DualPay invoices, and the contract itself enforces the limits, so a misbehaving agent cannot exceed them. The wallet you connect here is the owner."
+      />
+      <div className="rounded-2xl border border-line bg-surface p-5 shadow-card">
+        <p className="label">Owner wallet</p>
+        <div className="max-w-sm">
+          <WalletGate>{() => null}</WalletGate>
+        </div>
       </div>
-      <div className="max-w-full">
-        <WalletGate>{(owner) => <OwnerView owner={owner} factory={factory} />}</WalletGate>
-      </div>
-    </div>
+      <OwnerGate factory={factory} />
+    </>
   );
+}
+
+/** Shows the wallets once an owner wallet is connected on Aevum. */
+function OwnerGate({ factory }: { factory: Address }) {
+  const { address, chainId, isConnected } = useConnection();
+  if (!isConnected || !address || chainId !== AEVUM_CHAIN_ID) return null;
+  return <OwnerView owner={address} factory={factory} />;
 }
 
 function OwnerView({ owner, factory }: { owner: Address; factory: Address }) {
@@ -117,7 +130,14 @@ function WalletCard({ wallet, owner }: { wallet: Address; owner: Address }) {
     agent: "",
   });
   const data = query.data;
-  if (!data) return <div className="card text-sm text-muted">Loading wallet {wallet}…</div>;
+  if (!data) {
+    return (
+      <div className="card space-y-3">
+        <p className="mono text-muted">{wallet}</p>
+        <Skeleton className="h-24 w-full" />
+      </div>
+    );
+  }
 
   const cap = form.cap ?? usd(data.cap);
   const daily = form.daily ?? usd(data.daily);
@@ -139,11 +159,29 @@ function WalletCard({ wallet, owner }: { wallet: Address; owner: Address }) {
     sendAndWait({ address: wallet, abi: agentWalletAbi, functionName, args });
 
   return (
-    <div className="card space-y-5">
-      <div className="flex flex-wrap items-center gap-3">
-        <AddressLink address={wallet} full />
-        <CopyButton value={wallet} />
-        <StatusBadge status={data.revoked ? "revoked" : data.active ? "active" : "expired"} />
+    <Panel
+      title="Agent wallet"
+      body={
+        <span className="flex flex-wrap items-center gap-2">
+          <AddressLink address={wallet} full />
+          <CopyButton value={wallet} />
+        </span>
+      }
+      action={<StatusBadge status={data.revoked ? "revoked" : data.active ? "active" : "expired"} />}
+    >
+      <div className="grid gap-3 sm:grid-cols-3">
+        {[
+          ["Balance", usd(data.balance)],
+          ["Per-payment cap", usd(data.cap)],
+          ["Left today", usd(data.remaining)],
+        ].map(([label, value]) => (
+          <div key={label} className="rounded-xl bg-canvas px-4 py-3">
+            <p className="text-xs text-muted">{label}</p>
+            <p className="text-xl font-semibold tracking-[-0.03em] tabular-nums">
+              {value} <span className="text-xs font-normal text-muted">tUSD8</span>
+            </p>
+          </div>
+        ))}
       </div>
 
       <div>
@@ -154,13 +192,11 @@ function WalletCard({ wallet, owner }: { wallet: Address; owner: Address }) {
           <span className="text-muted">{usd(data.remaining)} left</span>
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-canvas">
-          <div className={`h-full rounded-full ${spentPct >= 100 ? "bg-bad" : "bg-accent"}`} style={{ width: `${spentPct}%` }} />
+          <div className={`h-full rounded-full ${spentPct >= 100 ? "bg-bad" : "bg-agent-500"}`} style={{ width: `${spentPct}%` }} />
         </div>
       </div>
 
       <dl>
-        <Row label="Balance">{usd(data.balance)} tUSD8</Row>
-        <Row label="Per-payment cap">{usd(data.cap)} tUSD8</Row>
         <Row label="Daily limit">{usd(data.daily)} tUSD8 per rolling 24 h</Row>
         <Row label="Expires">{new Date(Number(data.expiresAt) * 1000).toLocaleString()}</Row>
         <Row label="Agent key">
@@ -168,7 +204,7 @@ function WalletCard({ wallet, owner }: { wallet: Address; owner: Address }) {
         </Row>
         <Row label="Allowed merchants">
           {data.merchants.length === 0 ? (
-            <span className="text-muted">None — the agent cannot pay anyone.</span>
+            <span className="text-muted">None. The agent cannot pay anyone.</span>
           ) : (
             <ul className="space-y-1">
               {data.merchants.map((merchant) => (
@@ -285,7 +321,7 @@ function WalletCard({ wallet, owner }: { wallet: Address; owner: Address }) {
           </ul>
         </div>
       )}
-    </div>
+    </Panel>
   );
 }
 
@@ -327,8 +363,8 @@ function CreateWallet({ factory, onCreated }: { factory: Address; onCreated: () 
   }
 
   return (
-    <form onSubmit={create} className="card space-y-4">
-      <h2 className="font-medium">Create an agent wallet</h2>
+    <Panel title="Create an agent wallet" body="Deploys a wallet contract owned by the connected wallet. Fund it afterwards with a deposit.">
+    <form onSubmit={create} className="space-y-4">
       <Field label="Agent address (the key your agent signs with)">
         <div className="flex flex-wrap gap-2">
           <input className="input mono min-w-64 flex-1" value={agent} onChange={(e) => setAgent(e.target.value.trim())} placeholder="0x…" />
@@ -377,5 +413,6 @@ function CreateWallet({ factory, onCreated }: { factory: Address; onCreated: () 
         {busy ? "Check your wallet…" : "Create wallet"}
       </button>
     </form>
+    </Panel>
   );
 }

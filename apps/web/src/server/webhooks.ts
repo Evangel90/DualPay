@@ -106,3 +106,39 @@ export async function retryDelivery(merchantId: string, deliveryId: string): Pro
     .returning({ id: schema.webhookDeliveries.id });
   return rows.length > 0;
 }
+
+/**
+ * Sends a `ping` event to the merchant's endpoint right away, through the same signing and delivery code as real
+ * events, and returns the recorded delivery. A ping that fails is not retried.
+ */
+export async function sendTestWebhook(merchant: { id: string; webhookUrl: string | null; webhookSecret: string }) {
+  if (!merchant.webhookUrl) return null;
+  const id = randomId("evt");
+  const payload = JSON.stringify({
+    id,
+    type: "ping",
+    created: Math.floor(Date.now() / 1000),
+    data: { message: "Test event from the DualPay dashboard" },
+  });
+  const [delivery] = await db
+    .insert(schema.webhookDeliveries)
+    .values({
+      id,
+      merchantId: merchant.id,
+      invoiceId: "test",
+      type: "ping",
+      url: merchant.webhookUrl,
+      payload,
+      // Not due yet, so the worker's timer does not also send it while this request does.
+      nextAttemptAt: new Date(Date.now() + 60_000),
+    })
+    .returning();
+  await attempt(delivery, merchant.webhookSecret);
+  // A failed ping ends as `failed` instead of entering the retry schedule.
+  await db
+    .update(schema.webhookDeliveries)
+    .set({ status: "failed" })
+    .where(and(eq(schema.webhookDeliveries.id, id), eq(schema.webhookDeliveries.status, "pending")));
+  const [sent] = await db.select().from(schema.webhookDeliveries).where(eq(schema.webhookDeliveries.id, id));
+  return sent;
+}

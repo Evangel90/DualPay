@@ -63,7 +63,8 @@ flowchart LR
 | Path | What it is |
 | --- | --- |
 | `contracts/` | Foundry project: `DualPayRouter`, `AgentWallet`, `AgentWalletFactory` |
-| `apps/web/` | Next.js app: REST API, hosted checkout, merchant dashboard, indexer, webhooks |
+| `apps/web/` | Next.js app: marketing site, `/docs` and `/guides`, REST API, hosted checkout, merchant dashboard, indexer, webhooks |
+| `docs/API.md` | The API reference; `/docs` renders this file |
 | `packages/sdk/` | TypeScript client for the merchant API and the agent 402 flow |
 | `packages/mcp/` | MCP server exposing `create_invoice`, `get_invoice`, `pay_invoice`, `get_spending_status` |
 | `plugins/woocommerce/` | WooCommerce payment gateway (PHP) with a Docker test stack |
@@ -203,7 +204,7 @@ curl -X POST $APP_URL/v1/invoices \
 
 Invoice statuses: `pending`, `paid`, `expired`, `partially_refunded`, `refunded`.
 
-**Webhooks:** `invoice.paid`, `invoice.expired`, `invoice.refunded`. Each request carries
+**Webhooks:** `invoice.paid`, `invoice.expired`, `invoice.refunded`, and `ping` (the dashboard's test button). Each request carries
 `DualPay-Signature: t=<unix>,v1=<hex>` where `v1 = HMAC-SHA256(secret, "<t>.<raw body>")`. Failed
 deliveries are retried after 10 s, 30 s, 2 min, 10 min and 1 h; the dashboard shows the delivery log
 and can retry by hand. `verifyWebhook` in the SDK and `examples/webhook-receiver.mjs` show

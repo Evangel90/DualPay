@@ -9,6 +9,8 @@ COPY packages/mcp/package.json packages/mcp/
 COPY examples/package.json examples/
 RUN pnpm install --frozen-lockfile --filter @dualpay/web...
 COPY apps/web apps/web
+# The API reference at /docs is rendered from docs/API.md at build time.
+COPY docs docs
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @dualpay/web build
 

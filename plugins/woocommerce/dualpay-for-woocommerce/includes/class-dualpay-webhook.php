@@ -63,6 +63,10 @@ class DualPay_Webhook {
 		}
 
 		$event   = json_decode( $raw, true );
+		// The dashboard's "Send test event" button: signed like any other event, nothing to apply.
+		if ( isset( $event['type'] ) && 'ping' === $event['type'] ) {
+			return new WP_REST_Response( array( 'result' => 'pong' ), 200 );
+		}
 		$invoice = isset( $event['data']['invoice'] ) ? $event['data']['invoice'] : null;
 		if ( ! is_array( $invoice ) || empty( $invoice['id'] ) ) {
 			return new WP_REST_Response( array( 'error' => 'malformed event' ), 400 );
