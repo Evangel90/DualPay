@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
+import { HeroBackdrop } from "@/components/site/HeroBackdrop";
 import { SurfaceSwitcher } from "@/components/site/SurfaceSwitcher";
 import { BrandMark } from "@/components/site/WorksWith";
 import { EXPLORER_URL } from "@/lib/chain";
@@ -142,9 +143,10 @@ export default function Home() {
   return (
     <main className="overflow-x-clip">
       {/* Hero: the promise, then the four places a payment can come from, all ending in the same receipt. */}
-      <section id="hero" className="on-dark -mt-[4.5rem] bg-signal-600 pt-[4.5rem] text-white">
+      <section id="hero" className="on-dark relative isolate -mt-[4.5rem] overflow-hidden bg-signal-600 pt-[4.5rem] text-white">
+        <HeroBackdrop />
         <div className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-24">
-          <h1 className="hero-in max-w-5xl font-display text-[2.9rem] leading-[0.95] font-semibold tracking-[-0.035em] [text-wrap:balance] sm:text-7xl lg:text-[6.25rem]">
+          <h1 className="hero-in font-display text-[2.9rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[6.25rem]">
             Checkout for{" "}
             <span className="whitespace-nowrap">
               humans <Shape kind="person" className="h-[0.62em] w-[0.62em]" />

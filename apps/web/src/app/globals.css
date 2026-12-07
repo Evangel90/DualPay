@@ -224,9 +224,20 @@ body {
   }
 }
 
+/* Shapes travelling along the hero's lanes. Still by default, spread out by --x. */
+.lane-traveller {
+  left: var(--x);
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
+  }
+
+  .lane-traveller {
+    left: -5%;
+    animation: lane-travel var(--t) linear infinite;
+    animation-delay: var(--delay);
   }
 
   /*
@@ -281,6 +292,14 @@ body {
   }
 }
 
+@keyframes lane-travel {
+  from {
+    left: -5%;
+  }
+  to {
+    left: 105%;
+  }
+}
 @keyframes hero-in {
   from {
     opacity: 0;
