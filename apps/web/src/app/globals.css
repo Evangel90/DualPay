@@ -229,6 +229,14 @@ body {
   left: var(--x);
 }
 
+/* The high street behind the landing hero (MarketScene). Still by default: walkers stand at --rest, no coin. */
+.scene-walk {
+  transform: translateX(var(--rest));
+}
+.scene-coin {
+  opacity: 0;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html {
     scroll-behavior: smooth;
@@ -243,6 +251,23 @@ body {
     left: -5%;
     animation: lane-travel var(--t) linear infinite;
     animation-delay: var(--delay);
+  }
+
+  .scene-walk {
+    animation: scene-walk var(--t) linear infinite;
+    animation-delay: var(--delay);
+  }
+  .scene-bob {
+    animation: scene-bob 0.42s ease-in-out infinite alternate;
+  }
+  /* Every 6 seconds a coin goes from the agent's hand into the terminal, then the receipt prints. */
+  .scene-coin {
+    animation: scene-coin 6s ease-in-out infinite;
+  }
+  .scene-receipt {
+    transform-box: view-box;
+    transform-origin: 861px 242px;
+    animation: scene-receipt 6s ease-out infinite;
   }
 
   /*
@@ -300,6 +325,60 @@ body {
 @keyframes rosette-turn {
   to {
     transform: rotate(360deg);
+  }
+}
+@keyframes scene-walk {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+@keyframes scene-bob {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes scene-coin {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(8px, -20px);
+  }
+  36% {
+    opacity: 1;
+    transform: translate(15px, -14px);
+  }
+  42%,
+  100% {
+    opacity: 0;
+    transform: translate(15px, -14px);
+  }
+}
+@keyframes scene-receipt {
+  0%,
+  40% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+  54%,
+  86% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
   }
 }
 @keyframes lane-travel {
@@ -378,5 +457,6 @@ body {
     transform: none;
   }
 }
+
 
 
