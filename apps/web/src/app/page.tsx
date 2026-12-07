@@ -71,9 +71,11 @@ export default function Home() {
     <main className="overflow-x-clip">
       {/* Hero: the promise, then the four places a payment can come from, all ending in the same receipt. */}
       <section id="hero" className="on-dark relative isolate -mt-[4.5rem] overflow-hidden bg-signal-600 pt-[4.5rem] text-white lg:flex lg:min-h-[calc(100svh-5.75rem)] lg:flex-col lg:justify-center">
+        {/* A street where people and agents do business, the full width of the hero, standing on its bottom edge. */}
+        <MarketScene className="absolute bottom-0 left-1/2 -z-10 w-[max(100vw,64rem)] -translate-x-1/2" />
         {/* The hero fills the first screen, less the height of the logo strip, which shows along the bottom at load. */}
         <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-12 sm:px-6 lg:pt-[1svh] lg:pb-[2.5svh]">
-          <h1 className="hero-in relative z-10 font-display text-[2.9rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[clamp(3.75rem,9.5svh,6.25rem)]">
+          <h1 className="hero-in font-display text-[2.9rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[clamp(3.75rem,9.5svh,6.25rem)]">
             Checkout for{" "}
             <span className="whitespace-nowrap">
               humans <Shape kind="person" className="h-[0.62em] w-[0.62em]" />
@@ -84,7 +86,7 @@ export default function Home() {
               AI agents <Shape kind="agent" className="h-[0.62em] w-[0.62em]" />
             </span>
           </h1>
-          <div className="hero-in relative z-10 mt-6 grid gap-6 lg:mt-[2svh] lg:grid-cols-[1.2fr_0.8fr] lg:items-center" style={{ ["--d" as string]: "120ms" }}>
+          <div className="hero-in mt-6 grid gap-6 lg:mt-[2svh] lg:grid-cols-[1.2fr_0.8fr] lg:items-center" style={{ ["--d" as string]: "120ms" }}>
             <p className="max-w-2xl text-xl leading-relaxed text-white/85">
               Get paid in tUSD8 wherever you sell. The money goes straight to you.
             </p>
@@ -97,12 +99,7 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <div className="hero-in relative mt-10 lg:mt-[3svh]" style={{ ["--d" as string]: "260ms" }}>
-            {/*
-              A street where people and agents do business, the full width of the hero and behind everything in it. Its
-              pavement sits on the card's top edge, below the tabs. The headline and buttons above are raised over it.
-            */}
-            <MarketScene className="absolute bottom-[calc(100%-2.72rem)] left-1/2 -z-10 w-[max(100vw,64rem)] -translate-x-1/2" />
+          <div className="hero-in mt-10 lg:mt-[3svh]" style={{ ["--d" as string]: "260ms" }}>
             <SurfaceSwitcher />
           </div>
         </div>
