@@ -1,7 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /**
- * The watermark above the landing headline: a high street engraved in fine white line, like the vignette on a
+ * The watermark behind the landing hero: a high street engraved in fine white line, like the vignette on a
  * banknote. People (round heads) and agents (square heads) do business side by side: an agent collects a parcel at
  * the API kiosk while a person pays at its screen, two share a table in the café, an agent taps to pay at the market
  * stall while a person waits with a bag and a receipt prints, and others walk the pavement. The pavement is the
@@ -82,7 +82,7 @@ export function MarketScene({ className = "" }: { className?: string }) {
     <svg
       aria-hidden
       viewBox="0 116 1000 216"
-      className={`pointer-events-none block max-w-full overflow-visible opacity-[0.34] ${className}`}
+      className={`pointer-events-none block max-w-none overflow-visible opacity-[0.26] ${className}`}
       fill="none"
       stroke="white"
       strokeWidth="1.3"
