@@ -1,7 +1,6 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { MarketScene } from "@/components/site/MarketScene";
-import { SurfaceSwitcher } from "@/components/site/SurfaceSwitcher";
 import { WorksWithStrip } from "@/components/site/WorksWith";
 import { EXPLORER_URL } from "@/lib/chain";
 
@@ -74,7 +73,7 @@ export default function Home() {
         {/* A street where people and agents do business, the full width of the hero, standing on its bottom edge. */}
         <MarketScene className="absolute bottom-0 left-1/2 -z-10 w-[max(100vw,64rem)] -translate-x-1/2" />
         {/* The hero fills the first screen, less the height of the logo strip, which shows along the bottom at load. */}
-        <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-12 sm:px-6 lg:pt-[1svh] lg:pb-[2.5svh]">
+        <div className="mx-auto w-full max-w-6xl px-4 pt-10 pb-52 sm:px-6 lg:pt-[1svh] lg:pb-[30svh]">
           <h1 className="hero-in font-display text-[2.9rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[clamp(3.75rem,9.5svh,6.25rem)]">
             Checkout for{" "}
             <span className="whitespace-nowrap">
@@ -98,9 +97,6 @@ export default function Home() {
                 Read the guides
               </Link>
             </div>
-          </div>
-          <div className="hero-in mt-10 lg:mt-[3svh]" style={{ ["--d" as string]: "260ms" }}>
-            <SurfaceSwitcher />
           </div>
         </div>
       </section>
@@ -256,7 +252,7 @@ export default function Home() {
                     href={`${EXPLORER_URL}/address/${c.address}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block font-mono text-xs break-all text-slate-600 underline decoration-slate-300 underline-offset-2 hover:text-ink"
+                    className="-mt-2 -mb-4 block pt-2 pb-4 font-mono text-xs break-all text-slate-600 underline decoration-slate-300 underline-offset-2 hover:text-ink"
                   >
                     {c.address}
                   </a>
