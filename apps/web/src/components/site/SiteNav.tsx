@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 
 export const NAV_LINKS = [
@@ -18,7 +18,7 @@ const isPage = (pathname: string, href: string) => !href.includes("#") && (pathn
 function useActiveSection(enabled: boolean) {
   const [active, setActive] = useState<string | null>(null);
   useEffect(() => {
-    if (!enabled) return setActive(null);
+    if (!enabled) return;
     const ids = NAV_LINKS.flatMap((l) => (l.section ? [l.section] : []));
     const els = ids.map((id) => document.getElementById(id)).filter((e): e is HTMLElement => !!e);
     const io = new IntersectionObserver(
@@ -33,7 +33,7 @@ function useActiveSection(enabled: boolean) {
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
   }, [enabled]);
-  return active;
+  return enabled ? active : null;
 }
 
 /** Header links on large screens: a quiet row with a pill under the hovered or current item. */
@@ -75,12 +75,18 @@ export function SiteNav({ dark }: { dark: boolean }) {
  */
 export function MobileMenu({ dark, onOpenChange }: { dark: boolean; onOpenChange?: (open: boolean) => void }) {
   const pathname = usePathname();
-  const [open, setOpen] = useState(false);
+  // The menu is open only for the page it was opened on, so any navigation closes it.
+  const [openAt, setOpenAt] = useState<string | null>(null);
+  const open = openAt === pathname;
+  const setOpen = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) =>
+      setOpenAt((cur) => ((typeof next === "function" ? next(cur === pathname) : next) ? pathname : null)),
+    [pathname],
+  );
   const panelId = useId();
   const button = useRef<HTMLButtonElement>(null);
   const panel = useRef<HTMLElement>(null);
 
-  useEffect(() => setOpen(false), [pathname]);
   useEffect(() => onOpenChange?.(open), [open, onOpenChange]);
 
   useEffect(() => {
@@ -113,7 +119,7 @@ export function MobileMenu({ dark, onOpenChange }: { dark: boolean; onOpenChange
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = overflow;
     };
-  }, [open]);
+  }, [open, setOpen]);
 
   const close = () => setOpen(false);
 

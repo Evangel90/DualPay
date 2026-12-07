@@ -28,9 +28,9 @@ export function AgentFlow() {
   return (
     <div ref={ref} className="space-y-4">
       <p className="sr-only">
-        An animation of the HTTP 402 loop: the agent requests an invoice's pay URL, receives 402 Payment Required for
+        An animation of the HTTP 402 loop: the agent requests an invoice&apos;s pay URL, receives 402 Payment Required for
         3.00 tUSD8, signs a payment its wallet contract allows, retries and receives 200 OK. Each paid invoice adds
-        3.00 tUSD8 to the wallet's spend, out of a 20 tUSD8 daily limit.
+        3.00 tUSD8 to the wallet&apos;s spend, out of a 20 tUSD8 daily limit.
       </p>
       <ol aria-hidden className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
         {STAGES.map((s, i) => {

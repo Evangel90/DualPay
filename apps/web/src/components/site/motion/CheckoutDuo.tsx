@@ -33,8 +33,8 @@ export function CheckoutDuo() {
     <div ref={ref} className="relative">
       <p className="sr-only">
         An animation: a customer pays Merchant Store 25.00 tUSD8 on the checkout page by connecting a wallet and
-        signing once, with no gas. At the same time an AI agent requests another invoice's pay URL, gets 402 Payment
-        Required for 3.00 tUSD8, signs within its wallet's on-chain limits, retries and gets 200 OK. The merchant
+        signing once, with no gas. At the same time an AI agent requests another invoice&apos;s pay URL, gets 402 Payment
+        Required for 3.00 tUSD8, signs within its wallet&apos;s on-chain limits, retries and gets 200 OK. The merchant
         receives both payments as exact tUSD8.
       </p>
 

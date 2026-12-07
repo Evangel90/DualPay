@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import QRCode from "qrcode";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { parseSignature } from "viem";
 import { useReadContract } from "wagmi";
 import { signTypedData } from "wagmi/actions";
+import { Wordmark } from "@/components/site/Logo";
 import { AddressLink, Notice, TxLink } from "@/components/ui";
 import { WalletGate } from "@/components/wallet";
 import { api, ApiRequestError, errorMessage } from "@/lib/api";
@@ -68,12 +70,19 @@ export function Checkout({ invoiceId }: { invoiceId: string }) {
 
   return (
     <Shell>
-      <div className="text-center">
-        <p className="text-sm text-muted">Pay {invoice.merchant.name}</p>
-        <p className="mt-1 text-4xl font-semibold tracking-tight">
-          {invoice.amount} <span className="text-xl font-medium text-muted">{invoice.currency}</span>
+      <div className="-mx-6 -mt-6 flex items-center justify-between gap-3 border-b border-line px-6 py-4">
+        <p className="min-w-0 truncate font-semibold tracking-tight">{invoice.merchant.name}</p>
+        {!settled && !expired && (
+          <p className="shrink-0 rounded-full bg-agent-50 px-2.5 py-1 font-mono text-[11px] text-agent-800 ring-1 ring-agent-200 ring-inset">
+            Expires in <span className="tabular-nums">{formatCountdown(secondsLeft)}</span>
+          </p>
+        )}
+      </div>
+      <div>
+        <p className="text-sm text-muted">{invoice.description || "Amount due"}</p>
+        <p className="mt-1 text-5xl font-semibold tracking-[-0.04em]">
+          {invoice.amount} <span className="text-xl font-medium tracking-normal text-muted">{invoice.currency}</span>
         </p>
-        {invoice.description && <p className="mt-2 text-sm text-muted">{invoice.description}</p>}
       </div>
 
       {settled ? (
@@ -82,9 +91,6 @@ export function Checkout({ invoiceId }: { invoiceId: string }) {
         <Notice tone="bad">This invoice has expired. Go back to the merchant to start a new payment.</Notice>
       ) : (
         <>
-          <p className="text-center text-sm text-muted">
-            Expires in <span className="font-medium tabular-nums text-ink">{formatCountdown(secondsLeft)}</span>
-          </p>
           {step.name === "confirming" ? (
             <Notice>
               Payment sent{step.txHash && <> (<TxLink hash={step.txHash} />)</>}. Waiting for confirmation…
@@ -108,9 +114,13 @@ export function Checkout({ invoiceId }: { invoiceId: string }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
-      <div className="card space-y-5 p-6">{children}</div>
-      <p className="mt-4 text-center text-xs text-muted">Powered by DualPay</p>
+    <main className="flex flex-1 flex-col bg-canvas">
+      <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
+        <div className="space-y-5 rounded-3xl border border-line bg-surface p-6 shadow-lift">{children}</div>
+        <Link href="/" className="mx-auto mt-6 flex items-center gap-2 text-xs text-muted hover:text-ink">
+          Powered by <Wordmark className="!text-sm" />
+        </Link>
+      </div>
     </main>
   );
 }
@@ -212,7 +222,7 @@ function PayActions({
       )}
       {step.name === "failed" && <Notice tone="bad">Payment failed: {step.text}</Notice>}
       {busy && <Notice>{step.text}</Notice>}
-      <button className="btn w-full py-3 text-base" disabled={busy || short} onClick={payWithSignature}>
+      <button className="btn w-full py-3.5 text-base" disabled={busy || short} onClick={payWithSignature}>
         Pay {invoice.amount} tUSD8
       </button>
       <p className="text-center text-xs text-muted">One signature. No gas needed.</p>
@@ -289,7 +299,7 @@ function MobileHandoff({ url }: { url: string }) {
   const bare = url.replace(/^https?:\/\//, "");
 
   return (
-    <details className="rounded-lg border border-line px-3 py-2 text-sm">
+    <details className="rounded-xl border border-line px-3 py-2 text-sm">
       <summary className="cursor-pointer text-muted">Pay with a mobile wallet</summary>
       <div className="mt-3 flex flex-col items-center gap-3">
         {/* eslint-disable-next-line @next/next/no-img-element */}
