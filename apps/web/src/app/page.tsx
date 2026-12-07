@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { HeroBackdrop } from "@/components/site/HeroBackdrop";
 import { SurfaceSwitcher } from "@/components/site/SurfaceSwitcher";
-import { BrandMark } from "@/components/site/WorksWith";
+import { WorksWithStrip } from "@/components/site/WorksWith";
 import { EXPLORER_URL } from "@/lib/chain";
 
 // Contract addresses come from the server's environment, so the page is rendered per request.
@@ -176,6 +176,17 @@ export default function Home() {
         </div>
       </section>
 
+      {/* Works with: the stores it plugs into and the agents that can pay through it. */}
+      <section aria-label="Works with" className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+          <WorksWithStrip />
+          <p className="mt-4 text-center text-xs text-slate-500">
+            Compatibility, not partnership. DualPay makes its own Shopify app and WooCommerce plugin, and its MCP server runs in any
+            agent that supports local MCP servers.
+          </p>
+        </div>
+      </section>
+
       {/* Where you sell */}
       <Band id="sell" className="bg-white py-20 sm:py-28">
         <div className="grid gap-x-12 gap-y-6 lg:grid-cols-[0.8fr_1.2fr]">
@@ -183,17 +194,6 @@ export default function Home() {
             <h2 className="display-2 [text-wrap:balance]">Get paid wherever you sell.</h2>
             <p className="max-w-md text-lg leading-relaxed text-slate-600">
               One account covers all of them. Every payment shows up in the same dashboard and arrives at the same address.
-            </p>
-            <ul className="flex flex-wrap items-center gap-x-6 gap-y-2 pt-2 text-slate-500">
-              <li className="flex items-center gap-2 font-medium">
-                <BrandMark icon="woocommerce" /> WooCommerce
-              </li>
-              <li className="flex items-center gap-2 font-medium">
-                <BrandMark icon="shopify" /> Shopify
-              </li>
-            </ul>
-            <p className="max-w-md text-xs text-slate-500">
-              DualPay makes its own plugin and app for these stores. It is not a partner of either company.
             </p>
           </div>
           <ul className="border-b border-slate-200">
