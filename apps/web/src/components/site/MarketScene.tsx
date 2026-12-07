@@ -1,10 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 
 /**
- * The watermark behind the landing hero: a high street engraved in fine white line, like the vignette on a banknote.
- * People (round heads) and agents (square heads) shop side by side: two share a table in the café, an agent taps to
- * pay at the market stall while a person waits with a bag and a receipt prints, and others walk the pavement. The
- * pavement is the scene's bottom edge, so in the hero it lines up with the top of the checkout card below it.
+ * The watermark above the landing headline: a high street engraved in fine white line, like the vignette on a
+ * banknote. People (round heads) and agents (square heads) do business side by side: an agent collects a parcel at
+ * the API kiosk while a person pays at its screen, two share a table in the café, an agent taps to pay at the market
+ * stall while a person waits with a bag and a receipt prints, and others walk the pavement. The pavement is the
+ * scene's bottom edge, so the street stands on whatever comes below it.
  *
  * Figures are filled with the hero blue so they hide the lines behind them; the whole drawing is faded as one layer.
  * With reduced motion everyone stands still and the receipt stays printed.
@@ -80,8 +81,8 @@ export function MarketScene({ className = "" }: { className?: string }) {
   return (
     <svg
       aria-hidden
-      viewBox="0 0 1000 332"
-      className={`pointer-events-none block h-auto max-w-none overflow-visible opacity-[0.18] lg:opacity-[0.26] ${className}`}
+      viewBox="0 116 1000 216"
+      className={`pointer-events-none block max-w-full overflow-visible opacity-[0.34] ${className}`}
       fill="none"
       stroke="white"
       strokeWidth="1.3"
@@ -95,7 +96,9 @@ export function MarketScene({ className = "" }: { className?: string }) {
         </pattern>
         <linearGradient id="dp-fade" x1="0" x2="1">
           <stop offset="0" stopColor="black" />
-          <stop offset="0.28" stopColor="white" />
+          <stop offset="0.1" stopColor="white" />
+          <stop offset="0.9" stopColor="white" />
+          <stop offset="1" stopColor="black" />
         </linearGradient>
         <mask id="dp-scene-mask" maskUnits="userSpaceOnUse" x="-100" y="-100" width="1200" height="540">
           <rect x="-100" y="-100" width="1200" height="540" fill="url(#dp-fade)" stroke="none" />
@@ -103,12 +106,23 @@ export function MarketScene({ className = "" }: { className?: string }) {
       </defs>
 
       <g mask="url(#dp-scene-mask)">
-        {/* Rooftops further back, fainter. */}
-        <g strokeOpacity="0.5" strokeWidth="1">
-          <path d="M300 150 V118 H352 V96 H392 V118 H430 L460 92 L490 118 V150" />
-          <path d="M770 118 V70 H812 V52 H822 V70 H860 V40 L900 22 L940 40 V118" />
-          <path d="M900 40 V118 M880 60 H890 V74 H880 Z M910 60 H920 V74 H910 Z" />
+        {/* The API kiosk: an agent collects a parcel from the lockers while a person pays at the screen. */}
+        <g style={BLUE}>
+          <path d="M44 330 V178 H248 V330" />
+          <rect x="34" y="168" width="224" height="10" />
+          <rect x="98" y="148" width="96" height="18" rx="2" />
+          <text x="146" y="161" textAnchor="middle" fontSize="11" fontWeight="600" fill="white" stroke="none" letterSpacing="0.5">
+            HTTP 402
+          </text>
+          <rect x="58" y="194" width="100" height="66" rx="3" />
+          <path d="M70 208 H112 M70 220 H136 M70 232 H98 M70 244 H124" strokeWidth="1" />
+          <rect x="176" y="190" width="60" height="128" />
+          <path d="M196 190 V318 M216 190 V318 M176 211 H236 M176 232 H236 M176 253 H236 M176 274 H236 M176 295 H236" strokeWidth="1" />
+          <path d="M216 232 L230 226 V247 L216 253" />
         </g>
+        <Person x={100} />
+        <path d="M108 296 L118 262" />
+        <Agent x={222} flip parcel />
 
         {/* The boutique. */}
         <g style={BLUE}>
@@ -134,12 +148,12 @@ export function MarketScene({ className = "" }: { className?: string }) {
 
         {/* The café, with a person and an agent sharing a table in the window. */}
         <g style={BLUE}>
-          <path d="M548 330 V98 H730 V330" />
-          <rect x="540" y="88" width="198" height="10" />
+          <path d="M548 330 V130 H730 V330" />
+          <rect x="540" y="122" width="198" height="8" />
           {[566, 621, 676].map((x) => (
             <g key={x}>
-              <path d={`M${x} 160 V130 A18 18 0 0 1 ${x + 36} 130 V160 Z M${x + 18} 112 V160 M${x} 140 H${x + 36}`} />
-              <path d={`M${x - 4} 164 H${x + 40}`} />
+              <path d={`M${x} 172 V152 A18 18 0 0 1 ${x + 36} 152 V172 Z M${x + 18} 134 V172 M${x} 158 H${x + 36}`} />
+              <path d={`M${x - 4} 175 H${x + 40}`} />
             </g>
           ))}
           <path d="M548 180 H730" />
@@ -164,8 +178,8 @@ export function MarketScene({ className = "" }: { className?: string }) {
         {/* The market stall, where an agent taps to pay and a receipt prints. */}
         <g>
           <path d="M762 330 V152 M984 330 V152" />
-          <path d="M752 152 L873 118 L994 152 Z" style={BLUE} />
-          <path d="M790 141 L873 124 L956 141" strokeOpacity="0.6" strokeWidth="1" />
+          <path d="M752 152 L873 126 L994 152 Z" style={BLUE} />
+          <path d="M790 144 L873 131 L956 144" strokeOpacity="0.6" strokeWidth="1" />
           <Awning x={752} y={152} width={242} flare={0} depth={24} stripes={9} />
           <path d="M846 185 V192 M900 185 V192" />
           <rect x="834" y="192" width="78" height="20" rx="2" style={BLUE} />
@@ -196,19 +210,19 @@ export function MarketScene({ className = "" }: { className?: string }) {
         <path d="M-100 330 H1100" />
 
         {/* Passers-by. */}
-        <Walker from={-60} to={1060} seconds={52} offset={0.22}>
+        <Walker from={-80} to={1080} seconds={52} offset={0.22}>
           <Person x={0} bag />
         </Walker>
-        <Walker from={-60} to={1060} seconds={64} offset={0.61}>
+        <Walker from={-80} to={1080} seconds={64} offset={0.61}>
           <Agent x={0} parcel />
         </Walker>
-        <Walker from={1060} to={-60} seconds={58} offset={0.4}>
+        <Walker from={1080} to={-80} seconds={58} offset={0.4}>
           <Person x={0} flip />
         </Walker>
-        <Walker from={1060} to={-60} seconds={70} offset={0.86}>
+        <Walker from={1080} to={-80} seconds={70} offset={0.86}>
           <Agent x={0} flip />
         </Walker>
-        <Walker from={-60} to={1060} seconds={44} offset={0.05}>
+        <Walker from={-80} to={1080} seconds={44} offset={0.05}>
           <Agent x={0} />
         </Walker>
       </g>
