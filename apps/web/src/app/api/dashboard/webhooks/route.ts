@@ -4,7 +4,7 @@ import { db, schema } from "@/db/client";
 import { requireSession, type Merchant } from "@/server/auth";
 import { randomSecret } from "@/server/crypto";
 import { readJson, route } from "@/server/http";
-import { SIGNATURE_HEADER } from "@/server/webhooks";
+import { endpointJson, listEndpoints, SIGNATURE_HEADER } from "@/server/webhooks";
 
 async function view(merchant: Merchant) {
   const deliveries = await db
@@ -17,6 +17,8 @@ async function view(merchant: Merchant) {
     url: merchant.webhookUrl,
     secret: merchant.webhookSecret,
     signature_header: SIGNATURE_HEADER,
+    // Added by apps through the API, such as the Shopify app or the WooCommerce plugin.
+    endpoints: (await listEndpoints(merchant.id)).map((e) => endpointJson(e)),
     deliveries: deliveries.map((d) => ({
       id: d.id,
       type: d.type,

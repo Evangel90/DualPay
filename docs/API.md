@@ -115,6 +115,7 @@ Some errors add fields next to `code` and `message`. `refund_not_authorized`, fo
 | 401 | `unauthenticated` | No API key was sent. |
 | 401 | `invalid_api_key` | The key is wrong, revoked or expired. |
 | 404 | `not_found` | No invoice with that ID, or it belongs to another merchant. |
+| 409 | `too_many_webhook_endpoints` | The account already has 10 endpoints added through the API. |
 | 409 | `idempotency_key_reused` | The `Idempotency-Key` was already used with a different body. |
 | 409 | `invoice_not_refundable` | Only `paid` and `partially_refunded` invoices can be refunded. |
 | 409 | `refund_not_authorized` | API refunds are not enabled for the payout address. |
@@ -492,7 +493,12 @@ Until it is enabled the API returns `409 refund_not_authorized`. You can always 
 
 ## Webhooks
 
-DualPay posts a signed JSON event to your endpoint when an invoice changes. Set the endpoint URL under **Developers** in the dashboard. Each account has one endpoint and one signing secret, which starts with `whsec_`.
+DualPay posts a signed JSON event to your endpoints when an invoice changes. There are two ways to add one:
+
+- **In the dashboard.** Set an endpoint URL under **Developers**. It is signed with the account's signing secret, which starts with `whsec_`.
+- **Through the API.** Apps add their own endpoints with [`/v1/webhook_endpoints`](#webhook-endpoints), each with its own secret. The Shopify app and the WooCommerce plugin do this when you connect them.
+
+Every endpoint receives every event.
 
 ### Events
 
@@ -572,13 +578,42 @@ A complete receiver is in `examples/webhook-receiver.mjs`:
 WEBHOOK_SECRET=whsec_... node examples/webhook-receiver.mjs 4010
 ```
 
+### Webhook endpoints
+
+An account can have up to 10 endpoints added through the API, besides the one set in the dashboard. They are listed under **Developers**, where you can delete them.
+
+`POST /v1/webhook_endpoints`
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `url` | string, required | An `http` or `https` URL without a username or password, at most 2000 characters. |
+
+Returns `201` with the endpoint. This is the only response that includes its `secret`, so store it:
+
+```json
+{
+  "id": "we_224a537587f686ac8c798820",
+  "object": "webhook_endpoint",
+  "url": "https://shop.example/webhooks/dualpay",
+  "secret": "whsec_...",
+  "created_at": "2026-12-07T08:46:07.760Z"
+}
+```
+
+An eleventh endpoint gets `409 too_many_webhook_endpoints`.
+
+`GET /v1/webhook_endpoints` returns a list object with the endpoints, without their secrets.
+
+`DELETE /v1/webhook_endpoints/:id` stops deliveries to it at once and marks its queued deliveries `failed`. It returns `{"id": "we_...", "object": "webhook_endpoint", "deleted": true}`, or `404 not_found`.
+
 ### Delivery and retries
 
 - Reply with any `2xx` status within 10 seconds. Anything else counts as a failure, including a redirect.
 - A failed delivery is retried after 10 seconds, 30 seconds, 2 minutes, 10 minutes and 1 hour. After the sixth failed attempt it is marked `failed`.
 - The dashboard lists the last 50 deliveries with the response status, and can retry any that has not been delivered.
 - A `ping` that fails is not retried.
-- Rotating the signing secret takes effect at once. Deliveries still waiting are signed with the new secret.
+- Each endpoint gets its own delivery of an event, with the same event ID, and retries on its own schedule.
+- Rotating the dashboard signing secret takes effect at once. Deliveries still waiting are signed with the new secret. Endpoints added through the API keep their own secrets.
 
 ## SDK
 

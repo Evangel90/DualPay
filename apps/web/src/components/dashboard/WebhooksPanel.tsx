@@ -18,10 +18,16 @@ interface Delivery {
   created_at: string;
   payload: string;
 }
+interface ApiEndpoint {
+  id: string;
+  url: string;
+  created_at: string;
+}
 interface WebhookSettings {
   url: string | null;
   secret: string;
   signature_header: string;
+  endpoints: ApiEndpoint[];
   deliveries: Delivery[];
 }
 interface TestResult {
@@ -62,6 +68,17 @@ export function WebhooksPanel() {
       void client.invalidateQueries({ queryKey: ["overview"] });
       setDraftUrl(null);
       setMessage({ tone: "ok", text: done });
+    } catch (err) {
+      setMessage({ tone: "bad", text: errorMessage(err) });
+    }
+  }
+
+  async function removeEndpoint(endpoint: ApiEndpoint) {
+    if (!confirm(`Stop sending events to ${endpoint.url}? The app that added it will stop hearing about payments.`)) return;
+    try {
+      await api(`/v1/webhook_endpoints/${endpoint.id}`, { method: "DELETE" });
+      await query.refetch();
+      setMessage({ tone: "ok", text: "Endpoint deleted." });
     } catch (err) {
       setMessage({ tone: "bad", text: errorMessage(err) });
     }
@@ -136,6 +153,25 @@ export function WebhooksPanel() {
               </div>
             </div>
             {message && <Notice tone={message.tone}>{message.text}</Notice>}
+            {settings.endpoints.length > 0 && (
+              <div>
+                <span className="label">Added by your apps</span>
+                <p className="mb-2 text-sm text-muted">
+                  The Shopify app, the WooCommerce plugin and anything else using your API key can add endpoints. Each gets every event, signed with its own secret.
+                </p>
+                <ul className="divide-y divide-line rounded-xl border border-line">
+                  {settings.endpoints.map((e) => (
+                    <li key={e.id} className="flex flex-wrap items-center gap-x-3 gap-y-2 px-3 py-2.5">
+                      <span className="mono min-w-0 flex-1 break-all">{e.url}</span>
+                      <span className="text-xs whitespace-nowrap text-muted">Added {formatDate(e.created_at)}</span>
+                      <button type="button" className="tap btn-danger px-2.5 py-1 text-xs" onClick={() => removeEndpoint(e)}>
+                        Delete
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
             <p className="text-sm leading-relaxed text-muted">
               Events: <span className="mono">invoice.paid</span>, <span className="mono">invoice.expired</span>, <span className="mono">invoice.refunded</span>, and{" "}
               <span className="mono">ping</span> for the test button. Each request carries <span className="mono">{settings.signature_header}: t=&lt;unix&gt;,v1=&lt;hex&gt;</span>, where v1

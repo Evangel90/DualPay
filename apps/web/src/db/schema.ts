@@ -103,6 +103,22 @@ export const refunds = pgTable(
   (t) => [index("refunds_invoice_idx").on(t.invoiceId), index("refunds_tx_idx").on(t.txHash)],
 );
 
+/**
+ * Webhook URLs added through the API (`/v1/webhook_endpoints`), for example by the Shopify app or the WooCommerce
+ * plugin. Each has its own signing secret. They receive every event, alongside the URL set in the dashboard.
+ */
+export const webhookEndpoints = pgTable(
+  "webhook_endpoints",
+  {
+    id: text("id").primaryKey(), // we_...
+    merchantId: text("merchant_id").notNull().references(() => merchants.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    secret: text("secret").notNull(), // whsec_...; returned once, when the endpoint is created
+    createdAt: createdAt(),
+  },
+  (t) => [index("webhook_endpoints_merchant_idx").on(t.merchantId)],
+);
+
 /** `ping` is the test event sent from the dashboard; it carries no invoice. */
 export type WebhookEventType = "invoice.paid" | "invoice.expired" | "invoice.refunded" | "ping";
 
@@ -111,6 +127,10 @@ export const webhookDeliveries = pgTable(
   {
     id: text("id").primaryKey(), // evt_...
     merchantId: text("merchant_id").notNull().references(() => merchants.id, { onDelete: "cascade" }),
+    /** The event this delivers. One event goes to every endpoint, so several deliveries share it. Older rows: null, use `id`. */
+    eventId: text("event_id"),
+    /** The API-added endpoint this goes to, or null for the URL set in the dashboard. */
+    endpointId: text("endpoint_id"),
     invoiceId: text("invoice_id").notNull(),
     type: text("type").$type<WebhookEventType>().notNull(),
     url: text("url").notNull(),
