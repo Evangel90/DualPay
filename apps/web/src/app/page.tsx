@@ -72,7 +72,9 @@ export default function Home() {
       {/* Hero: the promise, then the four places a payment can come from, all ending in the same receipt. */}
       <section id="hero" className="on-dark relative isolate -mt-[4.5rem] overflow-hidden bg-signal-600 pt-[4.5rem] text-white">
         <HeroBackdrop />
-        <div className="mx-auto max-w-6xl px-4 pt-14 pb-16 sm:px-6 sm:pt-20 sm:pb-24">
+        {/* The first screen: the promise, with the stores and agents it works with along the bottom edge. */}
+        <div className="mx-auto flex min-h-[min(calc(100svh-4.5rem),52rem)] max-w-6xl flex-col px-4 sm:px-6">
+          <div className="flex flex-1 flex-col justify-center py-12">
           <h1 className="hero-in font-display text-[2.9rem] leading-[0.95] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[6.25rem]">
             Checkout for{" "}
             <span className="whitespace-nowrap">
@@ -96,17 +98,14 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <div className="hero-in mt-14 sm:mt-20" style={{ ["--d" as string]: "260ms" }}>
-            <SurfaceSwitcher />
+          </div>
+          <div aria-label="Works with" role="group" className="hero-in border-t border-white/15 py-6" style={{ ["--d" as string]: "260ms" }}>
+            <WorksWithStrip dark />
+            <p className="mt-3 text-center text-xs text-white/60">Compatibility, not partnership.</p>
           </div>
         </div>
-      </section>
-
-      {/* Works with: the stores it plugs into and the agents that can pay through it. */}
-      <section aria-label="Works with" className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-          <WorksWithStrip />
-          <p className="mt-4 text-center text-xs text-slate-500">Compatibility, not partnership.</p>
+        <div className="mx-auto max-w-6xl px-4 pt-10 pb-16 sm:px-6 sm:pt-14 sm:pb-24">
+          <SurfaceSwitcher />
         </div>
       </section>
 

@@ -34,7 +34,7 @@ export function BrandMark({ icon, className = "h-5 w-5" }: { icon: BrandIcon; cl
 function BrandLink({ brand, dark, size }: { brand: Brand; dark: boolean; size: "md" | "lg" }) {
   const cls = `group inline-flex items-center gap-2.5 rounded-lg px-2 py-1.5 font-semibold tracking-tight transition-colors ${
     size === "lg" ? "text-lg" : "text-[15px]"
-  } ${dark ? "text-slate-400 hover:text-white" : "text-slate-500 hover:text-ink"}`;
+  } ${dark ? "text-white/80 hover:text-white" : "text-slate-500 hover:text-ink"}`;
   const inner = (
     <>
       {brand.icon && <BrandMark icon={brand.icon} className={size === "lg" ? "h-6 w-6" : "h-5 w-5"} />}
@@ -56,7 +56,7 @@ function BrandLink({ brand, dark, size }: { brand: Brand; dark: boolean; size: "
 export function BrandRow({ label, brands, dark = false, size = "md", center = false }: { label: string; brands: Brand[]; dark?: boolean; size?: "md" | "lg"; center?: boolean }) {
   return (
     <div className={`flex flex-col gap-3 sm:flex-row sm:items-center ${center ? "sm:justify-center" : ""}`}>
-      <p className={`eyebrow shrink-0 ${dark ? "text-slate-500" : "text-slate-500"}`}>{label}</p>
+      <p className={`eyebrow shrink-0 ${dark ? "text-white/60" : "text-slate-500"}`}>{label}</p>
       <ul className={`-mx-2 flex flex-wrap items-center gap-x-3 gap-y-1 ${center ? "sm:justify-center" : ""}`}>
         {brands.map((b) => (
           <li key={b.name}>
@@ -68,13 +68,13 @@ export function BrandRow({ label, brands, dark = false, size = "md", center = fa
   );
 }
 
-/** The strip under the hero: stores and agents DualPay works with. */
-export function WorksWithStrip() {
+/** The strip along the bottom of the first screen: stores and agents DualPay works with. `dark` is for the blue hero. */
+export function WorksWithStrip({ dark = false }: { dark?: boolean }) {
   return (
-    <div className="grid gap-6 lg:grid-cols-[auto_1px_auto] lg:items-center lg:justify-center lg:gap-10">
-      <BrandRow label="Works with stores" brands={STORE_BRANDS} size="lg" />
-      <span aria-hidden className="hidden h-8 w-px bg-slate-200 lg:block" />
-      <BrandRow label="Works with agents" brands={AGENT_BRANDS} size="lg" />
+    <div className="grid gap-4 lg:grid-cols-[auto_1px_auto] lg:items-center lg:justify-center lg:gap-10">
+      <BrandRow label="Works with stores" brands={STORE_BRANDS} size="lg" dark={dark} />
+      <span aria-hidden className={`hidden h-8 w-px lg:block ${dark ? "bg-white/20" : "bg-slate-200"}`} />
+      <BrandRow label="Works with agents" brands={AGENT_BRANDS} size="lg" dark={dark} />
     </div>
   );
 }
