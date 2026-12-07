@@ -1,96 +1,84 @@
-DualPay for Shopify lets customers pay an order in tUSD8. It works through a manual payment method: the customer places the order, gets a pay link, and pays on DualPay's checkout page. When the payment is confirmed, the app marks the order as paid.
+DualPay for Shopify lets customers pay an order in tUSD8. It works through a manual payment method: the customer places the order, clicks **Complete payment** on the next page, and pays on DualPay's checkout page. When the payment is confirmed, the app marks the order as paid.
 
 > This is not a native Shopify payment gateway. Shopify only lets approved payments partners add a payment method inside checkout. The customer leaves checkout with an unpaid order and pays afterwards.
 
-- The order total is charged 1:1 in tUSD8, so the store currency must be US Dollar (USD).
-- Orders are marked paid only when DualPay's signed webhook arrives.
-- The transaction hash is written to the order note.
-- An order whose invoice expires is tagged `dualpay-expired`. Invoices stay open for 24 hours.
+- The order total is charged 1:1 in tUSD8, so the store currency must be US Dollar (USD). Orders in other currencies are tagged `dualpay-unsupported-currency` and get no pay link.
+- Orders are marked paid only when DualPay's signed webhook arrives and its amount matches the order.
+- The app keeps its history in the order note: the invoice, the payment and its transaction link, and refunds.
+- An order whose invoice expires is tagged `dualpay-unpaid`. It is not cancelled. Invoices stay open for 24 hours by default; you can set 1 to 168 hours.
+- A refund you record in Shopify is sent to DualPay, which returns the tUSD8 to the customer's wallet.
 
 ## Before you start
 
-- **A Shopify development store** and an app created in the Shopify Dev Dashboard.
+- **A Shopify Partner account** and a development store. Both are free.
 - **A DualPay account** with an API key. Create the key under **Developers** in the [dashboard](/dashboard/developers).
-- **A public HTTPS address** for the app. A tunnel works while you test.
+- **Node 22.12 or newer and pnpm 9.** The app uses the Shopify CLI, which installs with the app.
 - The DualPay source code. The app lives in `apps/shopify` and is not in the Shopify App Store.
 
 ## Set it up
 
-### 1. Create the app in Shopify
-
-In the Shopify Dev Dashboard, create an app with these settings:
-
-- Scopes: `read_orders` and `write_orders`.
-- Redirect URL: `<APP_URL>/auth/callback`, where `<APP_URL>` is the app's public address.
-- Request protected customer data access for orders.
-
-### 2. Configure the app
+### 1. Install and start the app
 
 ```bash
 cd apps/shopify
-cp .env.example .env
-```
-
-Fill in `.env`:
-
-| Variable | Value |
-| --- | --- |
-| `SHOPIFY_CLIENT_ID`, `SHOPIFY_CLIENT_SECRET` | From your app's settings in the Dev Dashboard. |
-| `SHOPIFY_APP_URL` | The app's public HTTPS address. |
-| `SHOPIFY_PAYMENT_METHOD_NAME` | The exact name of the manual payment method. Default: `Pay with tUSD8 (DualPay)`. |
-| `DUALPAY_BASE_URL` | The address of your DualPay server. |
-| `DUALPAY_API_KEY` | Your DualPay API key. |
-| `DUALPAY_WEBHOOK_SECRET` | The signing secret from **Developers** in the DualPay dashboard. |
-
-### 3. Point DualPay's webhook at the app
-
-In the DualPay dashboard, open **Developers** and set the webhook endpoint URL to:
-
-```text
-<APP_URL>/webhooks/dualpay
-```
-
-### 4. Start the app and install it
-
-```bash
 pnpm install
-pnpm --filter @dualpay/sdk build
-pnpm --filter @dualpay/shopify start
+DUALPAY_API_BASE=http://localhost:3000 pnpm dev
 ```
 
-Then open `<APP_URL>/auth?shop=<your-store>.myshopify.com` and approve the install. The page you land on shows the last step.
+`apps/shopify` has its own lockfile, so the root `pnpm install` skips it.
 
-### 5. Create the manual payment method
+`DUALPAY_API_BASE` is the address of your DualPay server. It defaults to `http://localhost:3000`.
 
-In your Shopify admin, go to **Settings → Payments → Manual payment methods → Create custom payment method**.
+`pnpm dev` runs the Shopify CLI. It asks you to log in, create an app named "DualPay" and pick your development store. Then it starts a public tunnel and the app. Leave it running and press `p` to install the app on the store.
 
-- **Name:** `Pay with tUSD8 (DualPay)`. It must match `SHOPIFY_PAYMENT_METHOD_NAME` exactly.
-- **Payment instructions:** paste the text the install page gives you. It includes a lookup page, `<APP_URL>/find?shop=<your-store>.myshopify.com`, where a customer can find their pay link again.
+### 2. Allow what the app needs
 
-### 6. Show the pay link on the order pages (optional)
+In the Partner Dashboard, open your app's **API access** page and:
 
-The `dualpay-pay-link` extension shows the pay link on the Thank you and Order status pages.
+- Request **protected customer data** access, with the reason "Store management". Leave name, email, phone and address unticked. Shopify needs this for order webhooks.
+- Allow **network access in checkout and account UI extensions**. The **Complete payment** button needs it.
 
-1. Put your client ID and URLs in `apps/shopify/shopify.app.toml`.
-2. Install the Shopify CLI, then run `shopify app deploy` in `apps/shopify`. This step has not been run against a real store, and the extension's own dependencies (`@shopify/ui-extensions`, `preact`) are not yet declared in the repository, so expect to add them.
-3. In the checkout editor, add the **DualPay pay link** block to the Thank you and Order status pages.
-4. Set the block's **DualPay app URL** setting to `<APP_URL>`.
+Restart `pnpm dev` afterwards.
 
-### 7. Take a test order
+### 3. Connect DualPay
 
-Place an order and choose **Pay with tUSD8 (DualPay)**. The customer gets the pay link in Shopify's invoice email, and on the order pages if you added the block. Pay it from a wallet on the QDay Aevum testnet. The order is then marked as paid.
+Open the app in your Shopify admin. Paste your DualPay API key and click **Save**.
+
+The app checks the key and adds its own webhook endpoint to your DualPay account. You don't need to set a webhook URL or copy a signing secret. The endpoint shows under **Developers** in the dashboard. When the tunnel address changes, the app replaces its endpoint by itself.
+
+### 4. Create the manual payment method
+
+In your Shopify admin, go to **Settings**, **Payments**, **Manual payment methods**, **Create custom payment method**.
+
+- **Name:** `Pay with tUSD8 (DualPay)`. Any name with the word "DualPay" works, or the exact name set in the app.
+- **Additional details:** for example, "After placing your order, click Complete payment on the next page to pay in tUSD8."
+
+### 5. Add the Complete payment button
+
+1. Publish the extension once: run `pnpm exec shopify app deploy --allow-updates` in `apps/shopify`.
+2. Go to **Settings**, **Checkout**, **Customize**.
+3. Add the **DualPay payment button** block to the **Thank you** page, then to the **Order status** page. Save.
+
+### 6. Take a test order
+
+Place an order and choose **Pay with tUSD8 (DualPay)**. The thank-you page shows **Complete payment**. Pay from a wallet on the QDay Aevum testnet. The order is then marked as paid and tagged `dualpay-paid`.
 
 ## Questions
 
 ### Why is the order unpaid at first?
 
-A manual payment method creates the order before any money moves. DualPay creates an invoice for it when Shopify reports the new order, and the order becomes paid when that invoice is paid.
+A manual payment method creates the order before any money moves. The app creates a DualPay invoice when Shopify reports the new order, and the order becomes paid when that invoice is paid.
 
 ### How do I refund an order?
 
-Refund the invoice from the DualPay dashboard, under **Payments**. Refunds are not synced back to Shopify, so record the refund on the Shopify order yourself.
+First enable API refunds once: open a paid invoice in the DualPay dashboard and click **Enable API refunds**. Then refund the order in Shopify as usual. The app sends the refund to DualPay once and never retries it. The order note says when it is confirmed, or why DualPay refused it.
+
+You can also refund from the invoice page in the DualPay dashboard. The order gets a note, but Shopify does not record the refund, so record it on the order yourself.
 
 ### What are the limits of this app?
 
-- It keeps shop access tokens in a local file, `data/store.json`, and is configured with one DualPay merchant. A production version needs a database and per-shop credentials.
-- It has been tested with Shopify and DualPay mocked, and has not yet been run against a live development store.
+- It has been tested with Shopify mocked, and its DualPay code against a local DualPay server. It has not yet been run against a live development store.
+- The **Order status** button needs Shopify's new customer accounts, the default for new stores.
+- An expired pay link is not renewed. Create a new invoice in the DualPay dashboard and send it to the customer, then mark the order paid yourself.
+- An order edited after its invoice was created is tagged `dualpay-amount-mismatch` when paid, and is not marked paid.
+- The app keeps its data in a local SQLite database. A production version needs a hosted database and a DualPay server the tunnel or host can reach.

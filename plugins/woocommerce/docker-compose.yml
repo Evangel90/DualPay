@@ -1,7 +1,9 @@
 # WordPress + WooCommerce with the DualPay plugin mounted, for local testing.
 #   docker compose up -d
-#   DUALPAY_API_KEY=dp_test_... DUALPAY_WEBHOOK_SECRET=whsec_... docker compose run --rm cli /setup.sh
+#   DUALPAY_API_KEY=dp_test_... docker compose run --rm cli /setup.sh
 # Shop: http://localhost:8088   Admin: http://localhost:8088/wp-admin (admin / admin)
+# Unit tests:
+#   docker compose run --rm cli php wp-content/plugins/dualpay-for-woocommerce/tests/run.php
 services:
   db:
     image: mariadb:11
@@ -44,10 +46,12 @@ services:
     user: "33:33"
     environment:
       <<: *wp-env
-      # Where WordPress reaches DualPay, and the merchant credentials to configure.
-      DUALPAY_API_BASE_URL: ${DUALPAY_API_BASE_URL:-http://host.docker.internal:3000}
+      # Where WordPress reaches DualPay, and the merchant's API key. setup.sh registers the webhook endpoint.
+      DUALPAY_API_BASE: ${DUALPAY_API_BASE:-http://host.docker.internal:3000}
       DUALPAY_API_KEY: ${DUALPAY_API_KEY:-}
-      DUALPAY_WEBHOOK_SECRET: ${DUALPAY_WEBHOOK_SECRET:-}
+      # Only when DualPay cannot reach the store at http://localhost:8088, e.g. DualPay itself in Docker:
+      # http://host.docker.internal:8088/wp-json/dualpay/v1/webhook
+      DUALPAY_WEBHOOK_URL: ${DUALPAY_WEBHOOK_URL:-}
     volumes:
       - wp-html:/var/www/html
       - ./dualpay-for-woocommerce:/var/www/html/wp-content/plugins/dualpay-for-woocommerce:ro

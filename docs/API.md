@@ -739,7 +739,7 @@ AGENT_PRIVATE_KEY=0x... pnpm --filter @dualpay/examples agent-pay <pay_url>
 | `return_url` | 2000 characters |
 | `Idempotency-Key` | 255 characters |
 | `limit` when listing | 100 |
-| Webhook endpoints per account | 1 |
+| Webhook endpoints per account | 1 set in the dashboard, plus 10 added through the API |
 | Webhook response time | 10 seconds |
 | Webhook timestamp tolerance | 5 minutes |
 | Old key after rotation | works for 24 hours, or stops at once with **Rotate now** |

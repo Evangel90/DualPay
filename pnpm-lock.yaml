@@ -8,31 +8,6 @@ importers:
 
   .: {}
 
-  apps/shopify:
-    dependencies:
-      '@dualpay/sdk':
-        specifier: workspace:*
-        version: link:../../packages/sdk
-      '@hono/node-server':
-        specifier: ^1.13.0
-        version: 1.19.19(hono@4.13.23)
-      hono:
-        specifier: ^4.6.0
-        version: 4.13.23
-    devDependencies:
-      '@types/node':
-        specifier: ^22
-        version: 22.20.7
-      tsx:
-        specifier: ^4.23.15
-        version: 4.23.15
-      typescript:
-        specifier: ^5
-        version: 5.9.3
-      vitest:
-        specifier: ^5.1.2
-        version: 5.1.2(@types/node@22.20.7)(vite@8.4.1(@types/node@22.20.7)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
-
   apps/web:
     dependencies:
       '@simplewebauthn/browser':

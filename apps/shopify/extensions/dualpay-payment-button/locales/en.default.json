@@ -1,0 +1,11 @@
+{
+  "pendingHeading": "Complete your payment",
+  "pendingBody": "Your order is reserved. Pay in tUSD8 with DualPay to complete it.",
+  "pendingBodyAmount": "Your order is reserved. Pay {{amount}} tUSD8 with DualPay to complete it.",
+  "completePayment": "Complete payment",
+  "paidHeading": "Payment received. Thank you!",
+  "expiredHeading": "Your payment link has expired",
+  "expiredBody": "Contact the store for a new payment link.",
+  "reviewHeading": "Your payment is being checked",
+  "reviewBody": "The store will contact you if anything is needed."
+}

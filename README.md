@@ -68,7 +68,7 @@ flowchart LR
 | `packages/sdk/` | TypeScript client for the merchant API and the agent 402 flow |
 | `packages/mcp/` | MCP server exposing `create_invoice`, `get_invoice`, `pay_invoice`, `get_spending_status` |
 | `plugins/woocommerce/` | WooCommerce payment gateway (PHP) with a Docker test stack |
-| `apps/shopify/` | Shopify app (manual payment method + webhooks + pay-link extension) |
+| `apps/shopify/` | Shopify app (manual payment method, webhooks, refunds, Complete payment extension); its own pnpm workspace |
 | `examples/` | Agent payment script and a webhook receiver |
 
 ## Contracts
@@ -248,9 +248,11 @@ only offered when the store currency is USD.
 **This is not a native Shopify payment gateway.** Shopify only lets approved Payments Partners add
 an off-site payment method to checkout. Instead the merchant adds a *manual payment method* named
 "Pay with tUSD8 (DualPay)". The app receives `orders/create`, creates an invoice for orders that
-used that method, emails the pay link, shows it on the thank-you and order status pages through a
-UI extension, and on `invoice.paid` marks the order as paid through the Admin GraphQL API and
-writes the transaction hash to the order note.
+used that method, shows a **Complete payment** button on the thank-you and order status pages
+through a UI extension, and on a signed `invoice.paid` marks the order as paid through the Admin
+GraphQL API. Connecting it registers its own webhook endpoint through `/v1/webhook_endpoints`.
+Refunds recorded in Shopify go through the refund API. It is its own pnpm workspace: run
+`pnpm install` in `apps/shopify`.
 
 ## Security model
 

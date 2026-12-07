@@ -10,7 +10,7 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
 - **Contracts are not deployed to the Aevum testnet.** Deployment needs a funded deployer key.
   Everything below marked "fork" still has to be repeated against the real deployment.
 - **Explorer verification** of the contracts (Blockscout) has not been attempted.
-- **Shopify** has not been run against a development store (needs partner credentials).
+- **Shopify** has not been installed on a development store (needs partner credentials): OAuth, Admin GraphQL and the checkout extension are untested in Shopify itself.
 - **Browser flows that need a passkey or a wallet** (signup, login, paying on the checkout page,
   creating an agent wallet, refunding from the dashboard) have not been clicked through in a real
   browser. The pages build and render, their APIs are exercised, and the signed-in dashboard was
@@ -38,7 +38,9 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
 | Site | landing page, `/docs` (rendered from `docs/API.md`), `/guides` and five guides, 404 page | `next build`, HTTP 200s, headless Chrome screenshots |
 | Dashboard | overview totals, payment link form with QR, payments table, developers page, account page | Session cookie against a local chain; totals matched an invoice paid by `examples/agent-pay.ts` |
 | Webhooks | "Send test event" delivers a signed `ping`; a failed ping is not retried | Local receiver, HMAC recomputed independently |
-| Shopify | OAuth HMAC, webhook HMAC, invoice creation, mark-as-paid, session token, pay-link API | 9 unit tests with Shopify and DualPay mocked |
+| Shopify app | Connect with an API key (webhook endpoint registered automatically), invoice per order, mark as paid, refunds from Shopify, signed DualPay webhooks | 73 unit tests; client, connect, orders, refunds and webhook code run against the local DualPay, including a real signed `invoice.expired` |
+| WooCommerce plugin | Connect with an API key, invoice per order, block and classic checkout, mark as paid, refunds from WooCommerce, signed DualPay webhooks | 41 unit tests in a PHP container; full WordPress stack in Docker against the local DualPay: real `invoice.paid`, a 202 refund confirmed by `invoice.refunded`, and `refund_not_authorized` |
+| Webhook endpoints API | Apps add up to 10 endpoints, each with its own secret; every event goes to each | Local receiver verified an `invoice.expired` signed with the endpoint's secret |
 
 ## Deviations from the brief
 
