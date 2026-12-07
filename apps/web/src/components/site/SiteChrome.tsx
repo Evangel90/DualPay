@@ -57,7 +57,7 @@ export function SiteHeader() {
     ? "border-slate-200 bg-white"
     : dark
     ? scrolled
-      ? "on-dark border-white/10 bg-ink/70 shadow-[0_8px_30px_-12px_rgb(0_0_0/0.6)] backdrop-blur-xl backdrop-saturate-150"
+      ? "on-dark border-white/15 bg-signal-600/90 backdrop-blur-xl"
       : "on-dark border-transparent bg-transparent"
     : scrolled
       ? "border-slate-200/80 bg-white/80 shadow-[0_8px_30px_-16px_rgb(12_10_9/0.18)] backdrop-blur-xl backdrop-saturate-150"
@@ -81,8 +81,8 @@ export function SiteHeader() {
           >
             Sign in
           </Link>
-          <Link href="/signup" className={`${dark ? "pill-signal" : "pill-ink"} hidden px-5 py-2.5 text-sm sm:inline-flex`}>
-            Get started <span aria-hidden>→</span>
+          <Link href="/signup" className={`${dark ? "pill-light" : "pill-ink"} hidden px-5 py-2.5 text-sm sm:inline-flex`}>
+            Get started
           </Link>
           <MobileMenu dark={dark} onOpenChange={setMenuOpen} />
         </div>
@@ -97,8 +97,8 @@ const FOOTER = [
     links: [
       { href: "/#humans", label: "Checkout" },
       { href: "/#agents", label: "AI agents" },
+      { href: "/#sell", label: "Where you can sell" },
       { href: "/#how", label: "How it works" },
-      { href: "/#merchants", label: "Why DualPay" },
       { href: "/dashboard", label: "Dashboard" },
     ],
   },
@@ -134,7 +134,7 @@ export function SiteFooter() {
         <div className="max-w-sm space-y-4">
           <Wordmark dark />
           <p className="text-sm leading-relaxed">
-            One invoice, payable by a person in a browser or an AI agent over HTTP 402. Paid in tUSD8, straight to your address.
+            Checkout for humans and AI agents. Get paid in tUSD8 wherever you sell, straight to your address.
           </p>
         </div>
         <div className="grid grid-cols-2 gap-8 sm:grid-cols-3">

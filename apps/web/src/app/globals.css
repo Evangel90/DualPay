@@ -50,6 +50,7 @@
   --color-paid-900: #064e3b;
 
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 
   --shadow-card: 0 1px 0 0 rgb(11 14 23 / 0.06), 0 1px 3px 0 rgb(11 14 23 / 0.04);
@@ -83,13 +84,13 @@ body {
 @layer components {
   /* Marketing type scale: large, tight, confident. */
   .display-1 {
-    @apply text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.045em] sm:text-7xl lg:text-[5.5rem];
+    @apply font-display text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem];
   }
   .display-2 {
-    @apply text-[2.15rem] leading-[1.02] font-semibold tracking-[-0.04em] sm:text-5xl lg:text-6xl;
+    @apply font-display text-[2.15rem] leading-[1.02] font-semibold tracking-[-0.03em] sm:text-5xl lg:text-6xl;
   }
   .display-3 {
-    @apply text-2xl leading-tight font-semibold tracking-[-0.03em] sm:text-3xl;
+    @apply font-display text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl;
   }
   .eyebrow {
     @apply font-mono text-xs font-medium tracking-[0.14em] uppercase;
