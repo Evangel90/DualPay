@@ -234,6 +234,11 @@ body {
     scroll-behavior: smooth;
   }
 
+  .rosette {
+    transform-origin: center;
+    animation: rosette-turn 420s linear infinite;
+  }
+
   .lane-traveller {
     left: -5%;
     animation: lane-travel var(--t) linear infinite;
@@ -292,6 +297,11 @@ body {
   }
 }
 
+@keyframes rosette-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
 @keyframes lane-travel {
   from {
     left: -5%;

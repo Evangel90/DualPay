@@ -3,8 +3,8 @@ import type { CSSProperties } from "react";
 /**
  * The movement behind the hero: faint circles (people) and squares (agents) travelling left to right along a few
  * tilted lanes, like payments on their way to the same place. Pure CSS; the shapes are outlines at low opacity so the
- * headline stays the loudest thing. With reduced motion they sit still, spread along their lanes. Behind the lanes'
- * end sits the logo itself as a large watermark.
+ * headline stays the loudest thing. With reduced motion they sit still, spread along their lanes. Behind them is
+ * the watermark rosette.
  */
 type Traveller = { lane: number; kind: "person" | "agent"; size: number; seconds: number; start: number; filled?: boolean };
 
@@ -25,6 +25,23 @@ const TRAVELLERS: Traveller[] = [
   { lane: 5, kind: "agent", size: 18, seconds: 60, start: 0.16 },
   { lane: 5, kind: "person", size: 28, seconds: 60, start: 0.58 },
 ];
+
+/**
+ * The rosette's rings, in a 1000-unit box. Ring 0 is a true circle; each ring after it is larger, has squarer corners,
+ * sits closer to its neighbour and is turned a few degrees more, which gives the engraved, twisting look.
+ */
+const RING_COUNT = 34;
+const RINGS = Array.from({ length: RING_COUNT }, (_, i) => {
+  const t = i / (RING_COUNT - 1);
+  const half = 46 + 430 * Math.pow(t, 0.82);
+  const squareness = Math.pow(t, 1.5) * 0.86;
+  return {
+    half: Number(half.toFixed(1)),
+    corner: Number((half * (1 - squareness)).toFixed(1)),
+    turn: Number((t * 58).toFixed(1)),
+    opacity: Number((0.26 - 0.2 * t).toFixed(3)),
+  };
+});
 
 export function HeroBackdrop() {
   return (
@@ -53,16 +70,29 @@ export function HeroBackdrop() {
           />
         ))}
       </div>
-      {/* The logo as a watermark: the tile with its two doors, large and cropped by the hero's right edge. */}
-      <svg
-        viewBox="0 0 32 32"
-        className="absolute top-[4%] -right-[12%] h-[46rem] w-[46rem] max-w-none text-white sm:-right-[6%] lg:top-[-6%] lg:h-[58rem] lg:w-[58rem]"
-        fill="none"
-      >
-        <rect x="0.25" y="0.25" width="31.5" height="31.5" rx="7.75" fill="currentColor" fillOpacity="0.035" stroke="currentColor" strokeOpacity="0.14" strokeWidth="0.12" />
-        <circle cx="11" cy="16" r="4.5" fill="currentColor" fillOpacity="0.07" />
-        <rect x="17.5" y="11.5" width="9" height="9" rx="2" fill="currentColor" fillOpacity="0.07" />
-      </svg>
+      {/*
+        The watermark, engraved like the rosette on a banknote: fine rings that start as a circle (a person) at the
+        centre and square off (an agent) as they grow, each turned a little further than the last. It is centred
+        behind the receipt, the place every payment on this page ends up, and turns very slowly.
+      */}
+      <div className="absolute top-[78%] left-1/2 h-[92rem] w-[92rem] -translate-x-1/2 -translate-y-1/2 lg:top-[73%] lg:left-[74%] lg:h-[118rem] lg:w-[118rem]">
+        <svg viewBox="-500 -500 1000 1000" className="rosette h-full w-full" fill="none" stroke="white">
+          {RINGS.map((r) => (
+            <rect
+              key={r.half}
+              x={-r.half}
+              y={-r.half}
+              width={r.half * 2}
+              height={r.half * 2}
+              rx={r.corner}
+              strokeOpacity={r.opacity}
+              strokeWidth="1"
+              vectorEffect="non-scaling-stroke"
+              transform={`rotate(${r.turn})`}
+            />
+          ))}
+        </svg>
+      </div>
       {/* Calm the area behind the headline and keep the edges from looking busy. */}
       <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_30%_30%,var(--color-signal-600)_0%,transparent_100%)] opacity-70" />
     </div>
