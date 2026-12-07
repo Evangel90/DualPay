@@ -86,7 +86,7 @@ export function PaymentLinkForm() {
               </div>
             </div>
             <div>
-              <span className="label">Pay URL, for AI agents (HTTP 402)</span>
+              <span className="label">Pay URL, for AI agents (x402)</span>
               <div className="flex gap-2">
                 <input readOnly value={invoice.pay_url} onFocus={(e) => e.target.select()} aria-label="Pay URL" className="input truncate bg-canvas font-mono" />
                 <CopyButton value={invoice.pay_url} />

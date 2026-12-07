@@ -112,7 +112,7 @@ export function MarketScene({ className = "" }: { className?: string }) {
           <rect x="34" y="168" width="224" height="10" />
           <rect x="98" y="148" width="96" height="18" rx="2" />
           <text x="146" y="161" textAnchor="middle" fontSize="11" fontWeight="600" fill="white" stroke="none" letterSpacing="0.5">
-            HTTP 402
+            x402
           </text>
           <rect x="58" y="194" width="100" height="66" rx="3" />
           <path d="M70 208 H112 M70 220 H136 M70 232 H98 M70 244 H124" strokeWidth="1" />

@@ -32,7 +32,7 @@ and the `invoice.paid` line in the webhook receiver terminal.
 
 Say: "The money went from the customer to the merchant in one transaction. DualPay never held it."
 
-## 3. An agent pays the same kind of invoice over HTTP 402 (60 s)
+## 3. An agent pays the same kind of invoice over x402 (60 s)
 
 Create a second invoice for 3.00 and copy its `pay_url`.
 

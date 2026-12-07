@@ -6,12 +6,12 @@ import { readRepoFile, renderMarkdown } from "@/lib/markdown";
 
 export const metadata: Metadata = {
   title: "API reference",
-  description: "Create invoices, let agents pay them over HTTP 402, refund payments and receive signed webhooks from DualPay on QDay Aevum.",
+  description: "Create invoices, let agents pay them over x402, refund payments and receive signed webhooks from DualPay on QDay Aevum.",
 };
 
 const START = [
   { href: "#quickstart", title: "Quickstart", body: "Your first invoice, paid, in five steps." },
-  { href: "#agent-checkout-over-http-402", title: "Agent checkout", body: "How an agent pays a pay URL over HTTP 402." },
+  { href: "#agent-checkout-over-x402", title: "Agent checkout", body: "How an agent pays a pay URL over x402." },
   { href: "#webhooks", title: "Webhooks", body: "Know the moment an invoice is paid." },
   { href: "#ai-agents", title: "AI agents", body: "The MCP server, its tools and agent wallets." },
 ];

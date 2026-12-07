@@ -1,5 +1,5 @@
 /**
- * An agent with its own key pays a DualPay invoice over HTTP 402.
+ * An agent with its own key pays a DualPay invoice over x402.
  *
  *   AGENT_PRIVATE_KEY=0x... pnpm --filter @dualpay/examples agent-pay <pay_url>
  *

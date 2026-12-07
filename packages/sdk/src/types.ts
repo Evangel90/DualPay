@@ -16,7 +16,7 @@ export interface Invoice {
   expires_at: string;
   /** Hosted page for a person to pay in the browser. */
   checkout_url: string;
-  /** URL an agent GETs to pay over HTTP 402. */
+  /** URL an agent GETs to pay over x402. */
   pay_url: string;
   payment: { payer: string | null; tx_hash: string; paid_at: string | null; explorer_url: string } | null;
   refunded_amount: string;

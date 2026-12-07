@@ -6,7 +6,7 @@ There are three ways to give an agent this ability. Pick one.
 | --- | --- |
 | **MCP server** | Your agent runs in a client that supports local MCP servers, such as Claude, Codex or Cursor. |
 | **TypeScript SDK** | You are writing the agent's code yourself. |
-| **Plain HTTP** | You use another language. The [API reference](/docs#agent-checkout-over-http-402) describes the messages. |
+| **Plain HTTP** | You use another language. The [API reference](/docs#agent-checkout-over-x402) describes the messages. |
 
 ## Before you start
 

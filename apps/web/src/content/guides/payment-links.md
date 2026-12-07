@@ -23,7 +23,7 @@ The dashboard then shows the two ways to pay the same invoice:
 | --- | --- |
 | **Checkout link** | A person. It opens DualPay's checkout page. |
 | **QR code** | A person on a phone. It opens the same checkout page. |
-| **Pay URL** | An AI agent. It answers with HTTP 402 and the amount to pay. |
+| **Pay URL** | An AI agent. It answers with an x402 payment request for the amount. |
 
 ## Share it
 

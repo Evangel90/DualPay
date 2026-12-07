@@ -1,7 +1,7 @@
 {
   "name": "@dualpay/sdk",
   "version": "0.1.0",
-  "description": "TypeScript client for the DualPay merchant API and the agent (HTTP 402) payment flow",
+  "description": "TypeScript client for the DualPay merchant API and the agent (x402) payment flow",
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",

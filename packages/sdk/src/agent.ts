@@ -49,7 +49,7 @@ export async function getPaymentRequirements(
 }
 
 /**
- * Pays a DualPay invoice over HTTP 402:
+ * Pays a DualPay invoice over x402:
  *   1. GET the pay URL, receive 402 with x402 payment requirements.
  *   2. Sign a payment for the chosen scheme (no transaction, no gas).
  *   3. Retry with the PAYMENT-SIGNATURE header; the server settles on-chain and returns a receipt.

@@ -53,7 +53,7 @@ const SURFACES: Surface[] = [
   {
     id: "agent",
     tab: "AI agent",
-    summary: "Every invoice has a pay URL that an agent can pay over HTTP 402.",
+    summary: "Every invoice has a pay URL that an agent can pay over x402.",
     guide: { href: "/guides/ai-agents", label: "AI agents guide" },
     amount: "3.00",
     payer: "0x5FC8…5707",

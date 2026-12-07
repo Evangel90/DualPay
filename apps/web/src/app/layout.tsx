@@ -12,7 +12,7 @@ const geistMono = localFont({ src: "./fonts/GeistMonoVF.woff", variable: "--font
 const bricolage = localFont({ src: "./fonts/BricolageGrotesque.woff2", variable: "--font-bricolage", weight: "200 800" });
 
 const description =
-  "Checkout for humans and AI agents. Get paid in tUSD8 on your online store, your own site or a payment link, and by AI agents over HTTP 402. The money goes straight to your address.";
+  "Checkout for humans and AI agents. Get paid in tUSD8 on your online store, your own site or a payment link, and by AI agents over x402. The money goes straight to your address.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),

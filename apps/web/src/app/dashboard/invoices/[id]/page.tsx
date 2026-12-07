@@ -82,7 +82,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
             <CopyButton value={invoice.checkout_url} />
           </span>
         </Row>
-        <Row label="Pay URL (agents, HTTP 402)">
+        <Row label="Pay URL (agents, x402)">
           <span className="flex flex-wrap items-center gap-2">
             <span className="mono">{invoice.pay_url}</span>
             <CopyButton value={invoice.pay_url} />

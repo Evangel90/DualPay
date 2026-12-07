@@ -2,7 +2,7 @@
 
 ## Overview
 
-DualPay lets a merchant create one invoice that can be paid two ways: by a person on a hosted checkout page, or by an AI agent over HTTP 402. Both settle in tUSD8 on the QDay Aevum testnet (chain ID 44005), from the payer straight to the merchant's payout address. DualPay never holds the funds.
+DualPay lets a merchant create one invoice that can be paid two ways: by a person on a hosted checkout page, or by an AI agent over x402. Both settle in tUSD8 on the QDay Aevum testnet (chain ID 44005), from the payer straight to the merchant's payout address. DualPay never holds the funds.
 
 With the API you can:
 
@@ -53,7 +53,7 @@ The response is the invoice. Two of its fields are the two ways to pay it:
 
 Send a person to `checkout_url`. They connect a wallet and sign once.
 
-Or give an agent `pay_url`. See [Agent checkout over HTTP 402](#agent-checkout-over-http-402).
+Or give an agent `pay_url`. See [Agent checkout over x402](#agent-checkout-over-x402).
 
 ### 4. Check the invoice
 
@@ -206,7 +206,7 @@ The response is a list object. When `has_more` is true, pass the last invoice's 
 | `return_url` | Where the checkout page sends the customer after paying, or `null`. |
 | `expires_at` | When the invoice stops being payable. |
 | `checkout_url` | The hosted checkout page, for a person. |
-| `pay_url` | The HTTP 402 endpoint, for an agent. |
+| `pay_url` | The x402 endpoint, for an agent. |
 | `payment` | `null` until paid. Then the payer, transaction hash, time and explorer link. |
 | `refunded_amount` | How much has been refunded so far. |
 | `chain` | Everything a payer needs to call the `DualPayRouter` contract directly: the on-chain invoice and DualPay's signed voucher for it. |
@@ -273,7 +273,7 @@ See [Pagination](#pagination) for the parameters.
 
 An invoice can be paid once. It counts as paid only after the chain confirms the payment, never on a browser's word. Invoices expire on chain time, after every block in which they could have been paid has been read.
 
-## Agent checkout over HTTP 402
+## Agent checkout over x402
 
 `GET /v1/invoices/:id/pay`
 
@@ -628,7 +628,7 @@ await payInvoice(invoice.pay_url, { account, agentWallet: "0x...", maxAmount: 20
 
 ## AI agents
 
-An agent can pay a DualPay invoice in three ways: with the SDK's `payInvoice`, through the MCP server, or by speaking the [402 flow](#agent-checkout-over-http-402) itself. The [AI agents guide](/guides/ai-agents) walks through each.
+An agent can pay a DualPay invoice in three ways: with the SDK's `payInvoice`, through the MCP server, or by speaking the [x402 flow](#agent-checkout-over-x402) itself. The [AI agents guide](/guides/ai-agents) walks through each.
 
 ### MCP server
 
@@ -667,7 +667,7 @@ pnpm --filter @dualpay/mcp build
 | --- | --- |
 | `create_invoice` | Creates an invoice. Takes `amount`, and optionally `description`, `expires_in`, `metadata` and `idempotency_key`. |
 | `get_invoice` | Looks up an invoice by ID or pay URL. With a merchant key and an ID it returns the full invoice; otherwise what a payer sees. |
-| `pay_invoice` | Pays an invoice over HTTP 402 and returns the receipt. Takes `invoice` and an optional `max_amount`, a decimal tUSD8 string. |
+| `pay_invoice` | Pays an invoice over x402 and returns the receipt. Takes `invoice` and an optional `max_amount`, a decimal tUSD8 string. |
 | `get_spending_status` | Reads the agent wallet's balance, limits, spend in the last 24 hours, expiry and allowlist. |
 
 ### Agent wallets

@@ -109,7 +109,7 @@ server.registerTool(
   {
     title: "Pay invoice",
     description:
-      "Pay an invoice over HTTP 402 and return the receipt. Pays from the configured AgentWallet when set (its on-chain per-payment cap, daily limit and merchant allowlist apply; a breach is returned as spending_policy_violation), otherwise from the agent key's own balance. Call get_spending_status first if unsure whether a payment fits the limits.",
+      "Pay an invoice over x402 and return the receipt. Pays from the configured AgentWallet when set (its on-chain per-payment cap, daily limit and merchant allowlist apply; a breach is returned as spending_policy_violation), otherwise from the agent key's own balance. Call get_spending_status first if unsure whether a payment fits the limits.",
     inputSchema: {
       invoice: z.string().describe("Invoice id (inv_...) or pay URL"),
       max_amount: z.string().optional().describe('Refuse to pay more than this decimal tUSD8 amount, e.g. "20"'),
