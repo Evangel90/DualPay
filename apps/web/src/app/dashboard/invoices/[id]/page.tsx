@@ -51,7 +51,7 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="space-y-1">
             <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-2xl font-semibold tracking-[-0.03em]">{invoice.description || "Invoice"}</h1>
+              <h1 className="font-display text-3xl font-semibold tracking-[-0.02em]">{invoice.description || "Invoice"}</h1>
               <StatusBadge status={invoice.status} />
             </div>
             <p className="font-mono text-xs text-muted">{invoice.id}</p>

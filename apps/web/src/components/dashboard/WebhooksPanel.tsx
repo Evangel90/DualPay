@@ -144,7 +144,7 @@ export function WebhooksPanel() {
           </div>
           <div className="overflow-x-auto border-t border-line">
             <table className="w-full">
-              <caption className="border-b border-line px-4 py-2.5 text-left text-xs font-medium tracking-wide text-muted uppercase">Delivery log, last 50</caption>
+              <caption className="border-b border-line px-4 py-2.5 text-left text-xs font-medium text-muted">Delivery log, last 50</caption>
               <thead>
                 <tr>
                   <th className="th">Event</th>

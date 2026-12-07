@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { parseSignature } from "viem";
 import { useReadContract } from "wagmi";
 import { signTypedData } from "wagmi/actions";
+import { HeroBackdrop } from "@/components/site/HeroBackdrop";
 import { Wordmark } from "@/components/site/Logo";
 import { AddressLink, Notice, TxLink } from "@/components/ui";
 import { WalletGate } from "@/components/wallet";
@@ -114,11 +115,12 @@ export function Checkout({ invoiceId }: { invoiceId: string }) {
 
 function Shell({ children }: { children: React.ReactNode }) {
   return (
-    <main className="flex flex-1 flex-col bg-canvas">
+    <main className="on-dark relative isolate flex flex-1 flex-col overflow-hidden bg-signal-600">
+      <HeroBackdrop rosette="page" />
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col justify-center px-4 py-10">
-        <div className="space-y-5 rounded-3xl border border-line bg-surface p-6 shadow-lift">{children}</div>
-        <Link href="/" className="mx-auto mt-6 flex items-center gap-2 text-xs text-muted hover:text-ink">
-          Powered by <Wordmark className="!text-sm" />
+        <div className="space-y-5 rounded-3xl bg-surface p-6 shadow-lift">{children}</div>
+        <Link href="/" className="mx-auto mt-6 flex items-center gap-2 text-xs text-white/80 hover:text-white">
+          Powered by <Wordmark dark className="!text-sm" />
         </Link>
       </div>
     </main>

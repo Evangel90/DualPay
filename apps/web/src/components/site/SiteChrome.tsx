@@ -18,13 +18,17 @@ const HEADER_PX = 72;
  * Header state from scroll: `dark` while the landing page's dark hero is behind the header, `scrolled` once the page
  * has moved. Read in a passive, rAF-throttled scroll listener; React only re-renders when a value flips.
  */
+/** Pages that open with a blue band (an element with id "hero"), so the header starts in its on-blue style. */
+const opensBlue = (pathname: string) =>
+  pathname === "/" || pathname === "/docs" || pathname === "/login" || pathname === "/signup" || pathname === "/guides" || pathname.startsWith("/guides/");
+
 function useHeaderState(pathname: string) {
-  const [state, setState] = useState({ dark: pathname === "/", scrolled: false });
+  const [state, setState] = useState({ dark: opensBlue(pathname), scrolled: false });
   useEffect(() => {
     let frame = 0;
     const read = () => {
       frame = 0;
-      const hero = pathname === "/" ? document.getElementById("hero") : null;
+      const hero = document.getElementById("hero");
       const dark = !!hero && hero.getBoundingClientRect().bottom > HEADER_PX;
       const scrolled = window.scrollY > 4;
       setState((s) => (s.dark === dark && s.scrolled === scrolled ? s : { dark, scrolled }));

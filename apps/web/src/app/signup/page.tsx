@@ -3,6 +3,7 @@
 import { startRegistration } from "@simplewebauthn/browser";
 import Link from "next/link";
 import { useState } from "react";
+import { HeroBackdrop } from "@/components/site/HeroBackdrop";
 import { CopyButton, Field, Notice } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 
@@ -33,15 +34,15 @@ export default function SignupPage() {
   }
 
   return (
-    <main className="flex flex-1 items-start justify-center bg-canvas px-4 py-16 sm:py-24">
+    <main id="hero" className="on-dark relative isolate -mt-[4.5rem] flex flex-1 items-start justify-center overflow-hidden bg-signal-600 px-4 pt-[calc(4.5rem+4rem)] pb-16 sm:pt-[calc(4.5rem+6rem)] sm:pb-24">
+      <HeroBackdrop rosette="page" />
       <div className="w-full max-w-md space-y-6">
-        <div className="space-y-2 text-center">
-          <p className="eyebrow text-signal-700">Start selling</p>
+        <div className="space-y-2 text-center text-white">
           <h1 className="display-3">Create a merchant account</h1>
-          <p className="text-muted">A name, the address you want to be paid at, and a passkey. No password.</p>
+          <p className="text-white/85">A name, the address you want to be paid at, and a passkey. No password.</p>
         </div>
       {apiKey ? (
-        <div className="space-y-4 rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
+        <div className="space-y-4 rounded-3xl bg-surface p-6 text-ink shadow-lift sm:p-8">
           <Notice tone="ok">Account created. Your passkey is your login.</Notice>
           <div>
             <span className="label">Your first API key, shown only once</span>
@@ -55,7 +56,7 @@ export default function SignupPage() {
           </Link>
         </div>
       ) : (
-        <form onSubmit={submit} className="space-y-4 rounded-3xl border border-line bg-surface p-6 shadow-card sm:p-8">
+        <form onSubmit={submit} className="space-y-4 rounded-3xl bg-surface p-6 text-ink shadow-lift sm:p-8">
           <Field label="Store name">
             <input className="input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
           </Field>

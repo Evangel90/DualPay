@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { CopyButtons } from "@/components/docs/CopyButtons";
+import { PageHero } from "@/components/site/PageHero";
 import { readRepoFile, renderMarkdown } from "@/lib/markdown";
 
 export const metadata: Metadata = {
@@ -28,48 +29,31 @@ export default function DocsPage() {
   const { html, toc } = loadApiDoc();
   return (
     <main>
-      <header className="border-b border-slate-200 bg-canvas">
-        <div className="mx-auto max-w-7xl space-y-8 px-4 py-12 sm:px-6 sm:py-16">
-          <div className="max-w-3xl space-y-4">
-            <p className="eyebrow text-signal-700">Developers</p>
-            <h1 className="display-2">API reference</h1>
-            <p className="text-lg leading-relaxed text-slate-600">
-              Create invoices from your server, let people and agents pay them, and fulfil orders when a signed webhook arrives. Setting
-              up a store? Start with the{" "}
-              <Link href="/guides" className="font-medium text-ink underline decoration-signal-400 decoration-2 underline-offset-2 hover:decoration-signal-600">
-                guides
-              </Link>
-              .
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3">
-            <Link href="/dashboard/developers" className="pill-ink px-5 py-2.5 text-sm">
-              Get an API key
-            </Link>
-            <Link href="/guides" className="pill-outline px-5 py-2.5 text-sm">
-              Browse guides
-            </Link>
-          </div>
-          <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {START.map((s) => (
-              <li key={s.href}>
-                <a
-                  href={s.href}
-                  className="group flex h-full flex-col gap-1.5 rounded-2xl border border-slate-200 bg-white p-5 transition-all hover:-translate-y-0.5 hover:shadow-lift"
-                >
-                  <span className="flex items-center justify-between font-semibold tracking-tight text-ink">
-                    {s.title}
-                    <span aria-hidden className="text-slate-400 transition-transform group-hover:translate-x-0.5 group-hover:text-ink">
-                      →
-                    </span>
-                  </span>
-                  <span className="text-sm text-slate-600">{s.body}</span>
-                </a>
-              </li>
-            ))}
-          </ul>
+      <PageHero>
+        <div className="max-w-3xl space-y-4">
+          <h1 className="display-2">API reference</h1>
+          <p className="text-lg leading-relaxed text-white/85">
+            Create invoices from your server, let people and agents pay them, and fulfil orders when a signed webhook arrives.
+          </p>
         </div>
-      </header>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/dashboard/developers" className="pill-light px-5 py-2.5 text-sm">
+            Get an API key
+          </Link>
+          <Link href="/guides" className="pill-outline-dark px-5 py-2.5 text-sm">
+            Browse guides
+          </Link>
+        </div>
+        <ul className="flex flex-wrap gap-x-8 gap-y-2 pt-2 text-[15px]">
+          {START.map((s) => (
+            <li key={s.href}>
+              <a href={s.href} title={s.body} className="font-medium underline decoration-white/40 decoration-2 underline-offset-4 hover:decoration-white">
+                {s.title}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </PageHero>
 
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:gap-14">
         <aside className="hidden lg:block">

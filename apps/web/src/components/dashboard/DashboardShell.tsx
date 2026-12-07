@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState, type ReactNode } from "react";
+import { HeroBackdrop } from "@/components/site/HeroBackdrop";
 import { Wordmark } from "@/components/site/Logo";
 import { Icon, shorten, type IconName } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -43,14 +44,14 @@ export function DashboardShell({ children }: { children: ReactNode }) {
 
   const account = (
     <div className="flex min-w-0 items-center gap-3">
-      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-signal-600 text-sm font-semibold text-white">
+      <span aria-hidden className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white text-sm font-semibold text-signal-700">
         {me.name.trim().charAt(0).toUpperCase() || "D"}
       </span>
       <div className="min-w-0">
         <p className="truncate text-sm font-semibold" title={me.name}>
           {me.name}
         </p>
-        <p className="font-mono text-xs text-muted" title={`Payout address ${me.payout_address}`}>
+        <p className="font-mono text-xs text-white/70" title={`Payout address ${me.payout_address}`}>
           {shorten(me.payout_address)}
         </p>
       </div>
@@ -68,10 +69,10 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 href={tab.href}
                 aria-current={active ? "page" : undefined}
                 className={`flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors ${
-                  active ? "bg-white font-semibold text-ink shadow-card" : "text-slate-700 hover:bg-slate-200/70 hover:text-ink"
+                  active ? "bg-white font-semibold text-ink" : "text-white/85 hover:bg-white/10 hover:text-white"
                 }`}
               >
-                <Icon name={tab.icon} className={`h-[18px] w-[18px] ${active ? "text-signal-600" : "text-slate-500"}`} />
+                <Icon name={tab.icon} className={`h-[18px] w-[18px] ${active ? "text-signal-600" : "text-white/70"}`} />
                 {tab.label}
               </Link>
             </li>
@@ -84,7 +85,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const help = (
     <div className="space-y-3">
       <div>
-        <p className="eyebrow px-3 pb-2 text-slate-500">Help</p>
+        <p className="eyebrow px-3 pb-2 text-white/60">Help</p>
         <ul className="space-y-0.5">
           {HELP.map((h) => (
             <li key={h.href}>
@@ -92,11 +93,11 @@ export function DashboardShell({ children }: { children: ReactNode }) {
                 href={h.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-slate-700 hover:bg-slate-200/70 hover:text-ink"
+                className="group flex items-center gap-3 rounded-xl px-3 py-2 text-sm text-white/85 hover:bg-white/10 hover:text-white"
               >
-                <Icon name={h.icon} className="h-[18px] w-[18px] text-slate-500" />
+                <Icon name={h.icon} className="h-[18px] w-[18px] text-white/70" />
                 <span className="flex-1">{h.label}</span>
-                <Icon name="external" className="h-3.5 w-3.5 text-slate-400 group-hover:text-slate-700" />
+                <Icon name="external" className="h-3.5 w-3.5 text-white/50 group-hover:text-white" />
                 <span className="sr-only">(opens in a new tab)</span>
               </a>
             </li>
@@ -106,9 +107,9 @@ export function DashboardShell({ children }: { children: ReactNode }) {
       <button
         type="button"
         onClick={signOut}
-        className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-200/70 hover:text-ink"
+        className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm text-white/85 hover:bg-white/10 hover:text-white"
       >
-        <Icon name="out" className="h-[18px] w-[18px] text-slate-500" />
+        <Icon name="out" className="h-[18px] w-[18px] text-white/70" />
         Sign out
       </button>
     </div>
@@ -117,36 +118,37 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex flex-1 flex-col bg-canvas lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       {/* Large screens: sidebar */}
-      <aside className="hidden border-r border-line bg-slate-100 lg:block">
+      <aside className="on-dark relative isolate hidden overflow-hidden bg-signal-600 text-white lg:block">
+        <HeroBackdrop lanes={false} rosette="side" />
         <div className="sticky top-0 flex h-screen flex-col gap-6 px-3 py-5">
           <Link href="/" aria-label="DualPay home" className="self-start rounded-lg px-2">
-            <Wordmark />
+            <Wordmark dark />
           </Link>
-          <div className="rounded-2xl border border-line bg-white/70 p-3">{account}</div>
+          <div className="rounded-2xl bg-white/10 p-3">{account}</div>
           {nav}
           <div className="mt-auto">{help}</div>
         </div>
       </aside>
 
       {/* Phones and tablets: top bar with a menu */}
-      <header className="sticky top-0 z-30 border-b border-line bg-white/90 backdrop-blur-xl lg:hidden">
+      <header className="on-dark sticky top-0 z-30 bg-signal-600 text-white lg:hidden">
         <div className="flex h-14 items-center justify-between gap-3 px-4">
           <Link href="/" aria-label="DualPay home" className="rounded-lg">
-            <Wordmark />
+            <Wordmark dark />
           </Link>
           <button
             type="button"
             aria-expanded={menuOpen}
             aria-controls="dashboard-menu"
             onClick={() => setMenuFor(menuOpen ? null : pathname)}
-            className="flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-slate-100"
+            className="flex h-10 w-10 items-center justify-center rounded-full text-white hover:bg-white/10"
           >
             <span className="sr-only">{menuOpen ? "Close menu" : "Open menu"}</span>
             <Icon name={menuOpen ? "close" : "menu"} className="h-5 w-5" />
           </button>
         </div>
         {menuOpen && (
-          <div id="dashboard-menu" className="slide-in max-h-[calc(100vh-3.5rem)] space-y-5 overflow-y-auto border-t border-line bg-slate-100 px-3 py-4">
+          <div id="dashboard-menu" className="slide-in max-h-[calc(100vh-3.5rem)] space-y-5 overflow-y-auto border-t border-white/15 px-3 py-4">
             <div className="px-2">{account}</div>
             {nav}
             {help}

@@ -93,7 +93,7 @@ body {
     @apply font-display text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl;
   }
   .eyebrow {
-    @apply font-mono text-xs font-medium tracking-[0.14em] uppercase;
+    @apply text-sm font-medium;
   }
 
   /* Pill buttons for marketing pages. */
@@ -140,13 +140,13 @@ body {
     @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-signal-500 focus:ring-2 focus:ring-signal-500/20;
   }
   .label {
-    @apply mb-1 block text-xs font-medium tracking-wide text-muted uppercase;
+    @apply mb-1 block text-[13px] font-medium text-muted;
   }
   .mono {
     @apply font-mono text-[13px] break-all;
   }
   .th {
-    @apply px-4 py-2.5 text-left text-xs font-medium tracking-wide text-muted uppercase;
+    @apply px-4 py-2.5 text-left text-[13px] font-medium text-muted;
   }
   .td {
     @apply border-t border-line px-4 py-3 text-sm;
@@ -157,7 +157,7 @@ body {
     @apply space-y-4 text-[15px] leading-7 text-slate-700;
   }
   .prose-doc h2 {
-    @apply scroll-mt-24 border-t border-slate-200 pt-12 text-[1.75rem] font-semibold tracking-[-0.03em] text-ink;
+    @apply scroll-mt-24 border-t border-slate-200 pt-12 font-display text-[1.9rem] font-semibold tracking-[-0.02em] text-ink;
   }
   .prose-doc h2:first-child {
     @apply border-t-0 pt-0;
@@ -191,13 +191,13 @@ body {
     @apply rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.84em] text-ink;
   }
   .prose-doc .code-block {
-    @apply overflow-hidden rounded-xl border border-slate-800 bg-ink;
+    @apply overflow-hidden bg-ink;
   }
   .prose-doc .code-block-bar {
-    @apply flex items-center justify-between border-b border-white/10 px-4 py-2 font-mono text-[11px] tracking-wider text-slate-400 uppercase;
+    @apply flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-slate-400;
   }
   .prose-doc .code-block-bar button {
-    @apply rounded-md px-2 py-0.5 font-sans tracking-normal text-slate-300 normal-case hover:bg-white/10 hover:text-white;
+    @apply rounded-md px-2 py-0.5 text-slate-300 hover:bg-white/10 hover:text-white;
   }
   .prose-doc pre {
     @apply overflow-x-auto p-4 text-[12.5px] leading-relaxed text-slate-100;
@@ -214,7 +214,7 @@ body {
     border-spacing: 0;
   }
   .prose-doc th {
-    @apply border-b border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-semibold tracking-wide text-slate-600 uppercase;
+    @apply border-b border-slate-200 bg-slate-50 px-3 py-2 text-left text-[13px] font-semibold text-slate-600;
   }
   .prose-doc td {
     @apply border-b border-slate-100 px-3 py-2 align-top;
@@ -378,3 +378,4 @@ body {
     transform: none;
   }
 }
+

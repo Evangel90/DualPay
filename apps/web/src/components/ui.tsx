@@ -119,7 +119,7 @@ export function PageHeader({ title, body, action }: { title: string; body?: Reac
   return (
     <div className="flex flex-wrap items-end justify-between gap-4">
       <div className="space-y-1">
-        <h1 className="text-2xl font-semibold tracking-[-0.03em]">{title}</h1>
+        <h1 className="font-display text-3xl font-semibold tracking-[-0.02em]">{title}</h1>
         {body && <p className="max-w-2xl text-sm leading-relaxed text-muted">{body}</p>}
       </div>
       {action}

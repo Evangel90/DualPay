@@ -16,7 +16,7 @@ export function LogoMark({ className = "h-6 w-6", check = "white" }: { className
 export function Wordmark({ dark = false, className = "" }: { dark?: boolean; className?: string }) {
   return (
     <span className={`inline-flex items-center gap-2 text-[17px] font-semibold tracking-[-0.03em] ${dark ? "text-white" : "text-ink"} ${className}`}>
-      <LogoMark className="h-7 w-7" check={dark ? "#0b0e17" : "white"} />
+      <LogoMark className="h-7 w-7" check={dark ? "var(--color-signal-600)" : "white"} />
       DualPay
     </span>
   );

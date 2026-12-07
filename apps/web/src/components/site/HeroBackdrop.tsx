@@ -43,10 +43,19 @@ const RINGS = Array.from({ length: RING_COUNT }, (_, i) => {
   };
 });
 
-export function HeroBackdrop() {
+// Where the rosette is centred and how large it is, for each kind of blue surface.
+const ROSETTE = {
+  hero: "top-[78%] left-1/2 h-[92rem] w-[92rem] lg:top-[73%] lg:left-[74%] lg:h-[118rem] lg:w-[118rem]",
+  band: "top-1/2 left-[85%] h-[64rem] w-[64rem] lg:left-[80%] lg:h-[80rem] lg:w-[80rem]",
+  page: "top-1/2 left-1/2 h-[92rem] w-[92rem] lg:h-[110rem] lg:w-[110rem]",
+  side: "top-[88%] left-1/2 h-[44rem] w-[44rem]",
+} as const;
+
+export function HeroBackdrop({ lanes = true, rosette = "hero" }: { lanes?: boolean; rosette?: keyof typeof ROSETTE }) {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {/* Wider than the hero and tilted, so lanes run slightly uphill and never show an end. */}
+      {lanes && (
       <div className="absolute -inset-x-[15%] inset-y-0 -rotate-6">
         {LANES.map((top) => (
           <span key={top} className="absolute inset-x-0 h-px bg-white/[0.07]" style={{ top: `${top}%` }} />
@@ -70,12 +79,13 @@ export function HeroBackdrop() {
           />
         ))}
       </div>
+      )}
       {/*
         The watermark, engraved like the rosette on a banknote: fine rings that start as a circle (a person) at the
         centre and square off (an agent) as they grow, each turned a little further than the last. It is centred
-        behind the receipt, the place every payment on this page ends up, and turns very slowly.
+        behind the receipt on the landing page, the place every payment there ends up, and turns very slowly.
       */}
-      <div className="absolute top-[78%] left-1/2 h-[92rem] w-[92rem] -translate-x-1/2 -translate-y-1/2 lg:top-[73%] lg:left-[74%] lg:h-[118rem] lg:w-[118rem]">
+      <div className={`absolute -translate-x-1/2 -translate-y-1/2 ${ROSETTE[rosette]}`}>
         <svg viewBox="-500 -500 1000 1000" className="rosette h-full w-full" fill="none" stroke="white">
           {RINGS.map((r) => (
             <rect
@@ -94,7 +104,9 @@ export function HeroBackdrop() {
         </svg>
       </div>
       {/* Calm the area behind the headline and keep the edges from looking busy. */}
-      <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_30%_30%,var(--color-signal-600)_0%,transparent_100%)] opacity-70" />
+      {rosette === "hero" && (
+        <div className="absolute inset-0 bg-[radial-gradient(60%_55%_at_30%_30%,var(--color-signal-600)_0%,transparent_100%)] opacity-70" />
+      )}
     </div>
   );
 }

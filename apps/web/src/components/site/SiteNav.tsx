@@ -160,9 +160,6 @@ export function MobileMenu({ dark, onOpenChange }: { dark: boolean; onOpenChange
                   className="flex items-center justify-between py-4 text-2xl font-semibold tracking-[-0.03em] text-ink"
                 >
                   {l.label}
-                  <span aria-hidden className="text-lg text-slate-400">
-                    →
-                  </span>
                 </Link>
               </li>
             ))}
