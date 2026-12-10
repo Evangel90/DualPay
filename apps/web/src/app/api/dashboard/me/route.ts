@@ -6,7 +6,7 @@ import { env } from "@/lib/env";
 import { requireSession, type Merchant } from "@/server/auth";
 import { relayer } from "@/server/chain";
 import { readJson, route } from "@/server/http";
-import { privyIdentity, requireOwnWallet } from "@/server/privy";
+import { requireOwnWalletOf } from "@/server/privy";
 
 function view(merchant: Merchant) {
   return {
@@ -38,7 +38,7 @@ export const PATCH = route(async (request: Request) => {
   if (input.payout_address) {
     // Refunds are signed by the payout wallet, so it has to be one the merchant controls.
     payoutAddress = merchant.privyUserId
-      ? requireOwnWallet(await privyIdentity(merchant.privyUserId), input.payout_address)
+      ? (await requireOwnWalletOf(merchant.privyUserId, input.payout_address)).address
       : getAddress(input.payout_address);
   }
   const [updated] = await db

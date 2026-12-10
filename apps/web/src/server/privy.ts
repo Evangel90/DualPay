@@ -68,3 +68,17 @@ export function requireOwnWallet(identity: PrivyIdentity, address: string): Addr
   }
   return match.address;
 }
+
+/**
+ * `requireOwnWallet` against a fresh lookup. Privy's user API can lag a few seconds behind a wallet that
+ * was just created or linked, so a missing address is looked up again before it is refused.
+ */
+export async function requireOwnWalletOf(userId: string, address: string): Promise<{ identity: PrivyIdentity; address: Address }> {
+  let identity = await privyIdentity(userId);
+  for (let attempt = 0; attempt < 5; attempt++) {
+    if (identity.wallets.some((w) => w.address.toLowerCase() === address.toLowerCase())) break;
+    await new Promise((r) => setTimeout(r, 1000));
+    identity = await privyIdentity(userId);
+  }
+  return { identity, address: requireOwnWallet(identity, address) };
+}

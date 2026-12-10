@@ -3,7 +3,7 @@ import { db, schema } from "@/db/client";
 import { createApiKey, createSession } from "@/server/auth";
 import { randomId, randomSecret } from "@/server/crypto";
 import { ApiError, readJson, route } from "@/server/http";
-import { privyIdentity, requireOwnWallet, verifyPrivyToken } from "@/server/privy";
+import { requireOwnWalletOf, verifyPrivyToken } from "@/server/privy";
 
 const schemaIn = z.object({
   access_token: z.string().min(1),
@@ -15,7 +15,7 @@ const schemaIn = z.object({
 export const POST = route(async (request: Request) => {
   const input = schemaIn.parse(await readJson(request));
   const userId = await verifyPrivyToken(input.access_token);
-  const payoutAddress = requireOwnWallet(await privyIdentity(userId), input.payout_address);
+  const { address: payoutAddress } = await requireOwnWalletOf(userId, input.payout_address);
   const merchantId = randomId("mer");
   try {
     await db.insert(schema.merchants).values({

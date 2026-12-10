@@ -1,6 +1,6 @@
 "use client";
 
-import { useLoginWithOAuth, useLoginWithPasskey, usePrivy, useSignupWithPasskey, useWallets } from "@privy-io/react-auth";
+import { useCreateWallet, useLoginWithOAuth, useLoginWithPasskey, usePrivy, useSignupWithPasskey, useWallets } from "@privy-io/react-auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -56,6 +56,8 @@ function AuthFlow({ mode }: { mode: Mode }) {
   const passkeyLogin = useLoginWithPasskey();
   const passkeySignup = useSignupWithPasskey();
   const { wallets } = useWallets();
+  const { createWallet } = useCreateWallet();
+  const creatingWallet = useRef(false);
   const router = useRouter();
   const [newUser, setNewUser] = useState<NewUser | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -83,12 +85,21 @@ function AuthFlow({ mode }: { mode: Mode }) {
     if (ready && authenticated && !newUser && !apiKey) exchange();
   }, [ready, authenticated, newUser, apiKey, exchange]);
 
-  // The wallet Privy creates at first login can land just after sign-in: ask again once it appears.
-  const walletCount = wallets.length;
+  // A new user's wallet can land a moment after sign-in, and some sign-in paths (a new passkey, for one)
+  // do not create it at all. Create it if needed, then ask the server again until it shows up.
   const waitingForWallet = newUser !== null && newUser.wallets.length === 0;
   useEffect(() => {
-    if (waitingForWallet && walletCount > 0) exchange();
-  }, [waitingForWallet, walletCount, exchange]);
+    if (!waitingForWallet) return;
+    if (!creatingWallet.current && wallets.length === 0) {
+      creatingWallet.current = true;
+      createWallet().catch((err) => {
+        // "Already has a wallet": Privy created it itself, which is fine.
+        if (!/already has/i.test(errorMessage(err))) setError(`Could not create your wallet: ${errorMessage(err)}`);
+      });
+    }
+    const timer = setInterval(exchange, 2000);
+    return () => clearInterval(timer);
+  }, [waitingForWallet, wallets.length, createWallet, exchange]);
 
   if (apiKey) {
     return (
@@ -175,7 +186,9 @@ function FinishSignup({
   getAccessToken: () => Promise<string | null>;
 }) {
   const [name, setName] = useState(user.suggested_name ?? "");
-  const [payout, setPayout] = useState(user.wallets[0]?.address ?? "");
+  const [chosen, setChosen] = useState("");
+  // The wallet list can fill in after this form first renders, so default to its first entry until one is chosen.
+  const payout = chosen || user.wallets[0]?.address || "";
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -212,7 +225,7 @@ function FinishSignup({
         <input className="input" value={name} onChange={(e) => setName(e.target.value)} required maxLength={80} />
       </Field>
       <Field label="Get paid in (tUSD8 on QDay Aevum)">
-        <select className="input mono" value={payout} onChange={(e) => setPayout(e.target.value)}>
+        <select className="input mono" value={payout} onChange={(e) => setChosen(e.target.value)}>
           {user.wallets.map((w) => (
             <option key={w.address} value={w.address}>
               {w.address.slice(0, 10)}…{w.address.slice(-6)} {w.embedded ? "· wallet created for you" : "· your wallet"}
