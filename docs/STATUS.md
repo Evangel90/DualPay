@@ -1,6 +1,6 @@
 # Verification status
 
-Last updated: 2026-12-07.
+Last updated: 2026-12-10.
 
 "Fork" means a local Anvil fork of the Aevum testnet: real chain state and the real tUSD8
 contract, with DualPay's contracts deployed to the fork. It is not a testnet deployment.
@@ -11,10 +11,9 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
   Everything below marked "fork" still has to be repeated against the real deployment.
 - **Explorer verification** of the contracts (Blockscout) has not been attempted.
 - **Shopify** has not been installed on a development store (needs partner credentials): OAuth, Admin GraphQL and the checkout extension are untested in Shopify itself.
-- **Browser flows that need a passkey or a wallet** (signup, login, paying on the checkout page,
-  creating an agent wallet, refunding from the dashboard) have not been clicked through in a real
-  browser. The pages build and render, their APIs are exercised, and the signed-in dashboard was
-  checked in headless Chrome with a session cookie.
+- **Google and GitHub sign-in** have not been tried against the real providers (needs OAuth client IDs and secrets).
+- **A real browser wallet and a hardware or platform passkey** have not been used. The browser flows below were
+  clicked through with Chrome's virtual authenticator and a wallet that forwards to the fork's accounts.
 
 ## Verified
 
@@ -41,6 +40,7 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
 | Shopify app | Connect with an API key (webhook endpoint registered automatically), invoice per order, mark as paid, refunds from Shopify, signed DualPay webhooks | 73 unit tests; client, connect, orders, refunds and webhook code run against the local DualPay, including a real signed `invoice.expired` |
 | WooCommerce plugin | Connect with an API key, invoice per order, block and classic checkout, mark as paid, refunds from WooCommerce, signed DualPay webhooks | 41 unit tests in a PHP container; full WordPress stack in Docker against the local DualPay: real `invoice.paid`, a 202 refund confirmed by `invoice.refunded`, and `refund_not_authorized` |
 | Webhook endpoints API | Apps add up to 10 endpoints, each with its own secret; every event goes to each | Local receiver verified an `invoice.expired` signed with the endpoint's secret |
+| Browser flows | Signup and login with a passkey; paying on the checkout page with one signature (relayed) and with approve + pay; refund from the dashboard with the payout wallet; enabling API refunds then refunding via the relayer; creating an agent wallet and depositing into it | Headless Chrome (Playwright) with a virtual WebAuthn authenticator and an EIP-1193 provider over the fork's accounts; each result checked on-chain or through the API, fork |
 
 ## Deviations from the brief
 
