@@ -1,15 +1,15 @@
 # Verification status
 
-Last updated: 2026-12-10.
+Last updated: 2026-12-11.
 
 "Fork" means a local Anvil fork of the Aevum testnet: real chain state and the real tUSD8
 contract, with DualPay's contracts deployed to the fork. It is not a testnet deployment.
 
 ## Not done yet
 
-- **Contracts are not deployed to the Aevum testnet.** Deployment needs a funded deployer key.
-  Everything below marked "fork" still has to be repeated against the real deployment.
-- **Explorer verification** of the contracts (Blockscout) has not been attempted.
+- **Most checks below marked "fork" have not been repeated on the testnet deployment.** On the testnet so far:
+  deployment, explorer verification, invoice creation and the agent pay URL's 402 response (see Verified). Payments
+  and refunds there need a payer holding tUSD8.
 - **Shopify** has not been installed on a development store (needs partner credentials): OAuth, Admin GraphQL and the checkout extension are untested in Shopify itself.
 - **Privy sign-in** (Google) has not been tried in a browser. Untested
   with it: sign-up and sign-in, choosing or linking a payout wallet, exporting the wallet key, and signing the refund
@@ -25,6 +25,7 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
 | tUSD8 | EIP-3009 and EIP-2612 present; EIP-712 domain `tUSD8` / `2` | Selectors in the implementation bytecode; computed domain separator equals the on-chain one |
 | Chain | Supports PUSH0, not Cancun opcodes; `eth_getLogs` limited to 1000 blocks | Direct RPC calls to the testnet |
 | Router | pay, payWithAuthorization, refund, expiry, replay, altered amount/merchant/expiry, forged voucher | 30 Foundry tests incl. fuzzing |
+| Testnet deployment | DualPayRouter `0x923bc868c4F0b365dc9621F2FD7f232fe17106e2` and AgentWalletFactory `0xfDA9458b5019BC80B43399fD36FCf318ec86c751` deployed (block 5368679); token, voucher signer, owner and factory router read back on-chain; both verified on Blockscout; the app indexes the router; an invoice was created and its pay URL returned 402 | Aevum testnet |
 | Router | refund operator set by the merchant's signature: relayed by anyone, revocable, replay and expiry rejected, wrong signer or altered fields rejected, then used for a refund | 6 Foundry tests |
 | Router | pay, payWithAuthorization and refund against the real tUSD8; gasless refund setup (tUSD8 `permit` + signed refund operator) then a relayed refund, with the merchant holding no gas | Foundry fork tests |
 | Gasless refunds | Refund refused before setup; enabled with two signatures from a wallet with no gas, relayed by DualPay; replayed signatures rejected; partial refund through the API; refund over the limit refused; limit raised with one signature; full refund; the payout wallet never held gas | `apps/web/scripts/check-gasless-refunds.mts` against the app, fork |

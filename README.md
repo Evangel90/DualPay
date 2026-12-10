@@ -79,8 +79,8 @@ explorer `https://explorer-test.qday.info`.
 | Contract | Address |
 | --- | --- |
 | tUSD8 (QDay's token, 6 decimals) | `0x456569838f1d43009A91ebA4263147Afd7233483` |
-| DualPayRouter | _not deployed yet — see [Status](#status)_ |
-| AgentWalletFactory | _not deployed yet_ |
+| DualPayRouter | [`0x923bc868c4F0b365dc9621F2FD7f232fe17106e2`](https://explorer-test.qday.info/address/0x923bc868c4F0b365dc9621F2FD7f232fe17106e2) (verified; deployed at block 5368679) |
+| AgentWalletFactory | [`0xfDA9458b5019BC80B43399fD36FCf318ec86c751`](https://explorer-test.qday.info/address/0xfDA9458b5019BC80B43399fD36FCf318ec86c751) (verified) |
 
 **DualPayRouter** settles invoices. Invoices are created off-chain; the server signs an EIP-712
 voucher over `(id, merchant, amount, expiry)` and the router only settles an invoice that carries a
