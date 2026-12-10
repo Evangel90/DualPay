@@ -19,7 +19,7 @@ Examples use `http://localhost:3000` as the base URL. Replace it with the addres
 
 ### 1. Get an API key
 
-Sign up at [/signup](/signup) with Google, GitHub, email or a wallet. You get a wallet to be paid in, or choose one you already have. Signing up shows your first API key once, so copy it then. You can create more under **Developers** in the dashboard.
+Sign up at [/signup](/signup) with Google. You get a wallet to be paid in, or can choose one you already have. Signing up shows your first API key once, so copy it then. You can create more under **Developers** in the dashboard.
 
 ```bash
 export DUALPAY_API_KEY=dp_test_...

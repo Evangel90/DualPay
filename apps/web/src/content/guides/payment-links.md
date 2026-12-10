@@ -6,7 +6,7 @@ A payment link is an invoice you create in the dashboard and share yourself. You
 
 ## Before you start
 
-- **A DualPay account.** [Sign up](/signup) with Google, GitHub or email. You get a wallet to be paid in, or can use one you already have.
+- **A DualPay account.** [Sign up](/signup) with Google. You get a wallet to be paid in, or can use one you already have.
 - Your customer needs **a wallet on the QDay Aevum testnet that holds tUSD8**. The checkout page offers to add the network to their wallet.
 
 ## Create a link

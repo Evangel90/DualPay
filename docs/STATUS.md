@@ -11,7 +11,7 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
   Everything below marked "fork" still has to be repeated against the real deployment.
 - **Explorer verification** of the contracts (Blockscout) has not been attempted.
 - **Shopify** has not been installed on a development store (needs partner credentials): OAuth, Admin GraphQL and the checkout extension are untested in Shopify itself.
-- **Privy sign-in** (Google, GitHub, email, wallet) has not been tried: it needs a Privy app ID and secret. Untested
+- **Privy sign-in** (Google) has not been tried in a browser. Untested
   with it: sign-up and sign-in, choosing or linking a payout wallet, exporting the wallet key, and signing the refund
   setup in the dashboard with a Privy wallet. The server side of the refund setup is verified (below); the browser
   side builds the same two EIP-712 messages with viem.

@@ -1,6 +1,6 @@
 "use client";
 
-import { usePrivy, useWallets } from "@privy-io/react-auth";
+import { useLoginWithOAuth, usePrivy, useWallets } from "@privy-io/react-auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -21,9 +21,9 @@ interface NewUser {
 const COPY: Record<Mode, { title: string; body: string }> = {
   signup: {
     title: "Create a merchant account",
-    body: "Continue with Google, GitHub or email. You get a wallet to be paid in, or use one you already have.",
+    body: "Continue with Google. You get a wallet to be paid in, or can use one you already have.",
   },
-  login: { title: "Sign in", body: "With the Google, GitHub, email or wallet you signed up with." },
+  login: { title: "Sign in", body: "With the Google account you signed up with." },
 };
 
 /** Sign-in and sign-up through Privy. A new user then names the store and picks the payout wallet. */
@@ -51,7 +51,8 @@ export function PrivyAuth({ mode }: { mode: Mode }) {
 }
 
 function AuthFlow({ mode }: { mode: Mode }) {
-  const { ready, authenticated, login, logout, getAccessToken } = usePrivy();
+  const { ready, authenticated, logout, getAccessToken } = usePrivy();
+  const google = useLoginWithOAuth();
   const { wallets } = useWallets();
   const router = useRouter();
   const [newUser, setNewUser] = useState<NewUser | null>(null);
@@ -125,10 +126,10 @@ function AuthFlow({ mode }: { mode: Mode }) {
       <button
         type="button"
         className="btn w-full py-3 text-[15px]"
-        disabled={!ready || signingIn}
-        onClick={() => login()}
+        disabled={!ready || signingIn || google.loading}
+        onClick={() => google.initOAuth({ provider: "google" }).catch((err) => setError(errorMessage(err)))}
       >
-        {!ready || signingIn ? "Signing in…" : "Continue with Google, GitHub or email"}
+        {!ready || signingIn || google.loading ? "Signing in…" : "Continue with Google"}
       </button>
       {error && (
         <Notice tone="bad">

@@ -163,7 +163,7 @@ What `.env` needs:
 | `RELAYER_PRIVATE_KEY` | pays gas for relayed payments and refunds; needs a little tQDAY |
 | `SESSION_SECRET` | `openssl rand -hex 32` |
 | `APP_URL` | public URL of the app |
-| `NEXT_PUBLIC_PRIVY_APP_ID`, `PRIVY_APP_SECRET` | Privy app for merchant sign-in and wallets (dashboard.privy.io). Enable Google, GitHub, email and wallet login, and add `APP_URL` as an allowed origin |
+| `NEXT_PUBLIC_PRIVY_APP_ID`, `PRIVY_APP_SECRET` | Privy app for merchant sign-in and wallets (dashboard.privy.io). Enable Google login and add `APP_URL` as an allowed origin |
 
 To deploy your own contracts:
 
@@ -176,7 +176,7 @@ forge script script/Deploy.s.sol --rpc-url aevum --broadcast --legacy
 Development without Docker: `docker compose up -d db`, `pnpm install`,
 `pnpm --filter @dualpay/web db:migrate`, `pnpm dev`.
 
-Create a merchant by signing up at `/signup` (Google, GitHub, email or a wallet, through Privy), or,
+Create a merchant by signing up at `/signup` (Google, through Privy), or,
 for API-only testing, from the command line (such a merchant has no dashboard sign-in):
 
 ```sh
@@ -274,7 +274,7 @@ Refunds recorded in Shopify go through the refund API. It is its own pnpm worksp
 - **API keys** are stored as SHA-256 hashes. Rotation issues a new key and keeps the old one for
   24 hours, or revokes it at once.
 - **Webhooks** in both directions are HMAC-verified over the raw body with a timestamp.
-- **Merchant login** goes through Privy (Google, GitHub, email or a wallet). The server verifies
+- **Merchant login** is Google, through Privy. The server verifies
   Privy's access token and matches accounts on the Privy user ID, never on email, then issues its
   own session cookie. No passwords.
 - **Payout wallets** must be one of the merchant's own wallets according to Privy: the wallet
