@@ -346,6 +346,110 @@ contract DualPayRouterTest is RouterFixture {
         router.refund(ID, 1);
     }
 
+    // ------------------------------------------- refund operator by signature
+
+    uint256 internal constant MERCHANT_KEY = 0xC0FFEE;
+
+    function _operatorSig(uint256 key, address m, address operator, bool allowed, uint256 nonce, uint256 deadline)
+        internal
+        view
+        returns (bytes memory)
+    {
+        bytes32 structHash =
+            keccak256(abi.encode(router.REFUND_OPERATOR_TYPEHASH(), m, operator, allowed, nonce, deadline));
+        bytes32 digest = keccak256(abi.encodePacked("\x19\x01", router.domainSeparator(), structHash));
+        (uint8 v, bytes32 r, bytes32 s) = vm.sign(key, digest);
+        return abi.encodePacked(r, s, v);
+    }
+
+    function test_setRefundOperatorWithSig_relayedByAnyone() public {
+        address m = vm.addr(MERCHANT_KEY);
+        address operator = makeAddr("operator");
+        uint256 deadline = block.timestamp + 1 hours;
+        bytes memory sig = _operatorSig(MERCHANT_KEY, m, operator, true, 0, deadline);
+
+        vm.prank(relayer);
+        router.setRefundOperatorWithSig(m, operator, true, deadline, sig);
+        assertTrue(router.isRefundOperator(m, operator));
+        assertEq(router.nonces(m), 1);
+
+        // Revoking works the same way with the next nonce.
+        sig = _operatorSig(MERCHANT_KEY, m, operator, false, 1, deadline);
+        vm.prank(relayer);
+        router.setRefundOperatorWithSig(m, operator, false, deadline, sig);
+        assertFalse(router.isRefundOperator(m, operator));
+    }
+
+    function test_setRefundOperatorWithSig_cannotBeReplayed() public {
+        address m = vm.addr(MERCHANT_KEY);
+        address operator = makeAddr("operator");
+        uint256 deadline = block.timestamp + 1 hours;
+        bytes memory grant = _operatorSig(MERCHANT_KEY, m, operator, true, 0, deadline);
+        router.setRefundOperatorWithSig(m, operator, true, deadline, grant);
+        bytes memory revoke = _operatorSig(MERCHANT_KEY, m, operator, false, 1, deadline);
+        router.setRefundOperatorWithSig(m, operator, false, deadline, revoke);
+
+        vm.expectRevert(DualPayRouter.InvalidSignature.selector);
+        router.setRefundOperatorWithSig(m, operator, true, deadline, grant);
+        assertFalse(router.isRefundOperator(m, operator));
+    }
+
+    function test_setRefundOperatorWithSig_rejectsExpired() public {
+        address m = vm.addr(MERCHANT_KEY);
+        uint256 deadline = block.timestamp + 1 hours;
+        bytes memory sig = _operatorSig(MERCHANT_KEY, m, relayer, true, 0, deadline);
+        vm.warp(deadline + 1);
+        vm.expectRevert(abi.encodeWithSelector(DualPayRouter.SignatureExpired.selector, deadline));
+        router.setRefundOperatorWithSig(m, relayer, true, deadline, sig);
+    }
+
+    function test_setRefundOperatorWithSig_rejectsWrongSignerOrAlteredFields() public {
+        address m = vm.addr(MERCHANT_KEY);
+        uint256 deadline = block.timestamp + 1 hours;
+        // Signed by someone else for this merchant.
+        bytes memory forged = _operatorSig(0xBAD, m, relayer, true, 0, deadline);
+        vm.expectRevert(DualPayRouter.InvalidSignature.selector);
+        router.setRefundOperatorWithSig(m, relayer, true, deadline, forged);
+
+        bytes memory sig = _operatorSig(MERCHANT_KEY, m, relayer, true, 0, deadline);
+        vm.expectRevert(DualPayRouter.InvalidSignature.selector);
+        router.setRefundOperatorWithSig(m, makeAddr("other"), true, deadline, sig); // operator swapped
+        vm.expectRevert(DualPayRouter.InvalidSignature.selector);
+        router.setRefundOperatorWithSig(m, relayer, true, deadline + 1, sig); // deadline altered
+        vm.expectRevert(DualPayRouter.InvalidSignature.selector);
+        router.setRefundOperatorWithSig(merchant, relayer, true, deadline, sig); // other merchant
+        assertFalse(router.isRefundOperator(m, relayer));
+    }
+
+    function test_setRefundOperator_rejectsZeroOperator() public {
+        vm.expectRevert(DualPayRouter.ZeroAddress.selector);
+        vm.prank(merchant);
+        router.setRefundOperator(address(0), true);
+    }
+
+    function test_refund_byOperatorAuthorisedBySignature() public {
+        // Same flow as above, but the merchant is a key-holder that never sends a transaction.
+        address m = vm.addr(MERCHANT_KEY);
+        DualPayRouter.Invoice memory inv = DualPayRouter.Invoice({id: ID, merchant: m, amount: AMOUNT, expiry: expiry});
+        bytes memory voucher = _voucher(inv);
+        vm.startPrank(payer);
+        usd.approve(address(router), AMOUNT);
+        router.pay(inv, voucher);
+        vm.stopPrank();
+
+        uint256 deadline = block.timestamp + 1 hours;
+        router.setRefundOperatorWithSig(
+            m, relayer, true, deadline, _operatorSig(MERCHANT_KEY, m, relayer, true, 0, deadline)
+        );
+        vm.prank(m);
+        usd.approve(address(router), AMOUNT); // stands in for EIP-2612 permit, covered by the fork test
+
+        vm.prank(relayer);
+        router.refund(ID, 7_000_000);
+        assertEq(usd.balanceOf(payer), 1_000_000_000 - AMOUNT + 7_000_000);
+        assertEq(usd.balanceOf(m), AMOUNT - 7_000_000);
+    }
+
     function test_refundedInvoiceCannotBePaidAgain() public {
         DualPayRouter.Invoice memory inv = _payInvoice();
         bytes memory voucher = _voucher(inv);
