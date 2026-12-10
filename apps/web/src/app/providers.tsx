@@ -21,7 +21,7 @@ export function Providers({ children }: { children: ReactNode }) {
     <PrivyProvider
       appId={PRIVY_APP_ID}
       config={{
-        loginMethods: ["google"],
+        loginMethods: ["google", "passkey"],
         appearance: { theme: "light", accentColor: "#2545f5", walletChainType: "ethereum-only" },
         embeddedWallets: { ethereum: { createOnLogin: "users-without-wallets" } },
         defaultChain: aevum,

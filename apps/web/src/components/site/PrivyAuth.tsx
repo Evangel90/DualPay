@@ -1,6 +1,6 @@
 "use client";
 
-import { useLoginWithOAuth, usePrivy, useWallets } from "@privy-io/react-auth";
+import { useLoginWithOAuth, useLoginWithPasskey, usePrivy, useSignupWithPasskey, useWallets } from "@privy-io/react-auth";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -21,9 +21,9 @@ interface NewUser {
 const COPY: Record<Mode, { title: string; body: string }> = {
   signup: {
     title: "Create a merchant account",
-    body: "Continue with Google. You get a wallet to be paid in, or can use one you already have.",
+    body: "Continue with Google or a passkey. You get a wallet to be paid in, or can use one you already have.",
   },
-  login: { title: "Sign in", body: "With the Google account you signed up with." },
+  login: { title: "Sign in", body: "With the Google account or passkey you signed up with." },
 };
 
 /** Sign-in and sign-up through Privy. A new user then names the store and picks the payout wallet. */
@@ -53,6 +53,8 @@ export function PrivyAuth({ mode }: { mode: Mode }) {
 function AuthFlow({ mode }: { mode: Mode }) {
   const { ready, authenticated, logout, getAccessToken } = usePrivy();
   const google = useLoginWithOAuth();
+  const passkeyLogin = useLoginWithPasskey();
+  const passkeySignup = useSignupWithPasskey();
   const { wallets } = useWallets();
   const router = useRouter();
   const [newUser, setNewUser] = useState<NewUser | null>(null);
@@ -121,15 +123,24 @@ function AuthFlow({ mode }: { mode: Mode }) {
   }
 
   const signingIn = ready && authenticated;
+  const busy = !ready || signingIn || google.loading;
+  // A new passkey is created on sign-up; signing in asks for an existing one.
+  const withPasskey = () =>
+    (mode === "signup" ? passkeySignup.signupWithPasskey() : passkeyLogin.loginWithPasskey()).catch((err) =>
+      setError(errorMessage(err)),
+    );
   return (
     <>
       <button
         type="button"
         className="btn w-full py-3 text-[15px]"
-        disabled={!ready || signingIn || google.loading}
+        disabled={busy}
         onClick={() => google.initOAuth({ provider: "google" }).catch((err) => setError(errorMessage(err)))}
       >
-        {!ready || signingIn || google.loading ? "Signing in…" : "Continue with Google"}
+        {busy ? "Signing in…" : "Continue with Google"}
+      </button>
+      <button type="button" className="btn-secondary w-full py-3 text-[15px]" disabled={busy} onClick={withPasskey}>
+        {mode === "signup" ? "Create a passkey" : "Sign in with a passkey"}
       </button>
       {error && (
         <Notice tone="bad">

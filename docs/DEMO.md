@@ -5,7 +5,7 @@
 - DualPay running (`docker compose up`), contracts deployed, relayer funded with tQDAY.
 - Three browser profiles or wallets on Aevum (chain 44005):
   **merchant** (payout address), **customer** (holds tUSD8), **owner** (holds tUSD8 and tQDAY).
-- Merchant account created at `/signup` (Google, through Privy); API key copied.
+- Merchant account created at `/signup` (Google or a passkey, through Privy); API key copied.
 - Refunds enabled under Dashboard > Account > Refunds (two signatures, no gas).
 - Webhook receiver running, with its URL saved under Dashboard > Webhooks:
   `WEBHOOK_SECRET=whsec_... node examples/webhook-receiver.mjs`

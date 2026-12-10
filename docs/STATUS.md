@@ -7,11 +7,11 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
 
 ## Not done yet
 
-- **Most checks below marked "fork" have not been repeated on the testnet deployment.** On the testnet so far:
-  deployment, explorer verification, invoice creation and the agent pay URL's 402 response (see Verified). Payments
-  and refunds there need a payer holding tUSD8.
+- **Some checks below marked "fork" have not been repeated on the testnet deployment**: the agent x402 flow, agent
+  wallets, webhooks and the plugins. On the testnet so far: deployment, explorer verification, a relayed payment and the
+  whole gasless refund flow (see Verified).
 - **Shopify** has not been installed on a development store (needs partner credentials): OAuth, Admin GraphQL and the checkout extension are untested in Shopify itself.
-- **Privy sign-in** (Google) has not been tried in a browser. Untested
+- **Privy sign-in** (Google, passkey) has not been tried in a browser. Untested
   with it: sign-up and sign-in, choosing or linking a payout wallet, exporting the wallet key, and signing the refund
   setup in the dashboard with a Privy wallet. The server side of the refund setup is verified (below); the browser
   side builds the same two EIP-712 messages with viem.
@@ -28,6 +28,7 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
 | Testnet deployment | DualPayRouter `0x923bc868c4F0b365dc9621F2FD7f232fe17106e2` and AgentWalletFactory `0xfDA9458b5019BC80B43399fD36FCf318ec86c751` deployed (block 5368679); token, voucher signer, owner and factory router read back on-chain; both verified on Blockscout; the app indexes the router; an invoice was created and its pay URL returned 402 | Aevum testnet |
 | Router | refund operator set by the merchant's signature: relayed by anyone, revocable, replay and expiry rejected, wrong signer or altered fields rejected, then used for a refund | 6 Foundry tests |
 | Router | pay, payWithAuthorization and refund against the real tUSD8; gasless refund setup (tUSD8 `permit` + signed refund operator) then a relayed refund, with the merchant holding no gas | Foundry fork tests |
+| Gasless refunds, testnet | Relayed one-signature payment of 0.40 tUSD8, then the gasless refund checks below at that scale (16 checks); the payout wallet never held gas and the payer got everything back | `AMOUNT=0.40 tsx scripts/check-gasless-refunds.mts`, Aevum testnet |
 | Gasless refunds | Refund refused before setup; enabled with two signatures from a wallet with no gas, relayed by DualPay; replayed signatures rejected; partial refund through the API; refund over the limit refused; limit raised with one signature; full refund; the payout wallet never held gas | `apps/web/scripts/check-gasless-refunds.mts` against the app, fork |
 | AgentWallet | cap, daily limit and roll-off, allowlist, expiry, revoke, relayed intent, owner-only controls | 17 Foundry tests incl. fuzzing |
 | REST API | create, idempotent replay, key reuse conflict, validation, list, auth errors | curl against the dev server |

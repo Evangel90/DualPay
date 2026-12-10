@@ -126,7 +126,7 @@ export default function AccountPage() {
         </dl>
       </Panel>
 
-      <Panel title="Sign in" body="You sign in with Google through Privy. There is no password.">
+      <Panel title="Sign in" body="You sign in with Google or a passkey, through Privy. There is no password.">
         <button type="button" className="btn-secondary" onClick={signOut}>
           Sign out
         </button>
