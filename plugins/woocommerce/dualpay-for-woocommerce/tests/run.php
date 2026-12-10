@@ -85,7 +85,7 @@ check( 'string error: generic message', 'DualPay answered HTTP 400' === $e->getM
 // Refund errors become instructions for the merchant.
 $inv = 'inv_c84ace72c2ec3c695f6bda72';
 $msg = DualPay_API::refund_error_message( new DualPay_API_Error( 'x', 409, 'refund_not_authorized' ), $inv );
-check( 'refund_not_authorized: says to enable API refunds', str_contains( $msg, 'Enable API refunds' ) && str_contains( $msg, $inv ) );
+check( 'refund_not_authorized: says to enable refunds', str_contains( $msg, 'Enable refunds' ) && str_contains( $msg, $inv ) );
 $msg = DualPay_API::refund_error_message( new DualPay_API_Error( 'x', 409, 'insufficient_merchant_balance' ), $inv );
 check( 'insufficient_merchant_balance: says to add tUSD8', str_contains( $msg, 'does not hold enough tUSD8' ) );
 $msg = DualPay_API::refund_error_message( new DualPay_API_Error( 'x', 409, 'invoice_not_refundable' ), $inv );

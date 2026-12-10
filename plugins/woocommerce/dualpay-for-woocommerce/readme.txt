@@ -37,7 +37,7 @@ When DualPay's invoice.paid webhook arrives with a valid signature, the invoice 
 
 = What do I need to do before refunding from WooCommerce? =
 
-Enable API refunds once. DualPay never holds your funds, so a refund is sent from your payout address. Open a paid invoice in the DualPay dashboard, connect your payout address, enter an allowance under API refunds and click Enable API refunds. Until then a refund from WooCommerce fails, and the order note says what to do.
+Enable refunds once. DualPay never holds your funds, so a refund is sent from your payout wallet. In the DualPay dashboard open Account > Refunds, choose a refund limit and click Enable refunds: two signatures, no gas. Until then a refund from WooCommerce fails, and the order note says what to do.
 
 = What happens to an order the customer never pays? =
 

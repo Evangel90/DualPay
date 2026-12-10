@@ -90,7 +90,9 @@ valid voucher, so an invoice cannot be forged and its amount, merchant or expiry
 - `payWithAuthorization(...)` does the same from one EIP-3009 signature, submitted by any relayer.
   The signature's nonce must be the invoice digest, so it cannot be spent on a different invoice.
 - `refund(invoiceId[, amount])` sends tUSD8 from the merchant back to the original payer. The
-  merchant calls it, or an operator the merchant has authorised with `setRefundOperator`.
+  merchant calls it, or an operator the merchant has authorised with `setRefundOperator`, or with
+  `setRefundOperatorWithSig`: the merchant's EIP-712 signature, submitted by anyone, so the
+  merchant needs no gas.
 - Rejects expired, already-paid and altered invoices. Emits `InvoicePaid` and `InvoiceRefunded`.
 - The router never keeps a balance: funds move payer to merchant inside one transaction.
 
@@ -131,10 +133,11 @@ PAYMENT-SIGNATURE: base64({ x402Version: 2, accepted, payload: { signature, ... 
 balance), `dualpay-agent-wallet` (a `PayIntent` signature for an AgentWallet) and `dualpay-onchain`
 (the agent paid on-chain itself and presents the transaction hash).
 
-**Refund.** `POST /v1/invoices/:id/refund` (or the dashboard, or the WooCommerce admin). The refund
-goes from the merchant's payout address to the original payer through the router. The merchant
-either sends it from their wallet in the dashboard, or enables API refunds once (authorise the
-DualPay relayer as refund operator and approve the router for an allowance).
+**Refund.** `POST /v1/invoices/:id/refund` (or the dashboard, or the WooCommerce or Shopify admin).
+The refund goes from the merchant's payout address to the original payer through the router, sent
+by the DualPay relayer. The merchant enables refunds once with two signatures and no gas: an
+EIP-2612 permit approving the router for a refund limit, and a `RefundOperator` authorisation for
+the relayer. The relayer submits both.
 
 **Limit breach.** An agent paying from an AgentWallet asks for more than its cap, exceeds its daily
 limit, or tries a merchant that is not on the allowlist. The wallet contract reverts, nothing
@@ -159,9 +162,8 @@ What `.env` needs:
 | `VOUCHER_SIGNER_PRIVATE_KEY` | signs invoice vouchers; holds no funds (`cast wallet new`) |
 | `RELAYER_PRIVATE_KEY` | pays gas for relayed payments and refunds; needs a little tQDAY |
 | `SESSION_SECRET` | `openssl rand -hex 32` |
-| `APP_URL` | public URL of the app; also the passkey origin and the base of the sign-in callback URLs |
-| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | optional; adds "Continue with Google". Redirect URI: `<APP_URL>/api/auth/oauth/google/callback` |
-| `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET` | optional; adds "Continue with GitHub". Callback URL: `<APP_URL>/api/auth/oauth/github/callback` |
+| `APP_URL` | public URL of the app |
+| `NEXT_PUBLIC_PRIVY_APP_ID`, `PRIVY_APP_SECRET` | Privy app for merchant sign-in and wallets (dashboard.privy.io). Enable Google, GitHub, email and wallet login, and add `APP_URL` as an allowed origin |
 
 To deploy your own contracts:
 
@@ -174,7 +176,8 @@ forge script script/Deploy.s.sol --rpc-url aevum --broadcast --legacy
 Development without Docker: `docker compose up -d db`, `pnpm install`,
 `pnpm --filter @dualpay/web db:migrate`, `pnpm dev`.
 
-Create a merchant by signing up at `/signup` (passkey, or Google or GitHub when configured), or from the command line:
+Create a merchant by signing up at `/signup` (Google, GitHub, email or a wallet, through Privy), or,
+for API-only testing, from the command line (such a merchant has no dashboard sign-in):
 
 ```sh
 pnpm --filter @dualpay/web seed "Demo Store" 0xYourPayoutAddress [webhookUrl]
@@ -271,8 +274,12 @@ Refunds recorded in Shopify go through the refund API. It is its own pnpm worksp
 - **API keys** are stored as SHA-256 hashes. Rotation issues a new key and keeps the old one for
   24 hours, or revokes it at once.
 - **Webhooks** in both directions are HMAC-verified over the raw body with a timestamp.
-- **Merchant login** is a passkey (WebAuthn), or Google or GitHub (OAuth with state, plus PKCE for Google). Accounts
-  are matched on the provider's user ID, never on email. No passwords.
+- **Merchant login** goes through Privy (Google, GitHub, email or a wallet). The server verifies
+  Privy's access token and matches accounts on the Privy user ID, never on email, then issues its
+  own session cookie. No passwords.
+- **Payout wallets** must be one of the merchant's own wallets according to Privy: the wallet
+  Privy creates at sign-up, or a wallet they linked. DualPay never sees the keys; the merchant can
+  export the created wallet's key from the dashboard.
 - **Confirmations.** The indexer acts on events `CONFIRMATIONS` blocks behind the head (default 2).
   Invoices expire on chain time, after every block in which they could be paid has been indexed.
 

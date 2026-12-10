@@ -12,6 +12,10 @@ COPY apps/web apps/web
 # The API reference at /docs is rendered from docs/API.md at build time.
 COPY docs docs
 ENV NEXT_TELEMETRY_DISABLED=1
+# Public values are inlined into the browser bundle, so they must be present at build time.
+ARG NEXT_PUBLIC_PRIVY_APP_ID
+ARG NEXT_PUBLIC_AEVUM_RPC_URL
+ENV NEXT_PUBLIC_PRIVY_APP_ID=$NEXT_PUBLIC_PRIVY_APP_ID NEXT_PUBLIC_AEVUM_RPC_URL=$NEXT_PUBLIC_AEVUM_RPC_URL
 RUN pnpm --filter @dualpay/web build
 
 FROM node:22-alpine

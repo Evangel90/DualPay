@@ -2,14 +2,10 @@
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
-import { parseUnits } from "viem";
 import { AddressLink, CopyButton, formatDate, Notice, Panel, Row, Skeleton, StatusBadge, TxLink } from "@/components/ui";
-import { WalletGate } from "@/components/wallet";
+import { RefundSetup, useRefundStatus } from "@/components/dashboard/RefundSetup";
 import { api, ApiRequestError, errorMessage } from "@/lib/api";
-import { routerAbi, TOKEN_DECIMALS } from "@/lib/chain";
-import { ensureAllowance, sendAndWait } from "@/lib/tx";
 import type { Invoice } from "@/lib/types";
-import { useMe } from "../../layout";
 
 export default function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -114,116 +110,64 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
 }
 
 function RefundPanel({ invoice, onDone }: { invoice: Invoice; onDone: () => void }) {
-  const me = useMe();
   const remaining = (Number(invoice.amount) - Number(invoice.refunded_amount)).toFixed(2);
   const [amount, setAmount] = useState(remaining);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ tone: "ok" | "bad" | "info"; text: string } | null>(null);
-  // How much the relayer may refund in total before the merchant approves more.
-  const [allowance, setAllowance] = useState(remaining);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const refunds = useRefundStatus();
+  // Refunds come out of the address the invoice was paid to, which differs if the payout address changed since.
+  const otherAddress =
+    refunds.status && refunds.status.payout_address.toLowerCase() !== invoice.merchant.address.toLowerCase();
 
-  async function run(label: string, action: () => Promise<string>) {
-    setBusy(label);
+  async function refund(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
     setMessage(null);
     try {
-      setMessage({ tone: "ok", text: await action() });
+      await api(`/v1/invoices/${invoice.id}/refund`, { body: { amount } });
+      setMessage({ tone: "ok", text: "Refund submitted. The status updates once the transaction is confirmed." });
       onDone();
+      void refunds.reload();
     } catch (err) {
       setMessage({ tone: "bad", text: errorMessage(err) });
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
-
-  const viaRelayer = () =>
-    run("relayer", async () => {
-      await api(`/v1/invoices/${invoice.id}/refund`, { body: { amount } });
-      return "Refund submitted. The status updates once the transaction is confirmed.";
-    });
-
-  const viaWallet = (wallet: `0x${string}`) =>
-    run("wallet", async () => {
-      const value = parseUnits(amount, TOKEN_DECIMALS);
-      await ensureAllowance(me.token, wallet, me.router, value);
-      await sendAndWait({
-        address: me.router,
-        abi: routerAbi,
-        functionName: "refund",
-        args: [invoice.chain.invoice.id as `0x${string}`, value],
-      });
-      return "Refund sent. The status updates once the transaction is confirmed.";
-    });
-
-  const enableRelayer = (wallet: `0x${string}`) =>
-    run("setup", async () => {
-      if (!me.relayer) throw new Error("This server has no relayer configured");
-      await sendAndWait({
-        address: me.router,
-        abi: routerAbi,
-        functionName: "setRefundOperator",
-        args: [me.relayer, true],
-      });
-      await ensureAllowance(me.token, wallet, me.router, parseUnits(allowance, TOKEN_DECIMALS));
-      return `API refunds enabled. DualPay can refund up to ${allowance} tUSD8 in total before you approve more.`;
-    });
 
   return (
     <Panel
       title="Refund"
-      body="Refunds go from your payout address back to the original payer. DualPay never holds your funds: send the refund from your wallet, or let the DualPay relayer trigger it within an allowance you approve."
+      body="Refunds go from the payout wallet back to the original payer. DualPay never holds your funds and pays the gas."
     >
-      <label className="block w-40">
-        <span className="label">Amount (max {remaining})</span>
-        <input className="input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" />
-      </label>
-      {message && <Notice tone={message.tone}>{message.text}</Notice>}
-      <div className="flex flex-wrap gap-2">
-        <button className="btn-secondary" disabled={busy !== null} onClick={viaRelayer}>
-          {busy === "relayer" ? "Submitting…" : "Refund via DualPay relayer"}
-        </button>
-      </div>
-      <div className="max-w-sm border-t border-line pt-4">
-        <WalletGate>
-          {(wallet) =>
-            wallet.toLowerCase() !== invoice.merchant.address.toLowerCase() ? (
-              <Notice tone="bad">
-                Connect the payout address {invoice.merchant.address} to refund from your wallet.
-              </Notice>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                <button className="btn" disabled={busy !== null} onClick={() => viaWallet(wallet)}>
-                  {busy === "wallet" ? "Check your wallet…" : "Refund with wallet"}
-                </button>
-              </div>
-            )
-          }
-        </WalletGate>
-      </div>
-      <div className="max-w-xl space-y-3 border-t border-line pt-4">
-        <p className="text-sm font-medium">API refunds</p>
+      {refunds.error && <Notice tone="bad">{refunds.error}</Notice>}
+      {otherAddress ? (
+        <Notice>
+          This invoice was paid to {invoice.merchant.address}, not your current payout wallet. Refund it through the API once refunds are
+          enabled for that address.
+        </Notice>
+      ) : refunds.status && !refunds.status.enabled ? (
+        <RefundSetup status={refunds.status} onChange={refunds.reload} />
+      ) : (
+        <form onSubmit={refund} className="flex flex-wrap items-end gap-2">
+          <label className="block w-40">
+            <span className="label">Amount (max {remaining})</span>
+            <input className="input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
+          </label>
+          <button className="btn" disabled={busy || !refunds.status}>
+            {busy ? "Submitting…" : "Refund"}
+          </button>
+        </form>
+      )}
+      {refunds.status?.enabled && !otherAddress && (
         <p className="text-sm text-muted">
-          To refund through the API, your store plugin or the relayer button above, allow DualPay to trigger refunds from your
-          payout address. You choose a total allowance. Each refund uses some of it, and refunds stop when it runs out until you
-          approve more.
+          Refund limit left: {refunds.status.allowance} tUSD8.{" "}
+          <Link className="underline" href="/dashboard/account#refunds">
+            Change it
+          </Link>
         </p>
-        <WalletGate>
-          {(wallet) =>
-            wallet.toLowerCase() !== invoice.merchant.address.toLowerCase() ? (
-              <Notice tone="bad">Connect the payout address {invoice.merchant.address} to enable API refunds.</Notice>
-            ) : (
-              <div className="flex flex-wrap items-end gap-2">
-                <label className="block w-44">
-                  <span className="label">Allowance (tUSD8)</span>
-                  <input className="input" value={allowance} onChange={(e) => setAllowance(e.target.value)} inputMode="decimal" />
-                </label>
-                <button className="btn-secondary" disabled={busy !== null} onClick={() => enableRelayer(wallet)}>
-                  {busy === "setup" ? "Check your wallet…" : "Enable API refunds"}
-                </button>
-              </div>
-            )
-          }
-        </WalletGate>
-      </div>
+      )}
+      {message && <Notice tone={message.tone}>{message.text}</Notice>}
     </Panel>
   );
 }

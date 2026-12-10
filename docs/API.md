@@ -19,7 +19,7 @@ Examples use `http://localhost:3000` as the base URL. Replace it with the addres
 
 ### 1. Get an API key
 
-Sign up at [/signup](/signup) with a passkey and the address you want to be paid at. Signing up shows your first API key once, so copy it then. You can create more under **Developers** in the dashboard.
+Sign up at [/signup](/signup) with Google, GitHub, email or a wallet. You get a wallet to be paid in, or choose one you already have. Signing up shows your first API key once, so copy it then. You can create more under **Developers** in the dashboard.
 
 ```bash
 export DUALPAY_API_KEY=dp_test_...
@@ -483,13 +483,16 @@ Returns `202` with a refund object. The transaction has been submitted but is no
 
 Once the chain confirms it, the invoice becomes `partially_refunded` or `refunded`, `refunded_amount` grows, and `invoice.refunded` is sent.
 
-### Enabling API refunds
+### Enabling refunds
 
-DualPay never holds your funds, so it cannot refund for you until you allow it. Open a paid invoice in the dashboard, connect the payout address, enter an allowance under **API refunds** and click **Enable API refunds**. That sends two transactions from your wallet: one makes DualPay's relayer a refund operator for your address on the router, the other approves the router to spend that allowance of your tUSD8.
+DualPay never holds your funds, so it cannot refund for you until you allow it. In the dashboard open **Account > Refunds**, choose a refund limit and click **Enable refunds**. Your payout wallet signs two messages and pays no gas:
 
-Each refund uses up part of the allowance. When what is left is smaller than a refund, the API returns `409 refund_not_authorized` again until you approve more, so set the allowance to cover the refunds you expect.
+- an EIP-2612 `permit` that lets the router move up to the limit of your tUSD8, and
+- a `RefundOperator` authorisation that lets DualPay's relayer call `refund` for your address (`DualPayRouter.setRefundOperatorWithSig`).
 
-Until it is enabled the API returns `409 refund_not_authorized`. You can always refund from the invoice page with your own wallet instead, with no setup.
+DualPay's relayer submits both. Refunds still only go to the original payer and only up to what they paid.
+
+Each refund uses up part of the limit. When what is left is smaller than a refund, the API returns `409 refund_not_authorized` until you raise it, so set the limit to cover the refunds you expect. Until refunds are enabled the API returns `409 refund_not_authorized` too.
 
 ## Webhooks
 
@@ -713,7 +716,7 @@ An `AgentWallet` is a contract its owner funds for an agent. The agent key can o
 
 - DualPay runs on the QDay Aevum testnet: chain ID `44005`, RPC `https://rpc-test.qday.info`, explorer `https://explorer-test.qday.info`.
 - Gas is paid in tQDAY. Get it from the faucet at `https://faucet.qday.info/en`. A payer who uses the one-signature option needs tUSD8 only.
-- Create a merchant and an API key without the passkey step:
+- Create a merchant and an API key without signing in (for API testing; it has no dashboard sign-in):
 
 ```bash
 pnpm --filter @dualpay/web seed "Demo Store" 0xYourPayoutAddress

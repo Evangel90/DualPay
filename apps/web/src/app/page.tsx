@@ -290,7 +290,7 @@ export default function Home() {
             <h2 className="max-w-3xl font-display text-5xl leading-[0.98] font-semibold tracking-[-0.035em] [text-wrap:balance] sm:text-7xl">
               Take your first payment today.
             </h2>
-            <p className="max-w-xl text-lg text-ink/75">Sign up with a passkey, then share a payment link.</p>
+            <p className="max-w-xl text-lg text-ink/75">Sign up with Google, GitHub or email, then share a payment link.</p>
           </div>
           <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
             <Link href="/signup" className="pill-ink sm:px-8 sm:py-4 sm:text-base">

@@ -49,7 +49,7 @@ DUALPAY_API_KEY=dp_test_... docker compose run --rm cli /setup.sh
 - `DUALPAY_API_BASE` defaults to `http://host.docker.internal:3000`, which is how WordPress in Docker reaches your computer.
 - If DualPay itself runs in Docker, it cannot reach `localhost:8088`. Add `DUALPAY_WEBHOOK_URL=http://host.docker.internal:8088/wp-json/dualpay/v1/webhook` to the setup command.
 
-To refund from the WooCommerce admin, enable API refunds once from a paid invoice in the DualPay dashboard.
+To refund from the WooCommerce admin, enable refunds once under Account > Refunds in the DualPay dashboard (two signatures, no gas).
 
 Stop the store with `docker compose down`, or `docker compose down -v` to delete its data too.
 

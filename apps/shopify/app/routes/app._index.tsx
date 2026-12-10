@@ -202,8 +202,8 @@ export default function Settings() {
       <s-section slot="aside" heading="Refunds">
         <s-paragraph>
           A refund you record in Shopify on a DualPay order is sent to DualPay, which returns the tUSD8 from your
-          payout address to the customer&apos;s wallet. First enable API refunds once: open a paid invoice in the
-          DualPay dashboard and click Enable API refunds. Until then the order note says the refund was refused.
+          payout address to the customer&apos;s wallet. First enable refunds once: in the DualPay dashboard open
+          Account &gt; Refunds and click Enable refunds (two signatures, no gas). Until then the order note says the refund was refused.
         </s-paragraph>
       </s-section>
     </s-page>

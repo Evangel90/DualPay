@@ -1,13 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useState, type ReactNode } from "react";
 import { HeroBackdrop } from "@/components/site/HeroBackdrop";
 import { Wordmark } from "@/components/site/Logo";
 import { Icon, shorten, type IconName } from "@/components/ui";
-import { api } from "@/lib/api";
 import { useMe } from "./me";
+import { useSignOut } from "@/lib/useSignOut";
 
 const TABS: { href: string; label: string; icon: IconName; also?: string }[] = [
   { href: "/dashboard", label: "Overview", icon: "home" },
@@ -29,7 +29,6 @@ const HELP: { href: string; label: string; icon: IconName }[] = [
  */
 export function DashboardShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
-  const router = useRouter();
   const me = useMe();
   // The phone menu remembers which page it was opened on, so it closes by itself after a navigation.
   const [menuFor, setMenuFor] = useState<string | null>(null);
@@ -37,10 +36,7 @@ export function DashboardShell({ children }: { children: ReactNode }) {
   const isActive = (tab: (typeof TABS)[number]) =>
     tab.href === "/dashboard" ? pathname === tab.href : pathname.startsWith(tab.href) || (!!tab.also && pathname.startsWith(tab.also));
 
-  async function signOut() {
-    await api("/api/auth/logout", { method: "POST" }).catch(() => null);
-    router.push("/");
-  }
+  const signOut = useSignOut();
 
   const account = (
     <div className="flex min-w-0 items-center gap-3">

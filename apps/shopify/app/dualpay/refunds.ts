@@ -34,9 +34,9 @@ export function refundAmount(refund: ShopifyRefundPayload): string | null {
 export function refundErrorAdvice(code: string): string {
   switch (code) {
     case "refund_not_authorized":
-      return "API refunds are not enabled for your payout address (or the allowance is used up). Open this invoice in the DualPay dashboard, enable API refunds once under API refunds, then refund it from that page.";
+      return "Refunds are not enabled for your payout wallet (or its refund limit is used up). In the DualPay dashboard open Account > Refunds and click Enable refunds (or raise the limit), then refund again.";
     case "insufficient_merchant_balance":
-      return "Your payout address does not hold enough tUSD8 for this refund. Add tUSD8 to it, then refund from the invoice page in the DualPay dashboard.";
+      return "Your payout wallet does not hold enough tUSD8 for this refund. Add tUSD8 to it, then refund again.";
     case "invoice_not_refundable":
       return "The invoice is not paid, or it is already fully refunded. Check it in the DualPay dashboard.";
     case "refund_rejected":

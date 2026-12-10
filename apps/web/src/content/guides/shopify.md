@@ -71,7 +71,7 @@ A manual payment method creates the order before any money moves. The app create
 
 ### How do I refund an order?
 
-First enable API refunds once: open a paid invoice in the DualPay dashboard and click **Enable API refunds**. Then refund the order in Shopify as usual. The app sends the refund to DualPay once and never retries it. The order note says when it is confirmed, or why DualPay refused it.
+First enable refunds once: in the DualPay dashboard open **Account > Refunds** and click **Enable refunds** (two signatures, no gas). Then refund the order in Shopify as usual. The app sends the refund to DualPay once and never retries it. The order note says when it is confirmed, or why DualPay refused it.
 
 You can also refund from the invoice page in the DualPay dashboard. The order gets a note, but Shopify does not record the refund, so record it on the order yourself.
 

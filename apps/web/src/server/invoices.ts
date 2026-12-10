@@ -313,10 +313,10 @@ export async function expireInvoices(chainTime: Date): Promise<number> {
 export const refundSchema = z.object({ amount: z.string().optional() });
 
 /**
- * Refunds through the relayer. DualPay never holds merchant funds: this only works after
- * the merchant has (1) called router.setRefundOperator(relayer, true) and (2) approved the
- * router to spend tUSD8. The router sends the refund from the merchant's wallet straight
- * back to the original payer. Otherwise the merchant refunds from the dashboard with their wallet.
+ * Refunds through the relayer. DualPay never holds merchant funds: this only works after the
+ * merchant has authorised the relayer as refund operator and approved the router to spend tUSD8,
+ * both by signature (see refundSetup.ts). The router sends the refund from the merchant's wallet
+ * straight back to the original payer.
  */
 export async function refundInvoice(merchant: Merchant, id: string, rawInput: unknown) {
   const input = refundSchema.parse(rawInput);
@@ -360,7 +360,7 @@ export async function refundInvoice(merchant: Merchant, id: string, rawInput: un
     throw new ApiError(
       409,
       "refund_not_authorized",
-      "API refunds are not enabled for this payout address. Enable them in the dashboard (authorises the DualPay relayer and approves the router), or refund from the invoice page with your wallet.",
+      "Refunds are not enabled for this payout address, or its refund allowance is used up. Enable them in the dashboard under Account > Refunds: one signature, no gas.",
       { operator: relay.account.address, router: env.routerAddress, allowance: allowance.toString() },
     );
   }

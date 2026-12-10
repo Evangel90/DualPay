@@ -23,6 +23,9 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args: # inlined into the browser bundle at build time
+        NEXT_PUBLIC_PRIVY_APP_ID: ${NEXT_PUBLIC_PRIVY_APP_ID:-}
+        NEXT_PUBLIC_AEVUM_RPC_URL: ${NEXT_PUBLIC_AEVUM_RPC_URL:-}
     env_file: .env
     environment:
       DATABASE_URL: postgres://dualpay:dualpay@db:5432/dualpay

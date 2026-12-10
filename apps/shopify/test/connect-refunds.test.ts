@@ -166,7 +166,7 @@ describe("refunds/create sends the refund to DualPay", () => {
   });
 
   it.each([
-    ["refund_not_authorized", "enable API refunds once"],
+    ["refund_not_authorized", "open Account > Refunds and click Enable refunds"],
     ["insufficient_merchant_balance", "does not hold enough tUSD8"],
     ["invoice_not_refundable", "already fully refunded"],
     ["refund_rejected", "earlier refund is still confirming"],

@@ -112,7 +112,7 @@ final class DualPay_API {
 			case 'refund_not_authorized':
 				return sprintf(
 					/* translators: %s: DualPay invoice id */
-					__( 'DualPay could not refund: API refunds are not enabled for your payout address, or their allowance is used up. Open invoice %s in the DualPay dashboard, connect your payout address, enter an allowance under API refunds and click Enable API refunds, then refund again. You can also refund from that invoice page with your own wallet.', 'dualpay-for-woocommerce' ),
+					__( 'DualPay could not refund invoice %s: refunds are not enabled for your payout wallet, or its refund limit is used up. In the DualPay dashboard open Account > Refunds and click Enable refunds (or raise the limit), then refund again.', 'dualpay-for-woocommerce' ),
 					$invoice_id
 				);
 			case 'insufficient_merchant_balance':

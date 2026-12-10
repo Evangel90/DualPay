@@ -6,6 +6,7 @@ import { env } from "@/lib/env";
 import { requireSession, type Merchant } from "@/server/auth";
 import { relayer } from "@/server/chain";
 import { readJson, route } from "@/server/http";
+import { privyIdentity, requireOwnWallet } from "@/server/privy";
 
 function view(merchant: Merchant) {
   return {
@@ -29,15 +30,22 @@ const patchSchema = z.object({
     .optional(),
 });
 
-/** Changing the payout address only affects invoices created afterwards. */
+/** Changing the payout address only affects invoices created afterwards. It must be one of the merchant's own wallets. */
 export const PATCH = route(async (request: Request) => {
   const merchant = await requireSession();
   const input = patchSchema.parse(await readJson(request));
+  let payoutAddress = merchant.payoutAddress;
+  if (input.payout_address) {
+    // Refunds are signed by the payout wallet, so it has to be one the merchant controls.
+    payoutAddress = merchant.privyUserId
+      ? requireOwnWallet(await privyIdentity(merchant.privyUserId), input.payout_address)
+      : getAddress(input.payout_address);
+  }
   const [updated] = await db
     .update(schema.merchants)
     .set({
       name: input.name ?? merchant.name,
-      payoutAddress: input.payout_address ? getAddress(input.payout_address) : merchant.payoutAddress,
+      payoutAddress,
     })
     .where(eq(schema.merchants.id, merchant.id))
     .returning();

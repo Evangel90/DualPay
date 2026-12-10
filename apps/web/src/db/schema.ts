@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { bigint, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
+import { bigint, index, integer, jsonb, pgTable, text, timestamp, uniqueIndex } from "drizzle-orm/pg-core";
 
 const createdAt = () => timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
 
@@ -9,30 +9,10 @@ export const merchants = pgTable("merchants", {
   payoutAddress: text("payout_address").notNull(),
   webhookUrl: text("webhook_url"),
   webhookSecret: text("webhook_secret").notNull(), // whsec_...; shown in the dashboard
+  // The Privy user who signs in to this account. Null only for accounts created before Privy.
+  privyUserId: text("privy_user_id").unique(),
   createdAt: createdAt(),
 });
-
-export const passkeys = pgTable("passkeys", {
-  credentialId: text("credential_id").primaryKey(), // base64url
-  merchantId: text("merchant_id").notNull().references(() => merchants.id, { onDelete: "cascade" }),
-  publicKey: text("public_key").notNull(), // base64url COSE key
-  counter: bigint("counter", { mode: "number" }).notNull().default(0),
-  transports: text("transports"),
-  createdAt: createdAt(),
-});
-
-/** A Google or GitHub account a merchant signs in with. */
-export const oauthAccounts = pgTable(
-  "oauth_accounts",
-  {
-    provider: text("provider").$type<"google" | "github">().notNull(),
-    providerUserId: text("provider_user_id").notNull(), // the provider's stable user ID, never the email
-    merchantId: text("merchant_id").notNull().references(() => merchants.id, { onDelete: "cascade" }),
-    email: text("email"), // shown in the dashboard only
-    createdAt: createdAt(),
-  },
-  (t) => [primaryKey({ columns: [t.provider, t.providerUserId] }), index("oauth_accounts_merchant_idx").on(t.merchantId)],
-);
 
 export const sessions = pgTable("sessions", {
   tokenHash: text("token_hash").primaryKey(), // sha256 of the cookie value

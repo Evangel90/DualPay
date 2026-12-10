@@ -10,7 +10,7 @@ import type { Overview } from "./overview";
  */
 export function GettingStarted({ overview }: { overview: Overview }) {
   const steps = [
-    { done: true, title: "Create your account", body: "Done when you signed up with a passkey.", href: "/dashboard/account" },
+    { done: true, title: "Create your account", body: "Done when you signed up.", href: "/dashboard/account" },
     { done: overview.counts.invoices > 0, title: "Create an invoice", body: "Pick an amount and get a link to share.", href: "#new-link" },
     { done: overview.counts.paid > 0, title: "Get your first payment", body: "Share the link, or pay it yourself to try it.", href: "#new-link" },
     { done: overview.active_api_keys > 0, title: "Create an API key", body: "For your store plugin or your own server.", href: "/dashboard/developers#api-keys" },
