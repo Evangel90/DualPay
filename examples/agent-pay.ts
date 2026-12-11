@@ -6,7 +6,7 @@
  * Optional: AGENT_WALLET_ADDRESS=0x... to pay from an AgentWallet contract, so the
  * owner's on-chain spending limits apply. The agent key needs no gas either way.
  */
-import { DualPayError, getPaymentRequirements, getSpendingStatus, payInvoice } from "@dualpay/sdk";
+import { DualPayError, getPaymentRequirements, getSpendingStatus, payInvoice } from "@dual-pay/sdk";
 import { privateKeyToAccount } from "viem/accounts";
 
 const payUrl = process.argv[2];

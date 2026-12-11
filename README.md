@@ -224,10 +224,10 @@ deliveries are retried after 10 s, 30 s, 2 min, 10 min and 1 h; the dashboard sh
 and can retry by hand. `verifyWebhook` in the SDK and `examples/webhook-receiver.mjs` show
 verification.
 
-**SDK**
+**SDK** ([`@dual-pay/sdk`](https://www.npmjs.com/package/@dual-pay/sdk) on npm): `npm install @dual-pay/sdk viem`
 
 ```ts
-import { DualPay, payInvoice } from "@dualpay/sdk";
+import { DualPay, payInvoice } from "@dual-pay/sdk";
 
 const dualpay = new DualPay({ apiKey, baseUrl });
 const invoice = await dualpay.createInvoice({ amount: "12.50" }, { idempotencyKey: "order-42" });
@@ -238,8 +238,8 @@ const { receipt } = await payInvoice(invoice.pay_url, { account, agentWallet });
 
 **Agent example:** `AGENT_PRIVATE_KEY=0x... pnpm --filter @dualpay/examples agent-pay <pay_url>`
 
-**MCP server:** build with `pnpm --filter @dualpay/mcp build`, then register
-`node packages/mcp/dist/index.js` with `DUALPAY_BASE_URL`, and optionally `DUALPAY_API_KEY`
+**MCP server** ([`@dual-pay/mcp`](https://www.npmjs.com/package/@dual-pay/mcp) on npm): register
+`npx -y @dual-pay/mcp` with your agent, with `DUALPAY_BASE_URL`, and optionally `DUALPAY_API_KEY`
 (merchant tools), `AGENT_PRIVATE_KEY` and `AGENT_WALLET_ADDRESS` (paying within on-chain limits).
 
 ## WooCommerce
@@ -297,7 +297,7 @@ Refunds recorded in Shopify go through the refund API. It is its own pnpm worksp
 - **Not a stock x402 `exact` client target.** QDay publishes no facilitator endpoint for Aevum yet,
   so DualPay settles payments itself. It uses x402 v2 headers and objects, but its schemes are
   DualPay-specific because settlement goes through the router and the signature is tied to the
-  invoice. A stock x402 client will not find a scheme it supports; use `@dualpay/sdk` or the MCP
+  invoice. A stock x402 client will not find a scheme it supports; use `@dual-pay/sdk` or the MCP
   server.
 - **No ERC-4337 paymaster path.** An EntryPoint v0.7 and a bundler answer on Aevum, but QDay has
   not published the paymaster. The one-signature flow already lets a payer pay without gas.

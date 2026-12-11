@@ -7,7 +7,7 @@
     "agent-pay": "tsx agent-pay.ts"
   },
   "dependencies": {
-    "@dualpay/sdk": "workspace:*",
+    "@dual-pay/sdk": "workspace:*",
     "viem": "^2.58.10"
   },
   "devDependencies": {

@@ -13,7 +13,7 @@
  */
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
-import { DualPay, DualPayError, getPaymentRequirements, getSpendingStatus, payInvoice } from "@dualpay/sdk";
+import { DualPay, DualPayError, getPaymentRequirements, getSpendingStatus, payInvoice } from "@dual-pay/sdk";
 import { isAddress } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { z } from "zod";

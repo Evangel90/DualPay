@@ -73,7 +73,7 @@ Amounts in `policy_args` are in base units, with 6 decimals: `8000000` is 8.00 t
 The agent can read its own limits before it pays.
 
 ```ts
-import { getSpendingStatus } from "@dualpay/sdk";
+import { getSpendingStatus } from "@dual-pay/sdk";
 
 const status = await getSpendingStatus("0x...AgentWallet", { merchant: "0x...payout address" });
 // { per_payment_cap: "5.00", daily_limit: "20.00", remaining_daily: "17.00", merchant_allowed: true, ... }

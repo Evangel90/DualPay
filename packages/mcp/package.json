@@ -1,5 +1,5 @@
 {
-  "name": "@dualpay/mcp",
+  "name": "@dual-pay/mcp",
   "version": "0.1.0",
   "description": "MCP server that lets an AI agent create and pay DualPay invoices within on-chain spending limits",
   "license": "MIT",
@@ -16,7 +16,7 @@
     "start": "node dist/index.js"
   },
   "dependencies": {
-    "@dualpay/sdk": "workspace:*",
+    "@dual-pay/sdk": "workspace:*",
     "@modelcontextprotocol/sdk": "^1.20.0",
     "viem": "^2.58.10",
     "zod": "^4.6.7"

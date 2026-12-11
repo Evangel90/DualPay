@@ -10,7 +10,7 @@ There are three ways to give an agent this ability. Pick one.
 
 ## Before you start
 
-- **The DualPay source code.** The SDK and the MCP server are packages in the repository. They are not published to npm.
+- **Node.js.** The SDK and the MCP server are on npm as [`@dual-pay/sdk`](https://www.npmjs.com/package/@dual-pay/sdk) and [`@dual-pay/mcp`](https://www.npmjs.com/package/@dual-pay/mcp).
 - **An agent key.** A private key the agent signs with. Create a new one for the agent. Do not reuse a key that holds your own funds.
 - **tUSD8 for the agent.** Either in the agent key's own address, or better, in an [agent wallet](/guides/agent-wallets) with spending limits.
 
@@ -18,26 +18,18 @@ There are three ways to give an agent this ability. Pick one.
 
 ## Use the MCP server
 
-### 1. Build it
+### 1. Register it with your agent
 
-```bash
-pnpm install
-pnpm --filter @dualpay/sdk build
-pnpm --filter @dualpay/mcp build
-```
-
-### 2. Register it with your agent
-
-Add the server to your client's MCP configuration. It runs locally and talks over stdio.
+The server is published on npm as [`@dual-pay/mcp`](https://www.npmjs.com/package/@dual-pay/mcp). Add it to your client's MCP configuration; `npx` downloads and runs it locally, and it talks over stdio.
 
 ```json
 {
   "mcpServers": {
     "dualpay": {
-      "command": "node",
-      "args": ["/path/to/DualPay/packages/mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "@dual-pay/mcp"],
       "env": {
-        "DUALPAY_BASE_URL": "http://localhost:3000",
+        "DUALPAY_BASE_URL": "https://dualpay.up.railway.app",
         "AGENT_PRIVATE_KEY": "0x...",
         "AGENT_WALLET_ADDRESS": "0x..."
       }
@@ -54,7 +46,7 @@ Add the server to your client's MCP configuration. It runs locally and talks ove
 | `DUALPAY_API_KEY` | A merchant API key. Only needed if the agent should also create invoices. |
 | `AEVUM_RPC_URL` | Optional RPC address for reading the wallet's limits. |
 
-### 3. Ask the agent to pay
+### 2. Ask the agent to pay
 
 The server gives the agent four tools.
 
@@ -69,8 +61,10 @@ Give the agent a pay URL or an invoice ID and ask it to pay. If the payment brea
 
 ## Use the SDK
 
+Install it from npm: `npm install @dual-pay/sdk viem`.
+
 ```ts
-import { DualPayError, getSpendingStatus, payInvoice } from "@dualpay/sdk";
+import { DualPayError, getSpendingStatus, payInvoice } from "@dual-pay/sdk";
 import { privateKeyToAccount } from "viem/accounts";
 
 const account = privateKeyToAccount(process.env.AGENT_PRIVATE_KEY);
@@ -93,7 +87,7 @@ try {
 
 ## Try it from the command line
 
-The repository has a script that prints each step of the flow. Build the SDK first with `pnpm --filter @dualpay/sdk build`.
+The repository has a script that prints each step of the flow. Run `pnpm install` and `pnpm --filter @dual-pay/sdk build` in the repository first.
 
 ```bash
 AGENT_PRIVATE_KEY=0x... AGENT_WALLET_ADDRESS=0x... \

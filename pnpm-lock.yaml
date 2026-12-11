@@ -89,7 +89,7 @@ importers:
 
   examples:
     dependencies:
-      '@dualpay/sdk':
+      '@dual-pay/sdk':
         specifier: workspace:*
         version: link:../packages/sdk
       viem:
@@ -102,7 +102,7 @@ importers:
 
   packages/mcp:
     dependencies:
-      '@dualpay/sdk':
+      '@dual-pay/sdk':
         specifier: workspace:*
         version: link:../sdk
       '@modelcontextprotocol/sdk':

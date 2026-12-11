@@ -1,4 +1,4 @@
-# @dualpay/mcp
+# @dual-pay/mcp
 
 MCP server that lets an AI agent create and pay [DualPay](https://dualpay.up.railway.app) invoices, within on-chain spending limits, on the QDay Aevum testnet.
 
@@ -11,7 +11,7 @@ Tools: `create_invoice`, `get_invoice`, `pay_invoice`, `get_spending_status`.
   "mcpServers": {
     "dualpay": {
       "command": "npx",
-      "args": ["-y", "@dualpay/mcp"],
+      "args": ["-y", "@dual-pay/mcp"],
       "env": {
         "DUALPAY_BASE_URL": "https://dualpay.up.railway.app",
         "DUALPAY_API_KEY": "dp_test_...",

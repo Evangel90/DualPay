@@ -1,5 +1,5 @@
 {
-  "name": "@dualpay/sdk",
+  "name": "@dual-pay/sdk",
   "version": "0.1.0",
   "description": "TypeScript client for the DualPay merchant API and the agent (x402) payment flow",
   "license": "MIT",

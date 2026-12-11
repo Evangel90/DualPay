@@ -547,7 +547,7 @@ DualPay-Signature: t=1796637852,v1=5257a869e7ecebeda32affa62cdca3fa51cad7e77a0e5
 With the SDK:
 
 ```ts
-import { verifyWebhook } from "@dualpay/sdk";
+import { verifyWebhook } from "@dual-pay/sdk";
 
 const event = verifyWebhook(rawBody, request.headers.get("dualpay-signature"), process.env.WEBHOOK_SECRET);
 if (event.type === "invoice.paid") fulfil(event.data.invoice.metadata.order);
@@ -626,12 +626,16 @@ An eleventh endpoint gets `409 too_many_webhook_endpoints`.
 
 ## SDK
 
-`@dualpay/sdk` is the TypeScript client. It is a workspace package in the repository under `packages/sdk`. It is not published to npm. Build it with `pnpm --filter @dualpay/sdk build` and depend on it from a workspace package as `"@dualpay/sdk": "workspace:*"`.
+`@dual-pay/sdk` is the TypeScript client, [published on npm](https://www.npmjs.com/package/@dual-pay/sdk). Source: `packages/sdk`.
+
+```bash
+npm install @dual-pay/sdk viem
+```
 
 ### Merchant client
 
 ```ts
-import { DualPay, DualPayError } from "@dualpay/sdk";
+import { DualPay, DualPayError } from "@dual-pay/sdk";
 
 const dualpay = new DualPay({ apiKey: process.env.DUALPAY_API_KEY, baseUrl: "http://localhost:3000" });
 
@@ -649,7 +653,7 @@ A non-2xx reply throws `DualPayError` with `status`, `code` and `details`.
 ### Paying as an agent
 
 ```ts
-import { payInvoice, getPaymentRequirements, getSpendingStatus } from "@dualpay/sdk";
+import { payInvoice, getPaymentRequirements, getSpendingStatus } from "@dual-pay/sdk";
 import { privateKeyToAccount } from "viem/accounts";
 
 const account = privateKeyToAccount(process.env.AGENT_PRIVATE_KEY);
@@ -676,21 +680,16 @@ An agent can pay a DualPay invoice in three ways: with the SDK's `payInvoice`, t
 
 ### MCP server
 
-`@dualpay/mcp` is a workspace package under `packages/mcp`. It is a local server that talks over stdio. Build it, then register the built file with your agent:
-
-```bash
-pnpm --filter @dualpay/sdk build
-pnpm --filter @dualpay/mcp build
-```
+`@dual-pay/mcp` is [published on npm](https://www.npmjs.com/package/@dual-pay/mcp) (source: `packages/mcp`). It is a local server that talks over stdio. Register it with your agent and `npx` runs it:
 
 ```json
 {
   "mcpServers": {
     "dualpay": {
-      "command": "node",
-      "args": ["/path/to/DualPay/packages/mcp/dist/index.js"],
+      "command": "npx",
+      "args": ["-y", "@dual-pay/mcp"],
       "env": {
-        "DUALPAY_BASE_URL": "http://localhost:3000",
+        "DUALPAY_BASE_URL": "https://dualpay.up.railway.app",
         "AGENT_PRIVATE_KEY": "0x...",
         "AGENT_WALLET_ADDRESS": "0x..."
       }
@@ -728,7 +727,7 @@ An `AgentWallet` is a contract its owner funds for an agent. The agent key can o
 pnpm --filter @dualpay/web seed "Demo Store" 0xYourPayoutAddress
 ```
 
-- Pay an invoice from a script. Build the SDK first with `pnpm --filter @dualpay/sdk build`:
+- Pay an invoice from a script. Build the SDK first with `pnpm --filter @dual-pay/sdk build`:
 
 ```bash
 AGENT_PRIVATE_KEY=0x... pnpm --filter @dualpay/examples agent-pay <pay_url>
