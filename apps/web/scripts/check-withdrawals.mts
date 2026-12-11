@@ -57,13 +57,12 @@ async function call<T = Record<string, unknown>>(p: string, body?: unknown, auth
   });
   return { status: res.status, json: (await res.json()) as T };
 }
-const balanceOf = (a: Hex) => pub.readContract({ address: tokenAddress, abi: erc20Abi, functionName: "balanceOf", args: [a] });
-let tokenAddress: Hex;
 
 // 1. The merchant is paid AMOUNT with one relayed signature from the payer.
 type Inv = { id: string; chain: { router: Hex; token: Hex; invoice: { amount: string; expiry: number } } };
 const { json: inv } = await call<Inv>("/v1/invoices", { amount: AMOUNT, description: "withdrawal check" });
-tokenAddress = inv.chain.token;
+const tokenAddress = inv.chain.token;
+const balanceOf = (a: Hex) => pub.readContract({ address: tokenAddress, abi: erc20Abi, functionName: "balanceOf", args: [a] });
 const payerBefore = await balanceOf(payer.address);
 const { json: relay } = await call<{ nonce: Hex }>(`/api/checkout/${inv.id}/relay`);
 const validBefore = BigInt(inv.chain.invoice.expiry);
