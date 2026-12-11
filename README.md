@@ -4,6 +4,7 @@
 Non-custodial checkout that settles in tUSD8 on the QDay Aevum testnet.
 
 Live: **https://dualpay.up.railway.app** (Aevum testnet, chain 44005).
+Demo video: [`demo/DualPay-demo.mp4`](demo/DualPay-demo.mp4). Live demo script: [`docs/DEMO.md`](docs/DEMO.md).
 
 Built for the Aevum Builder Challenge #1. MIT licensed.
 

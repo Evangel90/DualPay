@@ -2,7 +2,8 @@
 
 ## Before the demo
 
-- DualPay running (`docker compose up`), contracts deployed, relayer funded with tQDAY.
+- DualPay running: the live deployment at https://dualpay.up.railway.app, or locally with `docker compose up`.
+  Contracts deployed, relayer funded with tQDAY.
 - Three browser profiles or wallets on Aevum (chain 44005):
   **merchant** (payout address), **customer** (holds tUSD8), **owner** (holds tUSD8 and tQDAY).
 - Merchant account created at `/signup` (Google or a passkey, through Privy); API key copied.
@@ -73,6 +74,9 @@ Back in the DualPay dashboard, open the first invoice and click **Refund**. Dual
 the payout wallet, which holds no gas.
 Show the status change to `refunded` and the `invoice.refunded` webhook.
 
+Then Account > Withdraw: send some of the takings to another address with one signature. The payout wallet
+still holds no gas; the relayer submits the transfer.
+
 Shopify, if a dev store is connected: place an order with the manual method, show the pay link
 on the thank-you page, pay, and show the order marked as paid with the tx hash in its note.
 
@@ -81,3 +85,5 @@ on the thank-you page, pay, and show the order marked as paid with the tx hash i
 - Wallet will not connect: use the agent script for payment and show the checkout page's receipt.
 - Testnet slow: invoices stay `pending` until confirmed; the checkout page keeps polling.
 - Faucet dry: keep spare tUSD8 in the owner wallet and transfer it.
+- Testnet stalled (it has stopped producing blocks for minutes at a time): play the recorded walkthrough,
+  [`demo/DualPay-demo.mp4`](../demo/DualPay-demo.mp4).
