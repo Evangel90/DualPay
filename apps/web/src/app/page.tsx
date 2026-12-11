@@ -148,7 +148,25 @@ export default function Home() {
               <p className="pl-4 text-slate-500">PAYMENT-SIGNATURE: signed by the agent</p>
               <p className="font-semibold text-paid-300">← 200 OK, with a receipt</p>
             </div>
-            <p>
+            <div className="space-y-2">
+              <p className="text-sm text-slate-400">Connect an agent in one line:</p>
+              <div className="overflow-x-auto border border-agent-400/40 bg-black/30 px-5 py-3 font-mono text-[13px] leading-relaxed">
+                <p className="text-slate-500 select-none"># MCP server, for Claude and other agents</p>
+                <p className="whitespace-nowrap">
+                  <span className="text-slate-500 select-none">$ </span>
+                  <span className="text-agent-300">npx -y @dual-pay/mcp</span>
+                </p>
+                <p className="mt-2 text-slate-500 select-none"># or pay from your own code</p>
+                <p className="whitespace-nowrap">
+                  <span className="text-slate-500 select-none">$ </span>
+                  <span className="text-agent-300">npm install @dual-pay/sdk</span>
+                </p>
+              </div>
+            </div>
+            <p className="flex flex-wrap gap-x-6 gap-y-2">
+              <Link href="/guides/ai-agents" className="font-medium underline decoration-agent-400 decoration-2 underline-offset-4">
+                Connect your agent
+              </Link>
               <Link href="/guides/agent-wallets" className="font-medium underline decoration-agent-400 decoration-2 underline-offset-4">
                 Set spending limits for an agent
               </Link>
