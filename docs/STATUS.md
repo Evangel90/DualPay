@@ -11,9 +11,6 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
   wallets, webhooks and the plugins. On the testnet so far: deployment, explorer verification, a relayed payment and the
   whole gasless refund flow (see Verified).
 - **Shopify** has not been installed on a development store (needs partner credentials): OAuth, Admin GraphQL and the checkout extension are untested in Shopify itself.
-- **Withdrawals** (Account > Withdraw, gasless EIP-3009 transfer relayed by DualPay) are built but not yet run on a
-  chain: the Aevum testnet stopped producing blocks while they were being tested. `apps/web/scripts/check-withdrawals.mts`
-  is the check to run.
 - **Google sign-in** has only been checked up to the redirect to Google; finishing it needs a real Google account in a
   browser. Linking an existing wallet and exporting the wallet key have not been tried.
 - **A real browser wallet** has not been used on the checkout page. The checkout flows below were clicked through with
@@ -30,6 +27,7 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
 | Router | refund operator set by the merchant's signature: relayed by anyone, revocable, replay and expiry rejected, wrong signer or altered fields rejected, then used for a refund | 6 Foundry tests |
 | Router | pay, payWithAuthorization and refund against the real tUSD8; gasless refund setup (tUSD8 `permit` + signed refund operator) then a relayed refund, with the merchant holding no gas | Foundry fork tests |
 | Privy sign-in, testnet | Passkey sign-up creates a Privy user and wallet, the merchant names the store and gets an API key, the dashboard loads; Enable refunds signs both messages with the Privy wallet and the relayer submits them (refund operator set and 100 tUSD8 allowance read back on-chain, merchant wallet has no gas); sign out and sign back in with the passkey; "Continue with Google" redirects to Google | Headless Chrome with a virtual authenticator against the live Privy app, Aevum testnet |
+| Withdrawals, testnet | A merchant wallet with no gas is paid 0.30 tUSD8, sees the balance, withdraws in two signed parts that the relayer submits; replayed and redirected signatures, more than the balance and sending to itself are refused; history lists both; the payer gets everything back | `scripts/check-withdrawals.mts` against the Aevum testnet |
 | Gasless refunds, testnet | Relayed one-signature payment of 0.40 tUSD8, then the gasless refund checks below at that scale (16 checks); the payout wallet never held gas and the payer got everything back | `AMOUNT=0.40 tsx scripts/check-gasless-refunds.mts`, Aevum testnet |
 | Gasless refunds | Refund refused before setup; enabled with two signatures from a wallet with no gas, relayed by DualPay; replayed signatures rejected; partial refund through the API; refund over the limit refused; limit raised with one signature; full refund; the payout wallet never held gas | `apps/web/scripts/check-gasless-refunds.mts` against the app, fork |
 | AgentWallet | cap, daily limit and roll-off, allowlist, expiry, revoke, relayed intent, owner-only controls | 17 Foundry tests incl. fuzzing |
