@@ -494,6 +494,12 @@ DualPay's relayer submits both. Refunds still only go to the original payer and 
 
 Each refund uses up part of the limit. When what is left is smaller than a refund, the API returns `409 refund_not_authorized` until you raise it, so set the limit to cover the refunds you expect. Until refunds are enabled the API returns `409 refund_not_authorized` too.
 
+## Withdrawing
+
+DualPay never holds your money: every payment lands in your payout wallet in the same transaction. To move tUSD8 out of it, open **Account > Withdraw** in the dashboard, enter the address to send to and an amount, and sign once. Your wallet signs an EIP-3009 transfer from your payout wallet to that address; DualPay's relayer submits it and pays the gas. The signature fixes the recipient and amount, so nobody can change them after you sign. Up to 20 withdrawals per 24 hours. Tokens sent to a wrong address cannot be recovered.
+
+You can also export the wallet's key from **Account** and use it in any wallet, or link a wallet you already use and get paid into it directly.
+
 ## Webhooks
 
 DualPay posts a signed JSON event to your endpoints when an invoice changes. There are two ways to add one:

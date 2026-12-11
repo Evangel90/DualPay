@@ -29,6 +29,13 @@
       "when": 1796939019024,
       "tag": "0003_privy",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796947682032,
+      "tag": "0004_withdrawals",
+      "breakpoints": true
     }
   ]
 }

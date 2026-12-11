@@ -99,6 +99,26 @@ export const webhookEndpoints = pgTable(
   (t) => [index("webhook_endpoints_merchant_idx").on(t.merchantId)],
 );
 
+/**
+ * A merchant moving tUSD8 out of their payout wallet. The wallet signs an EIP-3009 transfer and the DualPay
+ * relayer submits it, so the merchant needs no gas. DualPay never holds the funds.
+ */
+export const withdrawals = pgTable(
+  "withdrawals",
+  {
+    id: text("id").primaryKey(), // wd_...
+    merchantId: text("merchant_id").notNull().references(() => merchants.id, { onDelete: "cascade" }),
+    fromAddress: text("from_address").notNull(),
+    toAddress: text("to_address").notNull(),
+    amount: bigint("amount", { mode: "bigint" }).notNull(), // tUSD8 base units
+    nonce: text("nonce").notNull(), // EIP-3009 nonce (bytes32)
+    txHash: text("tx_hash").notNull(),
+    status: text("status").$type<"submitted" | "confirmed" | "failed">().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("withdrawals_merchant_idx").on(t.merchantId, t.createdAt), uniqueIndex("withdrawals_nonce_idx").on(t.fromAddress, t.nonce)],
+);
+
 /** `ping` is the test event sent from the dashboard; it carries no invoice. */
 export type WebhookEventType = "invoice.paid" | "invoice.expired" | "invoice.refunded" | "ping";
 

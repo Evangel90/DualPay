@@ -4,6 +4,7 @@ import { usePrivy } from "@privy-io/react-auth";
 import { useCallback, useEffect, useState } from "react";
 import { RefundSetup, useRefundStatus } from "@/components/dashboard/RefundSetup";
 import { useSetMe } from "@/components/dashboard/me";
+import { Withdraw } from "@/components/dashboard/Withdraw";
 import { AddressLink, CopyButton, Field, Notice, PageHeader, Panel, Row } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { AEVUM_CHAIN_ID } from "@/lib/chain";
@@ -96,6 +97,8 @@ export default function AccountPage() {
           </button>
         </form>
       </Panel>
+
+      <Withdraw />
 
       <div id="refunds">
         <Panel title="Refunds" body="Let DualPay send refunds from your payout wallet, for the dashboard, the API and your store plugins.">

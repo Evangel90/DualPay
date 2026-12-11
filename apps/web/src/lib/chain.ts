@@ -112,6 +112,7 @@ export const erc20Abi = parseAbi([
   "function authorizationState(address authorizer, bytes32 nonce) view returns (bool)",
   "function nonces(address owner) view returns (uint256)",
   "function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s)",
+  "function transferWithAuthorization(address from, address to, uint256 value, uint256 validAfter, uint256 validBefore, bytes32 nonce, uint8 v, bytes32 r, bytes32 s)",
 ]);
 
 /** EIP-712 type a merchant signs to let an operator (the DualPay relayer) trigger refunds. */
@@ -149,6 +150,18 @@ export const invoiceTypes = {
 /** EIP-3009 type the payer signs for a relayed payment. */
 export const receiveWithAuthorizationTypes = {
   ReceiveWithAuthorization: [
+    { name: "from", type: "address" },
+    { name: "to", type: "address" },
+    { name: "value", type: "uint256" },
+    { name: "validAfter", type: "uint256" },
+    { name: "validBefore", type: "uint256" },
+    { name: "nonce", type: "bytes32" },
+  ],
+} as const;
+
+/** EIP-3009 type a merchant signs to move tUSD8 out of the payout wallet; anyone (the relayer) may submit it. */
+export const transferWithAuthorizationTypes = {
+  TransferWithAuthorization: [
     { name: "from", type: "address" },
     { name: "to", type: "address" },
     { name: "value", type: "uint256" },

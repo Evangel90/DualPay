@@ -11,6 +11,9 @@ contract, with DualPay's contracts deployed to the fork. It is not a testnet dep
   wallets, webhooks and the plugins. On the testnet so far: deployment, explorer verification, a relayed payment and the
   whole gasless refund flow (see Verified).
 - **Shopify** has not been installed on a development store (needs partner credentials): OAuth, Admin GraphQL and the checkout extension are untested in Shopify itself.
+- **Withdrawals** (Account > Withdraw, gasless EIP-3009 transfer relayed by DualPay) are built but not yet run on a
+  chain: the Aevum testnet stopped producing blocks while they were being tested. `apps/web/scripts/check-withdrawals.mts`
+  is the check to run.
 - **Google sign-in** has only been checked up to the redirect to Google; finishing it needs a real Google account in a
   browser. Linking an existing wallet and exporting the wallet key have not been tried.
 - **A real browser wallet** has not been used on the checkout page. The checkout flows below were clicked through with

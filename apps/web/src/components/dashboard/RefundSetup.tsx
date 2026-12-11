@@ -1,12 +1,13 @@
 "use client";
 
-import { usePrivy, useWallets, type ConnectedWallet } from "@privy-io/react-auth";
+import { usePrivy, useWallets } from "@privy-io/react-auth";
 import { useCallback, useEffect, useState } from "react";
-import { createWalletClient, custom, parseUnits, type Address } from "viem";
+import { parseUnits, type Address } from "viem";
 import { Notice, shorten } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
-import { aevum, permitTypes, refundOperatorTypes, routerDomain, tokenDomain, TOKEN_DECIMALS } from "@/lib/chain";
+import { permitTypes, refundOperatorTypes, routerDomain, tokenDomain, TOKEN_DECIMALS } from "@/lib/chain";
 import { PRIVY_ENABLED } from "@/lib/privy";
+import { signWithPrivyWallet } from "@/lib/privyWallet";
 
 export interface RefundStatus {
   payout_address: Address;
@@ -39,13 +40,6 @@ export function useRefundStatus() {
     void reload();
   }, [reload]);
   return { status, error, reload };
-}
-
-/** Signs typed data with one of the merchant's Privy wallets (created or linked). */
-async function signWith(wallet: ConnectedWallet, args: Parameters<ReturnType<typeof createWalletClient>["signTypedData"]>[0]) {
-  if (wallet.walletClientType !== "privy") await wallet.switchChain(aevum.id).catch(() => null);
-  const client = createWalletClient({ account: wallet.address as Address, chain: aevum, transport: custom(await wallet.getEthereumProvider()) });
-  return client.signTypedData(args);
 }
 
 /**
@@ -90,7 +84,7 @@ function RefundSetupForm({ status, onChange }: { status: RefundStatus; onChange:
     try {
       const value = parseUnits(allowance, TOKEN_DECIMALS);
       const deadline = BigInt(Math.floor(Date.now() / 1000) + 30 * 60);
-      const permit_signature = await signWith(wallet, {
+      const permit_signature = await signWithPrivyWallet(wallet, {
         account: wallet.address as Address,
         domain: tokenDomain(status.token),
         types: permitTypes,
@@ -99,7 +93,7 @@ function RefundSetupForm({ status, onChange }: { status: RefundStatus; onChange:
       });
       const operator_signature = status.is_operator
         ? undefined
-        : await signWith(wallet, {
+        : await signWithPrivyWallet(wallet, {
             account: wallet.address as Address,
             domain: routerDomain(status.router),
             types: refundOperatorTypes,

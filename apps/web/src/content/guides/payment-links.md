@@ -41,7 +41,11 @@ If nobody pays in time, the invoice becomes `expired`. Create a new link to try 
 
 ## Refund a payment
 
-Open the paid invoice under **Payments** and refund all or part of it. The refund is sent from your payout address, so connect that wallet when asked. It can only go back to the address that paid.
+Open the paid invoice under **Payments** and refund all or part of it. The refund is sent from your payout wallet and can only go back to the address that paid. Enable refunds once under **Account > Refunds** first.
+
+## Withdraw your money
+
+Payments are already in your payout wallet. To send tUSD8 to an exchange or another wallet, open **Account > Withdraw**, enter the address and amount, and sign once. DualPay pays the gas.
 
 ## Questions
 

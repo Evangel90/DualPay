@@ -139,6 +139,12 @@ by the DualPay relayer. The merchant enables refunds once with two signatures an
 EIP-2612 permit approving the router for a refund limit, and a `RefundOperator` authorisation for
 the relayer. The relayer submits both.
 
+**Withdraw.** Payments already sit in the merchant's payout wallet; DualPay holds nothing. To move
+tUSD8 elsewhere (an exchange, another wallet), the merchant enters an address and amount under
+Account > Withdraw and signs an EIP-3009 `TransferWithAuthorization` with the payout wallet. The
+relayer submits it, so the merchant needs no gas. The signature fixes sender, recipient and amount.
+At most 20 relayed withdrawals per merchant per 24 hours, since the relayer pays their gas.
+
 **Limit breach.** An agent paying from an AgentWallet asks for more than its cap, exceeds its daily
 limit, or tries a merchant that is not on the allowlist. The wallet contract reverts, nothing
 moves, and the agent gets `402` with `error_code: spending_policy_violation` and the name of the
