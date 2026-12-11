@@ -1,0 +1,14 @@
+[
+ ["hook", "Your next customer won't open a browser. It's an AI agent, and it wants to pay you. Is your checkout ready?"],
+ ["intro", "Meet DualPay. One invoice, two doors. A checkout page for people, and an x402 pay URL for agents. Non-custodial, and settled in tUSD8 on the QDay Aevum testnet."],
+ ["flow", "Here's how it works. A merchant creates an invoice with one API call. DualPay signs an EIP-712 voucher, so nobody can change the amount or the merchant. People sign one EIP-3009 authorization. Agents get a 402, sign, and retry. Either way, the relayer submits it to the DualPay Router, and the money moves straight from payer to merchant, in a single transaction."],
+ ["checkout", "For people, it's this simple. Connect a wallet. Sign once. Done. No gas, and no approval transaction. The chain confirms in seconds, and a signed webhook marks the order paid, in WooCommerce, Shopify, or your own backend."],
+ ["npm", "And you can install it today. The TypeScript SDK and the MCP server are both live on npm. npm install @dual-pay/sdk for merchants. npx @dual-pay/mcp for agents."],
+ ["setup", "Connecting an agent takes one config block. Point it at the DualPay MCP server, add an API key and an agent key, and it gets four tools: create invoice, get invoice, pay invoice, and get spending status."],
+ ["wallet", "But you'd never hand an agent a blank cheque. So the owner funds an AgentWallet contract, and sets the rules. Five tUSD8 per payment. Twenty per day. Approved merchants only."],
+ ["agent", "Now, watch. Ask the agent to reorder supplies. It calls the pay URL, and gets back 402, Payment Required. It signs a PayIntent, and retries. 200 OK. Settled on-chain, with a receipt. No gas. No browser. No human in the loop."],
+ ["limits", "Now it tries to pay fifty. The contract says no. Over the per-payment cap. Not our server. The chain. Zero funds moved."],
+ ["dashboard", "Back in the dashboard, people and agents sit side by side. One status. One webhook. One refund path, relayed, so the merchant never needs gas."],
+ ["proof", "Verified contracts. Forty-nine Foundry tests, including fuzzing. Signed webhooks, and idempotent API calls."],
+ ["outro", "DualPay. Checkout for humans, and AI agents. Install it today."]
+]

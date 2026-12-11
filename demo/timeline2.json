@@ -1,0 +1,66 @@
+{
+  "scenes": [
+    {
+      "id": "hook",
+      "dur": 9,
+      "start": 0
+    },
+    {
+      "id": "intro",
+      "dur": 15.5,
+      "start": 9
+    },
+    {
+      "id": "flow",
+      "dur": 27,
+      "start": 24.5
+    },
+    {
+      "id": "checkout",
+      "dur": 17,
+      "start": 51.5
+    },
+    {
+      "id": "npm",
+      "dur": 17.5,
+      "start": 68.5
+    },
+    {
+      "id": "setup",
+      "dur": 16,
+      "start": 86
+    },
+    {
+      "id": "wallet",
+      "dur": 14,
+      "start": 102
+    },
+    {
+      "id": "agent",
+      "dur": 19.8,
+      "start": 116
+    },
+    {
+      "id": "limits",
+      "dur": 10.5,
+      "start": 135.8
+    },
+    {
+      "id": "dashboard",
+      "dur": 12,
+      "start": 146.3
+    },
+    {
+      "id": "proof",
+      "dur": 9.5,
+      "start": 158.3
+    },
+    {
+      "id": "outro",
+      "dur": 8,
+      "start": 167.8
+    }
+  ],
+  "total": 175.8,
+  "voOffset": 0.6
+}

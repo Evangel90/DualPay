@@ -12,6 +12,7 @@
   "type": "commonjs",
   "dependencies": {
     "kokoro-js": "^1.2.1",
-    "playwright-core": "^1.66.0"
+    "playwright-core": "^1.66.0",
+    "viem": "^2.58.13"
   }
 }
