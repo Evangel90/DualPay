@@ -4,8 +4,12 @@
   "description": "MCP server that lets an AI agent create and pay DualPay invoices within on-chain spending limits",
   "license": "MIT",
   "type": "module",
-  "bin": { "dualpay-mcp": "./dist/index.js" },
-  "files": ["dist"],
+  "bin": {
+    "dualpay-mcp": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
@@ -20,5 +24,25 @@
   "devDependencies": {
     "@types/node": "^22",
     "typescript": "^5"
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Evangel90/DualPay.git",
+    "directory": "packages/mcp"
+  },
+  "homepage": "https://dualpay.up.railway.app",
+  "bugs": {
+    "url": "https://github.com/Evangel90/DualPay/issues"
+  },
+  "keywords": [
+    "dualpay",
+    "x402",
+    "payments",
+    "ai-agents",
+    "aevum",
+    "qday",
+    "tusd8",
+    "mcp",
+    "model-context-protocol"
+  ]
 }
