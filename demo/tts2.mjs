@@ -10,10 +10,12 @@ const speak = (s) => s
   .replace(/EIP-712/g, "E I P seven twelve").replace(/EIP-3009/g, "E I P thirty oh nine")
   .replace(/\b402\b/g, "four oh two").replace(/\b200 OK/g, "two hundred, OK")
   .replace(/QDay/g, "Q-Day").replace(/Aevum/g, "Ay-vum").replace(/\bMCP\b/g, "M C P").replace(/\bSDK\b/g, "S D K")
-  .replace(/PayIntent/g, "pay intent").replace(/AgentWallet/g, "agent wallet").replace(/DualPay Router/g, "DualPay router");
+  .replace(/PayIntent/g, "pay intent").replace(/AgentWallet/g, "agent wallet").replace(/DualPay Router/g, "DualPay router").replace(/WooCommerce/g, "Woo Commerce");
 const tts = await KokoroTTS.from_pretrained("onnx-community/Kokoro-82M-v1.0-ONNX", { dtype: "fp32", device: "cpu" });
 const dir = `audio2-${voice}`; fs.mkdirSync(dir, { recursive: true });
+const ONLY = process.env.ONLY ? process.env.ONLY.split(",") : null;
 for (const [id, text] of JSON.parse(fs.readFileSync("narration2.json", "utf8"))) {
+  if (ONLY && !ONLY.includes(id)) continue;
   const audio = await tts.generate(speak(text), { voice, speed });
   audio.save(`${dir}/${id}.wav`);
   console.log(id, (audio.audio.length / audio.sampling_rate).toFixed(2));

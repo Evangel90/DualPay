@@ -1,8 +1,9 @@
 [
- ["hook", "Your next customer won't open a browser. It's an AI agent, and it wants to pay you. Is your checkout ready?"],
- ["intro", "Meet DualPay. One invoice, two doors. A checkout page for people, and an x402 pay URL for agents. Non-custodial, and settled in tUSD8 on the QDay Aevum testnet."],
- ["flow", "Here's how it works. A merchant creates an invoice with one API call. DualPay signs an EIP-712 voucher, so nobody can change the amount or the merchant. People sign one EIP-3009 authorization. Agents get a 402, sign, and retry. Either way, the relayer submits it to the DualPay Router, and the money moves straight from payer to merchant, in a single transaction."],
- ["checkout", "For people, it's this simple. Connect a wallet. Sign once. Done. No gas, and no approval transaction. The chain confirms in seconds, and a signed webhook marks the order paid, in WooCommerce, Shopify, or your own backend."],
+ ["hook", "Your next customer might be a human, or an AI agent. Either way, we've got you."],
+ ["intro", "Meet DualPay. One invoice, two doors. A checkout page for people, and an x402 pay URL for agents. Non-custodial, and settled in tUSD8 on QDay Aevum."],
+ ["flow", "A merchant creates an invoice with one API call. DualPay signs an EIP-712 voucher, so nobody can change the amount. People sign one EIP-3009 authorization. Agents get a 402, sign, and retry. Either way, the relayer settles it on the DualPay Router, straight from payer to merchant."],
+ ["checkout", "For people, it's this simple. Connect a wallet. Sign once. Done. No gas, and no approval transaction."],
+ ["stores", "Selling on WooCommerce or Shopify? Install the plugin, paste one API key, and the webhooks set themselves up. Shoppers pick Pay with tUSD8 at checkout. The order flips to paid the moment the chain confirms, and refunds work right from the store admin."],
  ["npm", "And you can install it today. The TypeScript SDK and the MCP server are both live on npm. npm install @dual-pay/sdk for merchants. npx @dual-pay/mcp for agents."],
  ["setup", "Connecting an agent takes one config block. Point it at the DualPay MCP server, add an API key and an agent key, and it gets four tools: create invoice, get invoice, pay invoice, and get spending status."],
  ["wallet", "But you'd never hand an agent a blank cheque. So the owner funds an AgentWallet contract, and sets the rules. Five tUSD8 per payment. Twenty per day. Approved merchants only."],
