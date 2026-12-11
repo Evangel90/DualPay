@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { HeroBackdrop } from "@/components/site/HeroBackdrop";
 import { CopyButton, Field, Notice } from "@/components/ui";
-import { api, errorMessage } from "@/lib/api";
+import { api, ApiRequestError, errorMessage } from "@/lib/api";
 import { PRIVY_ENABLED } from "@/lib/privy";
 
 type Mode = "login" | "signup";
@@ -75,11 +75,18 @@ function AuthFlow({ mode }: { mode: Mode }) {
         if (result.status === "signed_in") router.replace("/dashboard");
         else setNewUser(result);
       })
-      .catch((err) => setError(errorMessage(err)))
+      .catch((err) => {
+        if (err instanceof ApiRequestError && err.status === 401) {
+          // The Privy session ended (expired, or signed out in another tab). Start over instead of retrying forever.
+          setNewUser(null);
+          void logout();
+          setError("Your sign-in ended before the account was set up. Start again.");
+        } else setError(errorMessage(err));
+      })
       .finally(() => {
         exchanging.current = false;
       });
-  }, [getAccessToken, router]);
+  }, [getAccessToken, router, logout]);
 
   useEffect(() => {
     if (ready && authenticated && !newUser && !apiKey) exchange();

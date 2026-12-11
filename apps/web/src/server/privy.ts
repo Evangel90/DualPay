@@ -56,6 +56,21 @@ export async function privyIdentity(userId: string): Promise<PrivyIdentity> {
   return { userId, email, name, wallets };
 }
 
+/**
+ * Gives a user without an Ethereum wallet one, created by Privy's server API. A new passkey user gets no wallet
+ * on sign-in, and creating it from the browser stalls if the browser's Privy session drops halfway.
+ */
+export async function ensureWallet(identity: PrivyIdentity): Promise<PrivyIdentity> {
+  if (identity.wallets.length > 0) return identity;
+  try {
+    await client().users().pregenerateWallets(identity.userId, { wallets: [{ chain_type: "ethereum" }] });
+  } catch (err) {
+    // Another request (or the browser) may have created it first; the fresh lookup below shows it either way.
+    console.warn("[privy] wallet creation:", (err as Error).message);
+  }
+  return privyIdentity(identity.userId);
+}
+
 /** Throws unless `address` is one of the user's own wallets. Payouts and refund signatures need a wallet the merchant controls. */
 export function requireOwnWallet(identity: PrivyIdentity, address: string): Address {
   const match = identity.wallets.find((w) => w.address.toLowerCase() === address.toLowerCase());

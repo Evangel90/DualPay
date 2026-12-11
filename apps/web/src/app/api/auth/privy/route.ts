@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/db/client";
 import { createSession } from "@/server/auth";
 import { readJson, route } from "@/server/http";
-import { privyIdentity, verifyPrivyToken } from "@/server/privy";
+import { ensureWallet, privyIdentity, verifyPrivyToken } from "@/server/privy";
 
 /**
  * Exchanges a Privy access token for a DualPay session.
@@ -16,7 +16,7 @@ export const POST = route(async (request: Request) => {
     await createSession(merchant.id);
     return Response.json({ status: "signed_in" });
   }
-  const identity = await privyIdentity(userId);
+  const identity = await ensureWallet(await privyIdentity(userId));
   return Response.json({
     status: "new",
     email: identity.email,
