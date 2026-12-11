@@ -5,6 +5,7 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
 import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
+import {SignatureChecker} from "@openzeppelin/contracts/utils/cryptography/SignatureChecker.sol";
 import {Ownable2Step, Ownable} from "@openzeppelin/contracts/access/Ownable2Step.sol";
 import {IERC3009} from "./interfaces/IERC3009.sol";
 
@@ -36,6 +37,9 @@ contract DualPayRouter is EIP712, Ownable2Step {
     bytes32 public constant INVOICE_TYPEHASH =
         keccak256("Invoice(bytes32 id,address merchant,uint256 amount,uint64 expiry)");
 
+    bytes32 public constant REFUND_OPERATOR_TYPEHASH =
+        keccak256("RefundOperator(address merchant,address operator,bool allowed,uint256 nonce,uint256 deadline)");
+
     IERC20 public immutable token;
 
     /// @notice Key the DualPay server uses to sign invoice vouchers.
@@ -47,6 +51,9 @@ contract DualPayRouter is EIP712, Ownable2Step {
     ///         comes out of the merchant's own balance and allowance, and can only go
     ///         to the original payer.
     mapping(address merchant => mapping(address operator => bool)) public isRefundOperator;
+
+    /// @notice Next nonce a merchant signs into a RefundOperator authorization.
+    mapping(address merchant => uint256) public nonces;
 
     event InvoicePaid(bytes32 indexed invoiceId, address indexed merchant, address indexed payer, uint256 amount);
     event InvoiceRefunded(bytes32 indexed invoiceId, address indexed merchant, address indexed payer, uint256 amount);
@@ -62,6 +69,8 @@ contract DualPayRouter is EIP712, Ownable2Step {
     error InvoiceNotPaid(bytes32 invoiceId);
     error NotMerchantOrOperator();
     error RefundExceedsPayment(uint256 requested, uint256 refundable);
+    error SignatureExpired(uint256 deadline);
+    error InvalidSignature();
 
     constructor(IERC20 token_, address voucherSigner_, address owner_) EIP712("DualPayRouter", "1") Ownable(owner_) {
         if (address(token_) == address(0) || voucherSigner_ == address(0)) revert ZeroAddress();
@@ -146,8 +155,32 @@ contract DualPayRouter is EIP712, Ownable2Step {
 
     /// @notice Let `operator` trigger refunds for the caller's invoices (or stop it).
     function setRefundOperator(address operator, bool allowed) external {
-        isRefundOperator[msg.sender][operator] = allowed;
-        emit RefundOperatorSet(msg.sender, operator, allowed);
+        _setRefundOperator(msg.sender, operator, allowed);
+    }
+
+    /// @notice Same as `setRefundOperator`, authorised by the merchant's EIP-712 signature so
+    ///         anyone (the DualPay relayer) can submit it and the merchant needs no gas.
+    /// @dev The merchant signs RefundOperator(merchant, operator, allowed, nonces[merchant], deadline).
+    ///      Accepts ECDSA signatures from accounts and ERC-1271 signatures from contract wallets.
+    function setRefundOperatorWithSig(
+        address merchant,
+        address operator,
+        bool allowed,
+        uint256 deadline,
+        bytes calldata signature
+    ) external {
+        if (block.timestamp > deadline) revert SignatureExpired(deadline);
+        bytes32 digest = _hashTypedDataV4(
+            keccak256(abi.encode(REFUND_OPERATOR_TYPEHASH, merchant, operator, allowed, nonces[merchant]++, deadline))
+        );
+        if (!SignatureChecker.isValidSignatureNow(merchant, digest, signature)) revert InvalidSignature();
+        _setRefundOperator(merchant, operator, allowed);
+    }
+
+    function _setRefundOperator(address merchant, address operator, bool allowed) private {
+        if (operator == address(0)) revert ZeroAddress();
+        isRefundOperator[merchant][operator] = allowed;
+        emit RefundOperatorSet(merchant, operator, allowed);
     }
 
     // ---------------------------------------------------------------- admin

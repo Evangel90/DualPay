@@ -9,15 +9,8 @@ export const merchants = pgTable("merchants", {
   payoutAddress: text("payout_address").notNull(),
   webhookUrl: text("webhook_url"),
   webhookSecret: text("webhook_secret").notNull(), // whsec_...; shown in the dashboard
-  createdAt: createdAt(),
-});
-
-export const passkeys = pgTable("passkeys", {
-  credentialId: text("credential_id").primaryKey(), // base64url
-  merchantId: text("merchant_id").notNull().references(() => merchants.id, { onDelete: "cascade" }),
-  publicKey: text("public_key").notNull(), // base64url COSE key
-  counter: bigint("counter", { mode: "number" }).notNull().default(0),
-  transports: text("transports"),
+  // The Privy user who signs in to this account. Null only for accounts created before Privy.
+  privyUserId: text("privy_user_id").unique(),
   createdAt: createdAt(),
 });
 
@@ -90,13 +83,54 @@ export const refunds = pgTable(
   (t) => [index("refunds_invoice_idx").on(t.invoiceId), index("refunds_tx_idx").on(t.txHash)],
 );
 
-export type WebhookEventType = "invoice.paid" | "invoice.expired" | "invoice.refunded";
+/**
+ * Webhook URLs added through the API (`/v1/webhook_endpoints`), for example by the Shopify app or the WooCommerce
+ * plugin. Each has its own signing secret. They receive every event, alongside the URL set in the dashboard.
+ */
+export const webhookEndpoints = pgTable(
+  "webhook_endpoints",
+  {
+    id: text("id").primaryKey(), // we_...
+    merchantId: text("merchant_id").notNull().references(() => merchants.id, { onDelete: "cascade" }),
+    url: text("url").notNull(),
+    secret: text("secret").notNull(), // whsec_...; returned once, when the endpoint is created
+    createdAt: createdAt(),
+  },
+  (t) => [index("webhook_endpoints_merchant_idx").on(t.merchantId)],
+);
+
+/**
+ * A merchant moving tUSD8 out of their payout wallet. The wallet signs an EIP-3009 transfer and the DualPay
+ * relayer submits it, so the merchant needs no gas. DualPay never holds the funds.
+ */
+export const withdrawals = pgTable(
+  "withdrawals",
+  {
+    id: text("id").primaryKey(), // wd_...
+    merchantId: text("merchant_id").notNull().references(() => merchants.id, { onDelete: "cascade" }),
+    fromAddress: text("from_address").notNull(),
+    toAddress: text("to_address").notNull(),
+    amount: bigint("amount", { mode: "bigint" }).notNull(), // tUSD8 base units
+    nonce: text("nonce").notNull(), // EIP-3009 nonce (bytes32)
+    txHash: text("tx_hash").notNull(),
+    status: text("status").$type<"submitted" | "confirmed" | "failed">().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [index("withdrawals_merchant_idx").on(t.merchantId, t.createdAt), uniqueIndex("withdrawals_nonce_idx").on(t.fromAddress, t.nonce)],
+);
+
+/** `ping` is the test event sent from the dashboard; it carries no invoice. */
+export type WebhookEventType = "invoice.paid" | "invoice.expired" | "invoice.refunded" | "ping";
 
 export const webhookDeliveries = pgTable(
   "webhook_deliveries",
   {
     id: text("id").primaryKey(), // evt_...
     merchantId: text("merchant_id").notNull().references(() => merchants.id, { onDelete: "cascade" }),
+    /** The event this delivers. One event goes to every endpoint, so several deliveries share it. Older rows: null, use `id`. */
+    eventId: text("event_id"),
+    /** The API-added endpoint this goes to, or null for the URL set in the dashboard. */
+    endpointId: text("endpoint_id"),
     invoiceId: text("invoice_id").notNull(),
     type: text("type").$type<WebhookEventType>().notNull(),
     url: text("url").notNull(),

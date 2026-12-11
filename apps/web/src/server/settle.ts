@@ -40,7 +40,7 @@ export async function settleWithAuthorization(invoiceId: string, auth: Authoriza
   }
   const now = BigInt(Math.floor(Date.now() / 1000));
   const chainInvoice = chainInvoiceOf(invoice);
-  if (chainInvoice.expiry < now) throw new ApiError(409, "invoice_expired", "Invoice has expired");
+  if (chainInvoice.expiry < now) throw new ApiError(410, "invoice_expired", "Invoice has expired");
   if (auth.valid_after >= now) throw new ApiError(400, "authorization_not_yet_valid", "valid_after is in the future");
   if (auth.valid_before <= now + 5n) throw new ApiError(400, "authorization_expired", "valid_before has passed");
 

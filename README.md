@@ -3,6 +3,8 @@
 **One invoice, payable by a person in a browser or by an AI agent over HTTP.**
 Non-custodial checkout that settles in tUSD8 on the QDay Aevum testnet.
 
+Live: **https://dualpay.up.railway.app** (Aevum testnet, chain 44005).
+
 Built for the Aevum Builder Challenge #1. MIT licensed.
 
 ## The problem
@@ -63,11 +65,12 @@ flowchart LR
 | Path | What it is |
 | --- | --- |
 | `contracts/` | Foundry project: `DualPayRouter`, `AgentWallet`, `AgentWalletFactory` |
-| `apps/web/` | Next.js app: REST API, hosted checkout, merchant dashboard, indexer, webhooks |
+| `apps/web/` | Next.js app: marketing site, `/docs` and `/guides`, REST API, hosted checkout, merchant dashboard, indexer, webhooks |
+| `docs/API.md` | The API reference; `/docs` renders this file |
 | `packages/sdk/` | TypeScript client for the merchant API and the agent 402 flow |
 | `packages/mcp/` | MCP server exposing `create_invoice`, `get_invoice`, `pay_invoice`, `get_spending_status` |
 | `plugins/woocommerce/` | WooCommerce payment gateway (PHP) with a Docker test stack |
-| `apps/shopify/` | Shopify app (manual payment method + webhooks + pay-link extension) |
+| `apps/shopify/` | Shopify app (manual payment method, webhooks, refunds, Complete payment extension); its own pnpm workspace |
 | `examples/` | Agent payment script and a webhook receiver |
 
 ## Contracts
@@ -78,8 +81,8 @@ explorer `https://explorer-test.qday.info`.
 | Contract | Address |
 | --- | --- |
 | tUSD8 (QDay's token, 6 decimals) | `0x456569838f1d43009A91ebA4263147Afd7233483` |
-| DualPayRouter | _not deployed yet — see [Status](#status)_ |
-| AgentWalletFactory | _not deployed yet_ |
+| DualPayRouter | [`0x923bc868c4F0b365dc9621F2FD7f232fe17106e2`](https://explorer-test.qday.info/address/0x923bc868c4F0b365dc9621F2FD7f232fe17106e2) (verified; deployed at block 5368679) |
+| AgentWalletFactory | [`0xfDA9458b5019BC80B43399fD36FCf318ec86c751`](https://explorer-test.qday.info/address/0xfDA9458b5019BC80B43399fD36FCf318ec86c751) (verified) |
 
 **DualPayRouter** settles invoices. Invoices are created off-chain; the server signs an EIP-712
 voucher over `(id, merchant, amount, expiry)` and the router only settles an invoice that carries a
@@ -89,7 +92,9 @@ valid voucher, so an invoice cannot be forged and its amount, merchant or expiry
 - `payWithAuthorization(...)` does the same from one EIP-3009 signature, submitted by any relayer.
   The signature's nonce must be the invoice digest, so it cannot be spent on a different invoice.
 - `refund(invoiceId[, amount])` sends tUSD8 from the merchant back to the original payer. The
-  merchant calls it, or an operator the merchant has authorised with `setRefundOperator`.
+  merchant calls it, or an operator the merchant has authorised with `setRefundOperator`, or with
+  `setRefundOperatorWithSig`: the merchant's EIP-712 signature, submitted by anyone, so the
+  merchant needs no gas.
 - Rejects expired, already-paid and altered invoices. Emits `InvoicePaid` and `InvoiceRefunded`.
 - The router never keeps a balance: funds move payer to merchant inside one transaction.
 
@@ -130,10 +135,17 @@ PAYMENT-SIGNATURE: base64({ x402Version: 2, accepted, payload: { signature, ... 
 balance), `dualpay-agent-wallet` (a `PayIntent` signature for an AgentWallet) and `dualpay-onchain`
 (the agent paid on-chain itself and presents the transaction hash).
 
-**Refund.** `POST /v1/invoices/:id/refund` (or the dashboard, or the WooCommerce admin). The refund
-goes from the merchant's payout address to the original payer through the router. The merchant
-either sends it from their wallet in the dashboard, or enables API refunds once (authorise the
-DualPay relayer as refund operator and approve the router for an allowance).
+**Refund.** `POST /v1/invoices/:id/refund` (or the dashboard, or the WooCommerce or Shopify admin).
+The refund goes from the merchant's payout address to the original payer through the router, sent
+by the DualPay relayer. The merchant enables refunds once with two signatures and no gas: an
+EIP-2612 permit approving the router for a refund limit, and a `RefundOperator` authorisation for
+the relayer. The relayer submits both.
+
+**Withdraw.** Payments already sit in the merchant's payout wallet; DualPay holds nothing. To move
+tUSD8 elsewhere (an exchange, another wallet), the merchant enters an address and amount under
+Account > Withdraw and signs an EIP-3009 `TransferWithAuthorization` with the payout wallet. The
+relayer submits it, so the merchant needs no gas. The signature fixes sender, recipient and amount.
+At most 20 relayed withdrawals per merchant per 24 hours, since the relayer pays their gas.
 
 **Limit breach.** An agent paying from an AgentWallet asks for more than its cap, exceeds its daily
 limit, or tries a merchant that is not on the allowlist. The wallet contract reverts, nothing
@@ -158,7 +170,8 @@ What `.env` needs:
 | `VOUCHER_SIGNER_PRIVATE_KEY` | signs invoice vouchers; holds no funds (`cast wallet new`) |
 | `RELAYER_PRIVATE_KEY` | pays gas for relayed payments and refunds; needs a little tQDAY |
 | `SESSION_SECRET` | `openssl rand -hex 32` |
-| `APP_URL` | public URL of the app; also the passkey origin |
+| `APP_URL` | public URL of the app |
+| `NEXT_PUBLIC_PRIVY_APP_ID`, `PRIVY_APP_SECRET` | Privy app for merchant sign-in and wallets (dashboard.privy.io). Enable Google and passkey login and add `APP_URL` as an allowed origin |
 
 To deploy your own contracts:
 
@@ -171,7 +184,8 @@ forge script script/Deploy.s.sol --rpc-url aevum --broadcast --legacy
 Development without Docker: `docker compose up -d db`, `pnpm install`,
 `pnpm --filter @dualpay/web db:migrate`, `pnpm dev`.
 
-Create a merchant by signing up with a passkey at `/signup`, or from the command line:
+Create a merchant by signing up at `/signup` (Google or a passkey, through Privy), or,
+for API-only testing, from the command line (such a merchant has no dashboard sign-in):
 
 ```sh
 pnpm --filter @dualpay/web seed "Demo Store" 0xYourPayoutAddress [webhookUrl]
@@ -203,7 +217,7 @@ curl -X POST $APP_URL/v1/invoices \
 
 Invoice statuses: `pending`, `paid`, `expired`, `partially_refunded`, `refunded`.
 
-**Webhooks:** `invoice.paid`, `invoice.expired`, `invoice.refunded`. Each request carries
+**Webhooks:** `invoice.paid`, `invoice.expired`, `invoice.refunded`, and `ping` (the dashboard's test button). Each request carries
 `DualPay-Signature: t=<unix>,v1=<hex>` where `v1 = HMAC-SHA256(secret, "<t>.<raw body>")`. Failed
 deliveries are retried after 10 s, 30 s, 2 min, 10 min and 1 h; the dashboard shows the delivery log
 and can retry by hand. `verifyWebhook` in the SDK and `examples/webhook-receiver.mjs` show
@@ -245,9 +259,11 @@ only offered when the store currency is USD.
 **This is not a native Shopify payment gateway.** Shopify only lets approved Payments Partners add
 an off-site payment method to checkout. Instead the merchant adds a *manual payment method* named
 "Pay with tUSD8 (DualPay)". The app receives `orders/create`, creates an invoice for orders that
-used that method, emails the pay link, shows it on the thank-you and order status pages through a
-UI extension, and on `invoice.paid` marks the order as paid through the Admin GraphQL API and
-writes the transaction hash to the order note.
+used that method, shows a **Complete payment** button on the thank-you and order status pages
+through a UI extension, and on a signed `invoice.paid` marks the order as paid through the Admin
+GraphQL API. Connecting it registers its own webhook endpoint through `/v1/webhook_endpoints`.
+Refunds recorded in Shopify go through the refund API. It is its own pnpm workspace: run
+`pnpm install` in `apps/shopify`.
 
 ## Security model
 
@@ -266,7 +282,12 @@ writes the transaction hash to the order note.
 - **API keys** are stored as SHA-256 hashes. Rotation issues a new key and keeps the old one for
   24 hours, or revokes it at once.
 - **Webhooks** in both directions are HMAC-verified over the raw body with a timestamp.
-- **Merchant login** is a passkey (WebAuthn). No passwords.
+- **Merchant login** is Google or a passkey, through Privy. The server verifies
+  Privy's access token and matches accounts on the Privy user ID, never on email, then issues its
+  own session cookie. No passwords.
+- **Payout wallets** must be one of the merchant's own wallets according to Privy: the wallet
+  Privy creates at sign-up, or a wallet they linked. DualPay never sees the keys; the merchant can
+  export the created wallet's key from the dashboard.
 - **Confirmations.** The indexer acts on events `CONFIRMATIONS` blocks behind the head (default 2).
   Invoices expire on chain time, after every block in which they could be paid has been indexed.
 

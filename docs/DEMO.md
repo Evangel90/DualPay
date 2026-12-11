@@ -5,7 +5,8 @@
 - DualPay running (`docker compose up`), contracts deployed, relayer funded with tQDAY.
 - Three browser profiles or wallets on Aevum (chain 44005):
   **merchant** (payout address), **customer** (holds tUSD8), **owner** (holds tUSD8 and tQDAY).
-- Merchant account created at `/signup`; API key copied.
+- Merchant account created at `/signup` (Google or a passkey, through Privy); API key copied.
+- Refunds enabled under Dashboard > Account > Refunds (two signatures, no gas).
 - Webhook receiver running, with its URL saved under Dashboard > Webhooks:
   `WEBHOOK_SECRET=whsec_... node examples/webhook-receiver.mjs`
 - WooCommerce test store up (`plugins/woocommerce`), configured with a second merchant's key.
@@ -32,7 +33,7 @@ and the `invoice.paid` line in the webhook receiver terminal.
 
 Say: "The money went from the customer to the merchant in one transaction. DualPay never held it."
 
-## 3. An agent pays the same kind of invoice over HTTP 402 (60 s)
+## 3. An agent pays the same kind of invoice over x402 (60 s)
 
 Create a second invoice for 3.00 and copy its `pay_url`.
 
@@ -68,7 +69,8 @@ Then refund 1.50 from the order screen and show the refund note with its transac
 
 ## 6. Refund and close (30 s)
 
-Back in the DualPay dashboard, open the first invoice and refund it with the merchant wallet.
+Back in the DualPay dashboard, open the first invoice and click **Refund**. DualPay's relayer sends it from
+the payout wallet, which holds no gas.
 Show the status change to `refunded` and the `invoice.refunded` webhook.
 
 Shopify, if a dev store is connected: place an order with the manual method, show the pay link

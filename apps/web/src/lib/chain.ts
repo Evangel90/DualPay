@@ -31,7 +31,9 @@ export const routerAbi = parseAbi([
   "function refund(bytes32 invoiceId)",
   "function refund(bytes32 invoiceId, uint256 amount)",
   "function setRefundOperator(address operator, bool allowed)",
+  "function setRefundOperatorWithSig(address merchant, address operator, bool allowed, uint256 deadline, bytes signature)",
   "function isRefundOperator(address merchant, address operator) view returns (bool)",
+  "function nonces(address merchant) view returns (uint256)",
   "function invoiceDigest(Invoice invoice) view returns (bytes32)",
   "function payments(bytes32 invoiceId) view returns (Payment)",
   "function isPaid(bytes32 invoiceId) view returns (bool)",
@@ -46,6 +48,9 @@ export const routerAbi = parseAbi([
   "error InvoiceNotPaid(bytes32 invoiceId)",
   "error NotMerchantOrOperator()",
   "error RefundExceedsPayment(uint256 requested, uint256 refundable)",
+  "error SignatureExpired(uint256 deadline)",
+  "error InvalidSignature()",
+  "error ZeroAddress()",
 ]);
 
 export const agentWalletAbi = parseAbi([
@@ -105,7 +110,32 @@ export const erc20Abi = parseAbi([
   "function approve(address spender, uint256 amount) returns (bool)",
   "function transfer(address to, uint256 amount) returns (bool)",
   "function authorizationState(address authorizer, bytes32 nonce) view returns (bool)",
+  "function nonces(address owner) view returns (uint256)",
+  "function permit(address owner, address spender, uint256 value, uint256 deadline, uint8 v, bytes32 r, bytes32 s)",
+  "function transferWithAuthorization(address from, address to, uint256 value, uint256 validAfter, uint256 validBefore, bytes32 nonce, uint8 v, bytes32 r, bytes32 s)",
 ]);
+
+/** EIP-712 type a merchant signs to let an operator (the DualPay relayer) trigger refunds. */
+export const refundOperatorTypes = {
+  RefundOperator: [
+    { name: "merchant", type: "address" },
+    { name: "operator", type: "address" },
+    { name: "allowed", type: "bool" },
+    { name: "nonce", type: "uint256" },
+    { name: "deadline", type: "uint256" },
+  ],
+} as const;
+
+/** EIP-2612 permit: approves the router to move tUSD8 for refunds, signed instead of sent. */
+export const permitTypes = {
+  Permit: [
+    { name: "owner", type: "address" },
+    { name: "spender", type: "address" },
+    { name: "value", type: "uint256" },
+    { name: "nonce", type: "uint256" },
+    { name: "deadline", type: "uint256" },
+  ],
+} as const;
 
 /** EIP-712 types of the invoice voucher the router verifies. */
 export const invoiceTypes = {
@@ -120,6 +150,18 @@ export const invoiceTypes = {
 /** EIP-3009 type the payer signs for a relayed payment. */
 export const receiveWithAuthorizationTypes = {
   ReceiveWithAuthorization: [
+    { name: "from", type: "address" },
+    { name: "to", type: "address" },
+    { name: "value", type: "uint256" },
+    { name: "validAfter", type: "uint256" },
+    { name: "validBefore", type: "uint256" },
+    { name: "nonce", type: "bytes32" },
+  ],
+} as const;
+
+/** EIP-3009 type a merchant signs to move tUSD8 out of the payout wallet; anyone (the relayer) may submit it. */
+export const transferWithAuthorizationTypes = {
+  TransferWithAuthorization: [
     { name: "from", type: "address" },
     { name: "to", type: "address" },
     { name: "value", type: "uint256" },

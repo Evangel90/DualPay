@@ -51,6 +51,13 @@ export const env = {
   get routerDeployBlock() {
     return process.env.ROUTER_DEPLOY_BLOCK ? BigInt(process.env.ROUTER_DEPLOY_BLOCK) : undefined;
   },
+  /** Privy app (sign-in and merchant wallets). The app ID is public; the secret stays on the server. */
+  get privyAppId() {
+    return required("NEXT_PUBLIC_PRIVY_APP_ID");
+  },
+  get privyAppSecret() {
+    return required("PRIVY_APP_SECRET");
+  },
   get workerDisabled() {
     return process.env.DISABLE_WORKER === "1";
   },

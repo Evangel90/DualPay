@@ -8,6 +8,34 @@
       "when": 1796397305232,
       "tag": "0000_bizarre_weapon_omega",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796631504968,
+      "tag": "0001_oauth_accounts",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796633097231,
+      "tag": "0002_webhook_endpoints",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796939019024,
+      "tag": "0003_privy",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796947682032,
+      "tag": "0004_withdrawals",
+      "breakpoints": true
     }
   ]
 }

@@ -49,7 +49,7 @@ export async function getPaymentRequirements(
 }
 
 /**
- * Pays a DualPay invoice over HTTP 402:
+ * Pays a DualPay invoice over x402:
  *   1. GET the pay URL, receive 402 with x402 payment requirements.
  *   2. Sign a payment for the chosen scheme (no transaction, no gas).
  *   3. Retry with the PAYMENT-SIGNATURE header; the server settles on-chain and returns a receipt.
@@ -86,10 +86,12 @@ export async function payInvoice(payUrl: string, options: PayOptions): Promise<P
   });
   if (!res.ok) {
     const body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
+    // A 402 carries `error` (text) and `error_code`; any other status uses the API's { error: { code, message } }.
+    const nested = typeof body.error === "object" && body.error !== null ? (body.error as { code?: string; message?: string }) : null;
     throw new DualPayError(
-      (body.error as string) ?? `Payment failed with HTTP ${res.status}`,
+      nested?.message ?? (typeof body.error === "string" ? body.error : `Payment failed with HTTP ${res.status}`),
       res.status,
-      (body.error_code as string) ?? "payment_failed",
+      nested?.code ?? (body.error_code as string) ?? "payment_failed",
       body,
     );
   }

@@ -2,14 +2,10 @@
 
 import Link from "next/link";
 import { use, useCallback, useEffect, useState } from "react";
-import { parseUnits } from "viem";
-import { AddressLink, CopyButton, formatDate, Notice, Row, StatusBadge, TxLink } from "@/components/ui";
-import { WalletGate } from "@/components/wallet";
+import { AddressLink, CopyButton, formatDate, Notice, Panel, Row, Skeleton, StatusBadge, TxLink } from "@/components/ui";
+import { RefundSetup, useRefundStatus } from "@/components/dashboard/RefundSetup";
 import { api, ApiRequestError, errorMessage } from "@/lib/api";
-import { routerAbi, TOKEN_DECIMALS } from "@/lib/chain";
-import { ensureAllowance, sendAndWait } from "@/lib/tx";
 import type { Invoice } from "@/lib/types";
-import { useMe } from "../../layout";
 
 export default function InvoiceDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = use(params);
@@ -32,20 +28,38 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
   }, [load]);
 
   if (notFound) return <Notice tone="bad">Invoice not found.</Notice>;
-  if (!invoice) return <p className="text-sm text-muted">Loading…</p>;
+  if (!invoice) {
+    return (
+      <div className="space-y-4">
+        <Skeleton className="h-8 w-72" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
+      </div>
+    );
+  }
   const refundable = invoice.status === "paid" || invoice.status === "partially_refunded";
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center gap-3">
-        <Link href="/dashboard" className="text-sm text-muted hover:text-ink">
-          ← Invoices
+    <>
+      <div className="space-y-3">
+        <Link href="/dashboard/payments" className="text-sm text-muted hover:text-ink">
+          ← Payments
         </Link>
-        <h1 className="mono text-lg font-semibold">{invoice.id}</h1>
-        <StatusBadge status={invoice.status} />
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="space-y-1">
+            <div className="flex flex-wrap items-center gap-3">
+              <h1 className="font-display text-3xl font-semibold tracking-[-0.02em]">{invoice.description || "Invoice"}</h1>
+              <StatusBadge status={invoice.status} />
+            </div>
+            <p className="font-mono text-xs text-muted">{invoice.id}</p>
+          </div>
+          <p className="text-3xl font-semibold tracking-[-0.04em] tabular-nums">
+            {invoice.amount} <span className="text-base font-normal text-muted">{invoice.currency}</span>
+          </p>
+        </div>
       </div>
 
-      <dl className="card">
+      <Panel title="Details">
+      <dl>
         <Row label="Amount">
           {invoice.amount} {invoice.currency}
           {invoice.refunded_amount !== "0.00" && <span className="text-muted"> · refunded {invoice.refunded_amount}</span>}
@@ -58,13 +72,13 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
         </Row>
         <Row label="Checkout page (people)">
           <span className="flex flex-wrap items-center gap-2">
-            <a className="mono text-accent hover:underline" href={invoice.checkout_url} target="_blank" rel="noreferrer">
+            <a className="mono text-signal-700 hover:underline" href={invoice.checkout_url} target="_blank" rel="noreferrer">
               {invoice.checkout_url}
             </a>
             <CopyButton value={invoice.checkout_url} />
           </span>
         </Row>
-        <Row label="Pay URL (agents, HTTP 402)">
+        <Row label="Pay URL (agents, x402)">
           <span className="flex flex-wrap items-center gap-2">
             <span className="mono">{invoice.pay_url}</span>
             <CopyButton value={invoice.pay_url} />
@@ -88,106 +102,72 @@ export default function InvoiceDetailPage({ params }: { params: Promise<{ id: st
           <span className="mono">{invoice.chain.invoice.id}</span>
         </Row>
       </dl>
+      </Panel>
 
       {refundable && <RefundPanel invoice={invoice} onDone={load} />}
-    </div>
+    </>
   );
 }
 
 function RefundPanel({ invoice, onDone }: { invoice: Invoice; onDone: () => void }) {
-  const me = useMe();
   const remaining = (Number(invoice.amount) - Number(invoice.refunded_amount)).toFixed(2);
   const [amount, setAmount] = useState(remaining);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [message, setMessage] = useState<{ tone: "ok" | "bad" | "info"; text: string } | null>(null);
-  const [needsSetup, setNeedsSetup] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState<{ tone: "ok" | "bad"; text: string } | null>(null);
+  const refunds = useRefundStatus();
+  // Refunds come out of the address the invoice was paid to, which differs if the payout address changed since.
+  const otherAddress =
+    refunds.status && refunds.status.payout_address.toLowerCase() !== invoice.merchant.address.toLowerCase();
 
-  async function run(label: string, action: () => Promise<string>) {
-    setBusy(label);
+  async function refund(e: React.FormEvent) {
+    e.preventDefault();
+    setBusy(true);
     setMessage(null);
     try {
-      setMessage({ tone: "ok", text: await action() });
+      await api(`/v1/invoices/${invoice.id}/refund`, { body: { amount } });
+      setMessage({ tone: "ok", text: "Refund submitted. The status updates once the transaction is confirmed." });
       onDone();
+      void refunds.reload();
     } catch (err) {
-      if (err instanceof ApiRequestError && err.code === "refund_not_authorized") setNeedsSetup(true);
       setMessage({ tone: "bad", text: errorMessage(err) });
     } finally {
-      setBusy(null);
+      setBusy(false);
     }
   }
 
-  const viaRelayer = () =>
-    run("relayer", async () => {
-      await api(`/v1/invoices/${invoice.id}/refund`, { body: { amount } });
-      return "Refund submitted. The status updates once the transaction is confirmed.";
-    });
-
-  const viaWallet = (wallet: `0x${string}`) =>
-    run("wallet", async () => {
-      const value = parseUnits(amount, TOKEN_DECIMALS);
-      await ensureAllowance(me.token, wallet, me.router, value);
-      await sendAndWait({
-        address: me.router,
-        abi: routerAbi,
-        functionName: "refund",
-        args: [invoice.chain.invoice.id as `0x${string}`, value],
-      });
-      return "Refund sent. The status updates once the transaction is confirmed.";
-    });
-
-  const enableRelayer = (wallet: `0x${string}`) =>
-    run("setup", async () => {
-      if (!me.relayer) throw new Error("This server has no relayer configured");
-      await sendAndWait({
-        address: me.router,
-        abi: routerAbi,
-        functionName: "setRefundOperator",
-        args: [me.relayer, true],
-      });
-      await ensureAllowance(me.token, wallet, me.router, parseUnits(amount, TOKEN_DECIMALS));
-      setNeedsSetup(false);
-      return "API refunds enabled for this amount. You can now refund through DualPay.";
-    });
-
   return (
-    <div className="card space-y-4">
-      <h2 className="font-medium">Refund</h2>
-      <p className="text-sm text-muted">
-        Refunds go from your payout address back to the original payer. DualPay never holds your funds: either send the
-        refund from your wallet, or let the DualPay relayer trigger it within an allowance you approve.
-      </p>
-      <label className="block w-40">
-        <span className="label">Amount (max {remaining})</span>
-        <input className="input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" />
-      </label>
+    <Panel
+      title="Refund"
+      body="Refunds go from the payout wallet back to the original payer. DualPay never holds your funds and pays the gas."
+    >
+      {refunds.error && <Notice tone="bad">{refunds.error}</Notice>}
+      {otherAddress ? (
+        <Notice>
+          This invoice was paid to {invoice.merchant.address}, not your current payout wallet. Refund it through the API once refunds are
+          enabled for that address.
+        </Notice>
+      ) : refunds.status && !refunds.status.enabled ? (
+        <RefundSetup status={refunds.status} onChange={refunds.reload} />
+      ) : (
+        <form onSubmit={refund} className="flex flex-wrap items-end gap-2">
+          <label className="block w-40">
+            <span className="label">Amount (max {remaining})</span>
+            <input className="input" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" required />
+          </label>
+          <button className="btn" disabled={busy || !refunds.status}>
+            {busy ? "Submitting…" : "Refund"}
+          </button>
+        </form>
+      )}
+      {refunds.status?.enabled && !otherAddress && (
+        <p className="text-sm text-muted">
+          Refund limit left: {refunds.status.allowance} tUSD8.{" "}
+          <Link className="underline" href="/dashboard/account#refunds">
+            Change it
+          </Link>
+        </p>
+      )}
       {message && <Notice tone={message.tone}>{message.text}</Notice>}
-      <div className="flex flex-wrap gap-2">
-        <button className="btn-secondary" disabled={busy !== null} onClick={viaRelayer}>
-          {busy === "relayer" ? "Submitting…" : "Refund via DualPay relayer"}
-        </button>
-      </div>
-      <div className="max-w-sm border-t border-line pt-4">
-        <WalletGate>
-          {(wallet) =>
-            wallet.toLowerCase() !== invoice.merchant.address.toLowerCase() ? (
-              <Notice tone="bad">
-                Connect the payout address {invoice.merchant.address} to refund from your wallet.
-              </Notice>
-            ) : (
-              <div className="flex flex-wrap gap-2">
-                <button className="btn" disabled={busy !== null} onClick={() => viaWallet(wallet)}>
-                  {busy === "wallet" ? "Check your wallet…" : "Refund with wallet"}
-                </button>
-                {needsSetup && (
-                  <button className="btn-secondary" disabled={busy !== null} onClick={() => enableRelayer(wallet)}>
-                    {busy === "setup" ? "Check your wallet…" : "Enable API refunds"}
-                  </button>
-                )}
-              </div>
-            )
-          }
-        </WalletGate>
-      </div>
-    </div>
+    </Panel>
   );
 }

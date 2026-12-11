@@ -1,23 +1,54 @@
 === DualPay for WooCommerce ===
-Requires at least: 6.4
-Requires PHP: 7.4
-Stable tag: 0.1.0
+Contributors: dualpay
+Tags: crypto, payments, stablecoin, checkout
+Requires at least: 6.5
+Tested up to: 6.8
+Requires PHP: 8.1
+Stable tag: 0.2.0
 License: MIT
 
-Accept tUSD8 on the QDay Aevum testnet through DualPay's hosted checkout.
+Accept tUSD8 on the QDay Aevum testnet. The order total goes straight to your own payout address.
 
 == Description ==
 
-* Customers choose "Pay with tUSD8 (DualPay)" at checkout (classic or block checkout) and pay on DualPay's hosted page.
-* The order is put on hold, then completed when DualPay's signed `invoice.paid` webhook arrives. The transaction hash is stored as the order's transaction ID.
-* Unpaid orders are cancelled when the invoice expires.
-* Refunds from the WooCommerce admin are sent on-chain through DualPay's refund API.
+DualPay adds a payment method to your WooCommerce checkout. Customers are sent to DualPay's checkout page and pay the order total in tUSD8 from their wallet. The money goes straight to your DualPay payout address, in the same transaction. DualPay never holds it.
 
-Currency: tUSD8 is charged 1:1 with the order total, so the gateway is only offered when the store currency is USD.
+* Works with the classic checkout and the block checkout.
+* Orders are marked paid only when DualPay confirms the payment on-chain, never because a customer returned to your store.
+* Unpaid orders are cancelled when the payment link expires.
+* Refund from the order screen: DualPay sends the tUSD8 from your payout address back to the customer's wallet. The order gets a note when the refund is confirmed.
 
-== Setup ==
+**Testnet only.** DualPay runs on the QDay Aevum testnet. Payments use test tokens with no value.
 
-1. Install and activate the plugin, then open WooCommerce > Settings > Payments > DualPay.
-2. Enter the API base URL of your DualPay server and an API key from the DualPay dashboard.
-3. In the DualPay dashboard, under Webhooks, set the endpoint to the URL shown in the plugin settings and copy the signing secret into the plugin.
-4. To refund from WooCommerce, enable API refunds once from a paid invoice in the DualPay dashboard.
+== Installation ==
+
+1. Get an API key: open your DualPay dashboard, go to Developers and click Create API key.
+2. In WordPress, go to Plugins > Add New > Upload Plugin, choose the zip, then Install and Activate.
+3. Go to WooCommerce > Settings > Payments > DualPay. Tick Enable, enter the API base URL of your DualPay server, paste the API key and save. The plugin checks the key and sets up webhooks for your store.
+4. Your store currency must be US dollar (USD). The order total is charged 1:1 in tUSD8.
+
+DualPay must be able to reach your store's address to tell it when an order is paid. http works, so a local test store is fine.
+
+== Frequently Asked Questions ==
+
+= When is an order marked paid? =
+
+When DualPay's invoice.paid webhook arrives with a valid signature, the invoice belongs to the order and the amount matches the order total. This usually takes a few seconds after the customer pays. The order-received page also asks DualPay for the invoice, in case the webhook is late. If the amount does not match, the order is put on hold for you to check.
+
+= What do I need to do before refunding from WooCommerce? =
+
+Enable refunds once. DualPay never holds your funds, so a refund is sent from your payout wallet. In the DualPay dashboard open Account > Refunds, choose a refund limit and click Enable refunds: two signatures, no gas. Until then a refund from WooCommerce fails, and the order note says what to do.
+
+= What happens to an order the customer never pays? =
+
+It stays Pending payment until its payment link expires (60 minutes by default, set under Payment link lifetime), then it is cancelled and any held stock is released.
+
+== Changelog ==
+
+= 0.2.0 =
+* Webhooks are set up automatically when you save the settings. There is no signing secret to copy.
+* Payments are checked against the order's total and invoice. The order-received page waits for confirmation.
+* Refunds are confirmed by invoice.refunded, and refunds made outside WooCommerce are recorded.
+
+= 0.1.0 =
+* First release.

@@ -1,24 +1,26 @@
 <?php
 /**
- * Plugin Name: DualPay for WooCommerce
- * Description: Accept tUSD8 on the QDay Aevum testnet. Customers pay on DualPay's hosted checkout; funds go straight to your wallet.
- * Version: 0.1.0
- * Author: DualPay
- * License: MIT
- * Requires Plugins: woocommerce
- * Requires at least: 6.4
- * Requires PHP: 7.4
- * WC requires at least: 8.0
- * Text Domain: dualpay
+ * Plugin Name:          DualPay for WooCommerce
+ * Description:          Accept tUSD8 on the QDay Aevum testnet. Customers pay on DualPay's checkout page; the order total goes straight to your own payout address.
+ * Version:              0.2.0
+ * Requires at least:    6.5
+ * Requires PHP:         8.1
+ * Requires Plugins:     woocommerce
+ * WC requires at least: 8.5
+ * WC tested up to:      11.2
+ * Author:               DualPay
+ * License:              MIT
+ * Text Domain:          dualpay-for-woocommerce
+ *
+ * @package DualPay
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'DUALPAY_WC_VERSION', '0.1.0' );
-define( 'DUALPAY_WC_FILE', __FILE__ );
-define( 'DUALPAY_WC_DIR', plugin_dir_path( __FILE__ ) );
+const DUALPAY_WC_VERSION = '0.2.0';
+const DUALPAY_WC_FILE    = __FILE__;
 
-// Works with High-Performance Order Storage and the block-based cart/checkout.
+// Works with WooCommerce's order tables (HPOS) and the block checkout.
 add_action(
 	'before_woocommerce_init',
 	function () {
@@ -35,34 +37,36 @@ add_action(
 		if ( ! class_exists( 'WC_Payment_Gateway' ) ) {
 			return;
 		}
-		require_once DUALPAY_WC_DIR . 'includes/class-dualpay-api.php';
-		require_once DUALPAY_WC_DIR . 'includes/class-wc-gateway-dualpay.php';
-		require_once DUALPAY_WC_DIR . 'includes/class-dualpay-webhook.php';
+		require_once __DIR__ . '/includes/class-dualpay-signature.php';
+		require_once __DIR__ . '/includes/class-dualpay-amount.php';
+		require_once __DIR__ . '/includes/class-dualpay-api.php';
+		require_once __DIR__ . '/includes/class-dualpay-orders.php';
+		require_once __DIR__ . '/includes/class-wc-gateway-dualpay.php';
+		require_once __DIR__ . '/includes/class-dualpay-webhook.php';
 
 		add_filter(
 			'woocommerce_payment_gateways',
 			function ( $gateways ) {
-				$gateways[] = 'WC_Gateway_DualPay';
+				$gateways[] = WC_Gateway_DualPay::class;
 				return $gateways;
 			}
 		);
-
-		DualPay_Webhook::init();
+		DualPay_Webhook::register();
+		DualPay_Orders::register();
 	}
 );
 
-// Block-based checkout.
 add_action(
 	'woocommerce_blocks_loaded',
 	function () {
 		if ( ! class_exists( \Automattic\WooCommerce\Blocks\Payments\Integrations\AbstractPaymentMethodType::class ) ) {
 			return;
 		}
-		require_once DUALPAY_WC_DIR . 'includes/class-dualpay-blocks.php';
+		require_once __DIR__ . '/includes/class-dualpay-blocks.php';
 		add_action(
 			'woocommerce_blocks_payment_method_type_registration',
-			function ( $registry ) {
-				$registry->register( new DualPay_Blocks_Support() );
+			function ( \Automattic\WooCommerce\Blocks\Payments\PaymentMethodRegistry $registry ) {
+				$registry->register( new DualPay_Blocks() );
 			}
 		);
 	}
@@ -72,7 +76,7 @@ add_filter(
 	'plugin_action_links_' . plugin_basename( __FILE__ ),
 	function ( $links ) {
 		$url = admin_url( 'admin.php?page=wc-settings&tab=checkout&section=dualpay' );
-		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'dualpay' ) . '</a>' );
+		array_unshift( $links, '<a href="' . esc_url( $url ) . '">' . esc_html__( 'Settings', 'dualpay-for-woocommerce' ) . '</a>' );
 		return $links;
 	}
 );

@@ -28,6 +28,11 @@ createServer((req, res) => {
       return;
     }
     const event = JSON.parse(raw);
+    if (event.type === "ping") {
+      console.log("ping (test event from the dashboard)");
+      res.writeHead(200).end("ok");
+      return;
+    }
     const inv = event.data.invoice;
     console.log(`${event.type} ${inv.id} status=${inv.status} amount=${inv.amount} tx=${inv.payment?.tx_hash ?? "-"}`);
     res.writeHead(200).end("ok");

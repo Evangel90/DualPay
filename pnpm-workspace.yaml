@@ -2,3 +2,6 @@ packages:
   - "apps/*"
   - "packages/*"
   - "examples"
+  # The Shopify app is its own pnpm workspace (with its checkout extension), with its own lockfile, so its
+  # dependencies (Prisma, React Router, the Shopify CLI) never change how apps/web resolves its packages.
+  - "!apps/shopify"

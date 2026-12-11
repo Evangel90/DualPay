@@ -1,52 +1,528 @@
 @import "tailwindcss";
 
+/*
+ * DualPay's design tokens. Neutrals are Tailwind's cool `slate`. The brand has two accents, one per kind of payer:
+ * `signal` blue for people and `agent` amber for AI agents. `paid` green marks settlement and paid states.
+ */
 @theme inline {
-  --color-ink: #14161a;
-  --color-muted: #646b78;
-  --color-line: #e3e6eb;
+  --color-ink: #0b0e17;
+  --color-canvas: #f3f5f8;
+  --color-muted: #5b6474;
+  --color-line: #e2e6ec;
   --color-surface: #ffffff;
-  --color-canvas: #f5f6f8;
-  --color-accent: #1f5eff;
+  --color-accent: #2545f5;
   --color-accent-ink: #ffffff;
-  --color-ok: #117a4b;
+  --color-ok: #0a7d55;
   --color-warn: #a15c00;
   --color-bad: #b3261e;
-  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --color-signal-50: #eef3ff;
+  --color-signal-100: #dce6ff;
+  --color-signal-200: #bfd0ff;
+  --color-signal-300: #93b0ff;
+  --color-signal-400: #6488ff;
+  --color-signal-500: #3b63ff;
+  --color-signal-600: #2545f5;
+  --color-signal-700: #1c34d6;
+  --color-signal-800: #1c2ead;
+  --color-signal-900: #1d2d88;
+
+  --color-agent-50: #fffbeb;
+  --color-agent-100: #fef3c7;
+  --color-agent-200: #fde68a;
+  --color-agent-300: #fcd34d;
+  --color-agent-400: #fbbf24;
+  --color-agent-500: #f59e0b;
+  --color-agent-600: #d97706;
+  --color-agent-700: #b45309;
+  --color-agent-800: #92400e;
+  --color-agent-900: #78350f;
+
+  --color-paid-50: #ecfdf5;
+  --color-paid-100: #d1fae5;
+  --color-paid-200: #a7f3d0;
+  --color-paid-300: #6ee7b7;
+  --color-paid-400: #34d399;
+  --color-paid-500: #10b981;
+  --color-paid-600: #059669;
+  --color-paid-700: #047857;
+  --color-paid-800: #065f46;
+  --color-paid-900: #064e3b;
+
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  --shadow-card: 0 1px 0 0 rgb(11 14 23 / 0.06), 0 1px 3px 0 rgb(11 14 23 / 0.04);
+  --shadow-lift: 0 24px 60px -20px rgb(11 14 23 / 0.28);
+}
+
+/* Anchor jumps land below the sticky header. */
+html {
+  scroll-padding-top: 5rem;
 }
 
 body {
-  background: var(--color-canvas);
+  background: #ffffff;
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: "ss01", "cv11";
+}
+
+/* One visible keyboard focus style everywhere; mouse clicks don't show it. */
+:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+:focus:not(:focus-visible) {
+  outline: none;
+}
+.on-dark :focus-visible {
+  outline-color: var(--color-signal-300);
 }
 
 @layer components {
+  /* Marketing type scale: large, tight, confident. */
+  .display-1 {
+    @apply font-display text-[2.75rem] leading-[0.98] font-semibold tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem];
+  }
+  .display-2 {
+    @apply font-display text-[2.15rem] leading-[1.02] font-semibold tracking-[-0.03em] sm:text-5xl lg:text-6xl;
+  }
+  .display-3 {
+    @apply font-display text-2xl leading-tight font-semibold tracking-[-0.02em] sm:text-3xl;
+  }
+  .eyebrow {
+    @apply text-sm font-medium;
+  }
+
+  /* Pill buttons for marketing pages. */
+  .pill-ink,
+  .pill-signal,
+  .pill-light,
+  .pill-outline,
+  .pill-outline-dark {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-[15px] font-medium whitespace-nowrap transition-colors;
+  }
+  .pill-ink {
+    @apply bg-ink text-white hover:bg-slate-800;
+  }
+  .pill-signal {
+    @apply bg-signal-500 text-white hover:bg-signal-400;
+  }
+  .pill-light {
+    @apply bg-white text-ink hover:bg-slate-200;
+  }
+  .pill-outline {
+    @apply border border-slate-300 bg-white/60 text-ink hover:border-slate-500 hover:bg-white;
+  }
+  .pill-outline-dark {
+    @apply border border-white/25 text-white hover:border-white/60 hover:bg-white/5;
+  }
+
+  /* App (dashboard, checkout, sign-in) building blocks. */
   .card {
-    @apply rounded-xl border border-line bg-surface p-5;
+    @apply rounded-2xl border border-line bg-surface p-5 shadow-card;
   }
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-ink transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-accent {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-signal-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-signal-500 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:bg-canvas disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-line bg-surface px-4 py-2 text-sm font-medium text-ink transition hover:border-slate-400 disabled:cursor-not-allowed disabled:opacity-50;
   }
   .btn-danger {
-    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-bad/30 bg-surface px-3 py-1.5 text-sm font-medium text-bad transition hover:bg-bad/5 disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-bad/30 bg-surface px-3 py-1.5 text-sm font-medium text-bad transition hover:bg-bad/5 disabled:opacity-50;
   }
   .input {
-    @apply w-full rounded-lg border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-accent focus:ring-2 focus:ring-accent/20;
+    @apply w-full rounded-xl border border-line bg-surface px-3 py-2 text-sm outline-none focus:border-signal-500 focus:ring-2 focus:ring-signal-500/20;
   }
   .label {
-    @apply mb-1 block text-xs font-medium tracking-wide text-muted uppercase;
+    @apply mb-1 block text-[13px] font-medium text-muted;
   }
   .mono {
     @apply font-mono text-[13px] break-all;
   }
   .th {
-    @apply px-3 py-2 text-left text-xs font-medium tracking-wide text-muted uppercase;
+    @apply px-4 py-2.5 text-left text-[13px] font-medium text-muted;
   }
   .td {
-    @apply border-t border-line px-3 py-2.5 text-sm;
+    @apply border-t border-line px-4 py-3 text-sm;
+  }
+
+  /*
+   * A bigger touch area for a small control without changing how it looks: an invisible box at least 44px square,
+   * centred on the control.
+   */
+  .tap,
+  .prose-doc .code-block-bar button {
+    position: relative;
+  }
+  .tap::after,
+  .prose-doc .code-block-bar button::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: max(100%, 2.75rem);
+    height: max(100%, 2.75rem);
+    transform: translate(-50%, -50%);
+  }
+
+  /*
+   * A table that turns into stacked rows on phones and small tablets: each row wraps its cells onto lines, a cell with `data-label`
+   * shows that label first, and the last cell (actions) or a cell spanning the row takes a line of its own.
+   */
+  @media (max-width: 767.98px) {
+    .stack-table thead {
+      display: none;
+    }
+    .stack-table,
+    .stack-table caption,
+    .stack-table tbody {
+      display: block;
+    }
+    .stack-table tr {
+      @apply flex flex-wrap items-center gap-x-3 gap-y-1.5 border-t border-line px-4 py-3;
+    }
+    .stack-table tbody tr:first-child {
+      @apply border-t-0;
+    }
+    .stack-table td {
+      @apply block border-t-0 p-0;
+    }
+    .stack-table td[data-label]::before {
+      content: attr(data-label) " ";
+      @apply font-sans text-muted;
+    }
+    .stack-table td:last-child:not(:first-child),
+    .stack-table td[colspan] {
+      @apply basis-full;
+    }
+    .stack-table td:last-child:empty {
+      display: none;
+    }
+  }
+
+  /* Phones and tablets: buttons and fields are at least 40px tall, so they're easy to tap. */
+  @media (max-width: 1023.98px) {
+    .btn:not(.tap),
+    .btn-accent:not(.tap),
+    .btn-secondary:not(.tap),
+    .btn-danger:not(.tap),
+    .input {
+      min-height: 2.5rem;
+    }
+  }
+
+  /* Long-form pages rendered from Markdown: the API reference at /docs and the guides. */
+  .prose-doc {
+    @apply space-y-4 text-[15px] leading-7 text-slate-700;
+  }
+  .prose-doc h2 {
+    @apply scroll-mt-24 border-t border-slate-200 pt-12 font-display text-[1.9rem] font-semibold tracking-[-0.02em] text-ink;
+  }
+  .prose-doc h2:first-child {
+    @apply border-t-0 pt-0;
+  }
+  .prose-doc h3 {
+    @apply scroll-mt-24 pt-4 text-lg font-semibold tracking-tight text-ink;
+  }
+  .prose-doc h4 {
+    @apply pt-2 font-semibold text-ink;
+  }
+  .prose-doc h2 a,
+  .prose-doc h3 a {
+    @apply no-underline hover:underline hover:decoration-signal-500 hover:decoration-2 hover:underline-offset-4;
+  }
+  .prose-doc p a,
+  .prose-doc li a,
+  .prose-doc td a {
+    @apply font-medium text-ink underline decoration-signal-400 decoration-2 underline-offset-2 hover:decoration-signal-600;
+  }
+  .prose-doc ol {
+    @apply list-decimal space-y-2 pl-6 marker:font-mono marker:text-sm marker:text-slate-500;
+  }
+  .prose-doc ul {
+    @apply list-disc space-y-1 pl-6 marker:text-slate-400;
+  }
+  .prose-doc li > .code-block,
+  .prose-doc li > p {
+    @apply mt-2;
+  }
+  .prose-doc :not(pre) > code {
+    @apply rounded-md border border-slate-200 bg-slate-100 px-1.5 py-0.5 font-mono text-[0.84em] text-ink;
+  }
+  .prose-doc .code-block {
+    @apply overflow-hidden bg-ink;
+  }
+  .prose-doc .code-block-bar {
+    @apply flex items-center justify-between border-b border-white/10 px-4 py-2 text-xs text-slate-400;
+  }
+  .prose-doc .code-block-bar button {
+    @apply rounded-md px-2 py-0.5 text-slate-300 hover:bg-white/10 hover:text-white;
+  }
+  .prose-doc pre {
+    @apply overflow-x-auto p-4 text-[12.5px] leading-relaxed text-slate-100;
+  }
+  .prose-doc pre code {
+    @apply font-mono;
+  }
+  .prose-doc blockquote {
+    @apply rounded-xl border border-signal-200 bg-signal-50 px-4 py-3 text-sm text-signal-900;
+  }
+  .prose-doc table {
+    @apply block w-full overflow-x-auto rounded-xl border border-slate-200 bg-white text-sm;
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+  .prose-doc th {
+    @apply border-b border-slate-200 bg-slate-50 px-3 py-2 text-left text-[13px] font-semibold text-slate-600;
+  }
+  .prose-doc td {
+    @apply border-b border-slate-100 px-3 py-2 align-top;
+  }
+  .prose-doc tr:last-child td {
+    @apply border-b-0;
+  }
+  /* Long identifiers in a table cell may wrap, so a narrow screen doesn't squeeze the other columns. */
+  .prose-doc td code {
+    overflow-wrap: anywhere;
+  }
+}
+
+/* Shapes travelling along the hero's lanes. Still by default, spread out by --x. */
+.lane-traveller {
+  left: var(--x);
+}
+
+/* The high street behind the landing hero (MarketScene). Still by default: walkers stand at --rest, no coin. */
+.scene-walk {
+  transform: translateX(var(--rest));
+}
+.scene-coin {
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  .rosette {
+    transform-origin: center;
+    animation: rosette-turn 420s linear infinite;
+  }
+
+  .lane-traveller {
+    left: -5%;
+    animation: lane-travel var(--t) linear infinite;
+    animation-delay: var(--delay);
+  }
+
+  .scene-walk {
+    animation: scene-walk var(--t) linear infinite;
+    animation-delay: var(--delay);
+  }
+  .scene-bob {
+    animation: scene-bob 0.42s ease-in-out infinite alternate;
+  }
+  /* Every 6 seconds a coin goes from the agent's hand into the terminal, then the receipt prints. */
+  .scene-coin {
+    animation: scene-coin 6s ease-in-out infinite;
+  }
+  .scene-receipt {
+    transform-box: view-box;
+    transform-origin: 861px 242px;
+    animation: scene-receipt 6s ease-out infinite;
+  }
+
+  /*
+   * Landing page reveals. ScrollReveal (and the inline script in the root layout) add `js-reveal` to <html>, then mark
+   * each element `in` once, when it enters the viewport. Elements finish on a timer, never tied to scroll position.
+   * --i staggers items in a group (set automatically).
+   */
+  .js-reveal .reveal,
+  .js-reveal .reveal-scale,
+  .js-reveal .reveal-group > * {
+    opacity: 0;
+    transition:
+      opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--i, 0) * 90ms);
+  }
+  .js-reveal .reveal,
+  .js-reveal .reveal-group > * {
+    transform: translateY(32px);
+  }
+  .js-reveal .reveal-scale {
+    transform: translateY(48px) scale(0.965);
+  }
+  .js-reveal .reveal.in,
+  .js-reveal .reveal-scale.in,
+  .js-reveal .reveal-group.in > * {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Hero content arrives in sequence on load (--d is each element's delay). */
+  .hero-in {
+    animation: hero-in 0.9s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: var(--d, 0ms);
+  }
+  /* Slow ambient drift for background glows. */
+  .ambient-a {
+    animation: ambient-a 18s ease-in-out infinite alternate;
+  }
+  .ambient-b {
+    animation: ambient-b 22s ease-in-out infinite alternate;
+  }
+  /* A token travelling along a connector in the humans-and-agents animation. */
+  .flow-dot {
+    animation: flow-dot 1.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+  }
+  .pop-in {
+    animation: pop-in 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+  .slide-in {
+    animation: slide-in 0.4s cubic-bezier(0.4, 0, 0.2, 1) both;
+  }
+}
+
+@keyframes rosette-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes scene-walk {
+  from {
+    transform: translateX(var(--from));
+  }
+  to {
+    transform: translateX(var(--to));
+  }
+}
+@keyframes scene-bob {
+  to {
+    transform: translateY(-1.5px);
+  }
+}
+@keyframes scene-coin {
+  0%,
+  8% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  14% {
+    opacity: 1;
+    transform: translate(0, 0);
+  }
+  26% {
+    opacity: 1;
+    transform: translate(8px, -20px);
+  }
+  36% {
+    opacity: 1;
+    transform: translate(15px, -14px);
+  }
+  42%,
+  100% {
+    opacity: 0;
+    transform: translate(15px, -14px);
+  }
+}
+@keyframes scene-receipt {
+  0%,
+  40% {
+    opacity: 1;
+    transform: scaleY(0);
+  }
+  54%,
+  86% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+  96%,
+  100% {
+    opacity: 0;
+    transform: scaleY(1);
+  }
+}
+@keyframes lane-travel {
+  from {
+    left: -5%;
+  }
+  to {
+    left: 105%;
+  }
+}
+@keyframes hero-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+@keyframes ambient-a {
+  from {
+    translate: 0 0;
+    scale: 1;
+  }
+  to {
+    translate: 8% -6%;
+    scale: 1.12;
+  }
+}
+@keyframes ambient-b {
+  from {
+    translate: 0 0;
+    scale: 1.05;
+  }
+  to {
+    translate: -7% 7%;
+    scale: 0.95;
+  }
+}
+@keyframes flow-dot {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: 100%;
+    opacity: 0;
+  }
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
   }
 }
