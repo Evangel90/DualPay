@@ -1,0 +1,14 @@
+[
+ ["intro", "This is DualPay. One invoice that a person can pay in a browser, and an AI agent can pay over HTTP."],
+ ["problem", "Merchants now have two kinds of customer. People, who use a checkout page, and software agents, which call an API. Today those are two separate integrations, and handing an agent a spending key means trusting it not to overspend."],
+ ["solution", "DualPay gives every invoice two doors: a hosted checkout page for people, and an x402 pay URL for agents. Both settle through the same contract on the QDay Aevum testnet, straight from the payer to the merchant, in tUSD8. DualPay never holds the money."],
+ ["onboard", "A merchant signs up with Google or a passkey. A payout wallet is created for them automatically, and the dashboard shows what came in, what's still open, and recent invoices, all in one place."],
+ ["woo", "Here's a WooCommerce store. The shopper picks Pay with tUSD8 at checkout. The plugin creates an invoice, puts the order on hold, and sends them to DualPay's hosted checkout."],
+ ["checkout", "They connect a wallet and sign once. The relayer pays the gas. Seconds later the chain confirms, a signed webhook reaches the store, and the order moves to processing, with the transaction hash attached."],
+ ["shopify", "On Shopify, the merchant adds Pay with tUSD8 as a payment method. After the order is placed, the thank-you page shows a Complete payment button. The customer pays on the same checkout page, and the DualPay app marks the order as paid."],
+ ["agent", "Now, an AI agent. Through DualPay's MCP server, it requests the invoice and gets back 402 Payment Required, with the amount and the payment schemes it accepts. It signs a payment intent from its agent wallet and retries. The relayer settles it, and the agent gets a receipt. No gas, no browser."],
+ ["limits", "The owner sets the rules: five tUSD8 per payment, twenty per day, approved merchants only. When the agent tries to pay fifty, the wallet contract refuses. Nothing moves, and the agent is told exactly which limit it hit."],
+ ["merchant", "Back in the dashboard, the person's payment and the agent's payment sit side by side. Same status, same webhooks, same refund path. A refund is one click, and it's relayed, so the merchant pays no gas either."],
+ ["devs", "For developers, it's one REST call to create an invoice, a TypeScript SDK, and an MCP server for agents."],
+ ["outro", "DualPay. Checkout for humans and AI agents. Live on the QDay Aevum testnet."]
+]

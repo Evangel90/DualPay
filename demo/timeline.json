@@ -1,0 +1,66 @@
+{
+  "scenes": [
+    {
+      "id": "intro",
+      "dur": 10,
+      "start": 0
+    },
+    {
+      "id": "problem",
+      "dur": 16,
+      "start": 10
+    },
+    {
+      "id": "solution",
+      "dur": 19.5,
+      "start": 26
+    },
+    {
+      "id": "onboard",
+      "dur": 14,
+      "start": 45.5
+    },
+    {
+      "id": "woo",
+      "dur": 14,
+      "start": 59.5
+    },
+    {
+      "id": "checkout",
+      "dur": 16,
+      "start": 73.5
+    },
+    {
+      "id": "shopify",
+      "dur": 18,
+      "start": 89.5
+    },
+    {
+      "id": "agent",
+      "dur": 22,
+      "start": 107.5
+    },
+    {
+      "id": "limits",
+      "dur": 17,
+      "start": 129.5
+    },
+    {
+      "id": "merchant",
+      "dur": 16,
+      "start": 146.5
+    },
+    {
+      "id": "devs",
+      "dur": 10,
+      "start": 162.5
+    },
+    {
+      "id": "outro",
+      "dur": 7.5,
+      "start": 172.5
+    }
+  ],
+  "total": 180,
+  "voOffset": 0.7
+}

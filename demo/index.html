@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>DualPay demo</title>
+<style>
+@font-face { font-family: "Geist"; src: url(fonts/GeistVF.woff) format("woff"); font-weight: 100 900; }
+@font-face { font-family: "GeistMono"; src: url(fonts/GeistMonoVF.woff) format("woff"); font-weight: 100 900; }
+@font-face { font-family: "Bricolage"; src: url(fonts/BricolageGrotesque.woff2) format("woff2"); font-weight: 200 800; }
+:root {
+  --ink:#0b0e17; --canvas:#f3f5f8; --muted:#5b6474; --line:#e2e6ec;
+  --s50:#eef3ff; --s100:#dce6ff; --s200:#bfd0ff; --s300:#93b0ff; --s400:#6488ff; --s500:#3b63ff; --s600:#2545f5; --s700:#1c34d6; --s800:#1c2ead; --s900:#1d2d88;
+  --a100:#fef3c7; --a200:#fde68a; --a300:#fcd34d; --a400:#fbbf24; --a500:#f59e0b; --a600:#d97706; --a700:#b45309;
+  --p50:#ecfdf5; --p100:#d1fae5; --p300:#6ee7b7; --p400:#34d399; --p500:#10b981; --p600:#059669; --p700:#047857;
+  --bad:#b3261e;
+  --display:"Bricolage", "Geist", sans-serif; --sans:"Geist", -apple-system, sans-serif; --mono:"GeistMono", Menlo, monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: #0b0e17; }
+body { font-family: var(--sans); color: var(--ink); font-feature-settings: "ss01","cv11"; -webkit-font-smoothing: antialiased; }
+#stage { position: relative; width: 1920px; height: 1080px; overflow: hidden; }
+.scene { position: absolute; inset: 0; opacity: 0; overflow: hidden; }
+.cam { position: absolute; inset: 0; transform-origin: 50% 50%; }
+.mono { font-family: var(--mono); }
+.disp { font-family: var(--display); letter-spacing: -0.035em; }
+.dot { display:inline-block; border-radius: 999px; background: currentColor; }
+.sq { display:inline-block; border-radius: 14%; background: currentColor; }
+.abs { position: absolute; }
+.tab { font-variant-numeric: tabular-nums; }
+
+/* chapter tag */
+.chapter { position: absolute; left: 72px; top: 56px; display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 600; letter-spacing: -0.01em; z-index: 5; }
+.chapter b { font-family: var(--mono); font-weight: 500; font-size: 18px; padding: 6px 10px; border-radius: 8px; background: var(--ink); color: #fff; }
+.chapter.light { color: #fff; } .chapter.light b { background: #fff; color: var(--ink); }
+
+/* browser frame */
+.browser { position: absolute; background: #fff; border-radius: 20px; box-shadow: 0 40px 100px -30px rgba(11,14,23,.45), 0 0 0 1px rgba(11,14,23,.08); overflow: hidden; }
+.browser .bar { height: 56px; background: #eef1f5; display: flex; align-items: center; gap: 10px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+.browser .bar i { width: 14px; height: 14px; border-radius: 50%; background: #d4d9e1; display: inline-block; }
+.browser .url { margin-left: 18px; flex: 1; height: 34px; border-radius: 10px; background: #fff; display: flex; align-items: center; padding: 0 16px; font-size: 17px; color: var(--muted); gap: 8px; }
+.browser .url .lock { width: 12px; height: 14px; border-radius: 3px; background: var(--p600); display:inline-block; }
+
+.card { background: #fff; border-radius: 28px; box-shadow: 0 1px 0 rgba(11,14,23,.06), 0 18px 50px -24px rgba(11,14,23,.28); }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-size: 17px; font-weight: 600; }
+.pill.paid { background: var(--p100); color: var(--p700); }
+.pill.pend { background: var(--a100); color: var(--a700); }
+.pill.ref { background: #eceff3; color: #3c4453; }
+.pill.bad { background: #fde4e2; color: var(--bad); }
+.btn { display: flex; align-items: center; justify-content: center; gap: 10px; border-radius: 14px; font-weight: 600; font-size: 21px; height: 62px; transition: none; }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.blue { background: var(--s600); color: #fff; }
+.btn.line { border: 2px solid var(--line); background: #fff; }
+.pressed { transform: scale(.96) !important; filter: brightness(.92); }
+
+/* cursor */
+#cursor { position: absolute; left: 0; top: 0; width: 36px; height: 36px; z-index: 50; pointer-events: none; opacity: 0; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); }
+#ripple { position: absolute; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 4px solid var(--s500); z-index: 49; opacity: 0; pointer-events: none; }
+
+/* captions (subtitles) */
+#caption { position: absolute; left: 50%; bottom: 38px; transform: translateX(-50%); max-width: 1500px; text-align: center; z-index: 60; font-size: 27px; line-height: 1.35; font-weight: 500; color: #fff; background: rgba(11,14,23,.78); padding: 10px 22px; border-radius: 12px; opacity: 0; }
+
+/* progress */
+#progress { position: absolute; left: 0; bottom: 0; height: 6px; background: var(--s500); z-index: 70; }
+
+/* ---------- scene specific ---------- */
+.blue-bg { background: radial-gradient(1200px 700px at 70% 20%, #3b63ff 0%, var(--s600) 45%, var(--s800) 100%); color: #fff; }
+.canvas-bg { background: var(--canvas); }
+.ink-bg { background: radial-gradient(1000px 700px at 75% 15%, #1a2033 0%, #0b0e17 70%); color: #fff; }
+
+/* grid lines bg */
+.grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(255,255,255,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.06) 1px, transparent 1px); background-size: 80px 80px; }
+.grid.darkline { background-image: linear-gradient(rgba(11,14,23,.045) 1px, transparent 1px), linear-gradient(90deg, rgba(11,14,23,.045) 1px, transparent 1px); }
+
+/* terminal */
+.term { background: #070a12; border: 1px solid rgba(255,255,255,.12); border-radius: 18px; font-family: var(--mono); font-size: 22px; line-height: 1.6; color: #cbd2de; padding: 30px 34px; }
+.term > div { white-space: pre-wrap; }
+.term .g { color: #6b7385; } .term .y { color: var(--a300); } .term .gr { color: var(--p300); } .term .r { color: #ff8a80; } .term .b { color: var(--s300); } .term .w { color: #fff; }
+
+/* dashboard */
+.dash { position: absolute; display: flex; background: var(--canvas); }
+.side { width: 270px; background: #fff; border-right: 1px solid var(--line); padding: 28px 22px; display: flex; flex-direction: column; gap: 6px; }
+.side .it { padding: 12px 16px; border-radius: 12px; font-size: 19px; font-weight: 500; color: #3c4453; display: flex; align-items: center; gap: 12px; }
+.side .it.on { background: var(--s50); color: var(--s700); font-weight: 600; }
+.side .it::before { content: ""; width: 8px; height: 8px; border-radius: 2px; background: currentColor; opacity: .5; }
+.stat { background: #fff; border-radius: 20px; padding: 24px 26px; border: 1px solid var(--line); }
+.stat .k { font-size: 17px; color: var(--muted); font-weight: 500; }
+.stat .v { font-family: var(--display); font-size: 44px; font-weight: 600; letter-spacing: -0.03em; margin-top: 6px; }
+.stat .v small { font-family: var(--sans); font-size: 18px; color: var(--muted); font-weight: 500; letter-spacing: 0; }
+table { border-collapse: collapse; width: 100%; }
+td, th { text-align: left; padding: 16px 18px; font-size: 19px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+
+/* store (woo) */
+.store-h { height: 92px; display: flex; align-items: center; justify-content: space-between; padding: 0 56px; border-bottom: 1px solid #ece7df; background: #fbf8f3; }
+.field { border: 1.5px solid #d9d3c8; border-radius: 6px; height: 52px; display: flex; align-items: center; padding: 0 16px; font-size: 19px; color: #2b2b2b; background: #fff; }
+.flabel { font-size: 16px; color: #5a5348; margin: 14px 0 6px; font-weight: 500; }
+.radio { width: 22px; height: 22px; border-radius: 50%; border: 2px solid #9a9286; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.radio.sel { border-color: #7f54b3; } .radio.sel::after { content: ""; width: 11px; height: 11px; border-radius: 50%; background: #7f54b3; }
+.payopt { display: flex; gap: 14px; align-items: center; padding: 18px 20px; border-bottom: 1px solid #ece7df; font-size: 20px; }
+
+/* shopify-ish */
+.shop-radio.sel { border-color: #1773b0; } .shop-radio.sel::after { background: #1773b0; }
+
+.vp { position: absolute; left: 0; top: 56px; width: 1700px; height: 824px; overflow: hidden; background: var(--canvas); }
+.layer { position: absolute; left: 0; top: 0; width: 1700px; }
+.layer img { display: block; width: 1700px; }
+.scroller { position: relative; }
+.tgt { position: absolute; }
+.pin { position: absolute; left: 0; top: 0; width: 337px; height: 824px; overflow: hidden; }
+.hl { position: absolute; border: 3px solid; border-radius: 12px; box-shadow: 0 0 0 6px rgba(255,255,255,.0); }
+.hl-tag { position: absolute; right: calc(100% + 10px); top: 50%; transform: translateY(-50%); display: inline-flex; align-items: center; gap: 8px; color: #fff; font-size: 17px; font-weight: 700; padding: 6px 12px; border-radius: 999px; white-space: nowrap; }
+/* flow lines */
+svg.flow { position: absolute; inset: 0; overflow: visible; }
+.token { position: absolute; width: 30px; height: 30px; margin: -15px 0 0 -15px; border-radius: 50%; background: var(--p400); box-shadow: 0 0 0 6px rgba(52,211,153,.25), 0 0 30px rgba(52,211,153,.8); opacity: 0; z-index: 4; }
+.token.sqt { border-radius: 6px; background: var(--a400); box-shadow: 0 0 0 6px rgba(251,191,36,.25), 0 0 30px rgba(251,191,36,.8); }
+
+.wallet-pop { position: absolute; width: 470px; background: #fff; border-radius: 22px; box-shadow: 0 40px 90px -20px rgba(11,14,23,.55), 0 0 0 1px rgba(11,14,23,.08); overflow: hidden; z-index: 10; }
+.kv { display: flex; justify-content: space-between; font-size: 18px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.kv span:first-child { color: var(--muted); }
+.spinner { width: 26px; height: 26px; border-radius: 50%; border: 4px solid var(--s100); border-top-color: var(--s600); display: inline-block; }
+.check { width: 30px; height: 30px; border-radius: 50%; background: var(--p600); display: inline-flex; align-items: center; justify-content: center; color: #fff; font-size: 18px; font-weight: 800; }
+.chatb { padding: 18px 22px; border-radius: 18px; font-size: 22px; line-height: 1.45; max-width: 560px; }
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ======================= 1 INTRO ======================= -->
+<section class="scene blue-bg" id="intro"><div class="cam">
+  <div class="grid"></div>
+  <div class="abs" style="left:0;right:0;top:250px;display:flex;flex-direction:column;align-items:center;text-align:center">
+    <svg viewBox="0 0 32 32" width="150" height="150" data-in="0.3" data-anim="pop">
+      <rect width="32" height="32" rx="8" fill="#fff"/>
+      <circle id="logoC" cx="11" cy="16" r="4.5" fill="#2545f5"/>
+      <rect id="logoS" x="17.5" y="11.5" width="9" height="9" rx="2" fill="#2545f5"/>
+    </svg>
+    <div class="disp" data-in="0.9" style="font-size:64px;font-weight:600;margin-top:26px">DualPay</div>
+    <h1 class="disp" data-in="2.0" style="font-size:118px;line-height:.98;font-weight:600;margin-top:44px">
+      Checkout for humans <span class="dot" style="width:.6em;height:.6em"></span><br>and AI agents <span class="sq" style="width:.6em;height:.6em;color:var(--a300)"></span>
+    </h1>
+    <p data-in="4.2" style="font-size:34px;color:rgba(255,255,255,.85);margin-top:40px">One invoice. Two doors. Settled in tUSD8 on QDay Aevum.</p>
+  </div>
+</div></section>
+
+<!-- ======================= 2 PROBLEM ======================= -->
+<section class="scene canvas-bg" id="problem"><div class="cam">
+  <div class="grid darkline"></div>
+  <div class="chapter" data-in="0.1"><b>01</b>The problem</div>
+  <h2 class="disp abs" data-in="0.4" style="left:72px;top:130px;font-size:76px;font-weight:600;line-height:1">Two kinds of customer.<br><span style="color:var(--muted)">Two integrations.</span></h2>
+
+  <div class="card abs" data-in="0.9" data-anim="left" style="left:120px;top:440px;width:470px;padding:36px">
+    <span class="dot" style="width:64px;height:64px;color:var(--s600)"></span>
+    <div class="disp" style="font-size:42px;font-weight:600;margin-top:20px">People</div>
+    <div style="font-size:23px;color:var(--muted);margin-top:8px">Pay on a checkout page, with a wallet</div>
+  </div>
+  <div class="abs" data-in="3.2" data-anim="left" style="left:1330px;top:440px;width:470px;padding:36px;background:var(--ink);color:#fff">
+    <span class="sq" style="width:64px;height:64px;color:var(--a400)"></span>
+    <div class="disp" style="font-size:42px;font-weight:600;margin-top:20px">AI agents</div>
+    <div style="font-size:23px;color:#9aa3b2;margin-top:8px">Pay over an API, from code</div>
+  </div>
+  <!-- merchant -->
+  <div class="card abs" data-in="5.6" data-anim="pop" style="left:760px;top:600px;width:400px;padding:30px;text-align:center">
+    <div style="font-size:20px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase">Merchant</div>
+    <div class="disp" style="font-size:38px;font-weight:600;margin-top:8px">Northwind Coffee</div>
+  </div>
+  <svg class="flow" width="1920" height="1080">
+    <path d="M590 590 C 680 590, 700 690, 760 690" stroke="#2545f5" stroke-width="5" fill="none" stroke-dasharray="14 10" data-in="6.1" data-anim="fade"/>
+    <path d="M1330 590 C 1240 590, 1220 690, 1160 690" stroke="#d97706" stroke-width="5" fill="none" stroke-dasharray="14 10" data-in="6.6" data-anim="fade"/>
+  </svg>
+  <div class="pill abs" data-in="6.3" data-anim="pop" style="left:560px;top:760px;background:#fff;border:2px solid var(--s200);color:var(--s700)">Integration #1 · checkout</div>
+  <div class="pill abs" data-in="6.8" data-anim="pop" style="left:1150px;top:760px;background:#fff;border:2px solid var(--a300);color:var(--a700)">Integration #2 · API</div>
+  <!-- risk -->
+  <div class="abs" data-in="9.6" data-anim="pop" style="left:1330px;top:180px;width:470px;padding:26px 30px;border-radius:20px;background:#fde4e2;border:2px solid #f3b4ae;color:var(--bad)">
+    <div style="font-size:20px;font-weight:700;letter-spacing:.05em;text-transform:uppercase">⚠ Agent holds a spending key</div>
+    <div style="font-size:24px;margin-top:8px;color:#5c1a15">Nothing stops it spending <span class="mono" style="font-weight:700">∞</span> tUSD8.</div>
+  </div>
+</div></section>
+
+<!-- ======================= 3 SOLUTION ======================= -->
+<section class="scene" id="solution" style="background:#fff"><div class="cam">
+  <div class="grid darkline"></div>
+  <div class="chapter" data-in="0.1"><b>02</b>One invoice, two doors</div>
+
+  <!-- invoice -->
+  <div class="card abs" data-in="0.5" data-anim="pop" style="left:110px;top:380px;width:380px;padding:30px;border:2px solid var(--line)">
+    <div class="mono" style="font-size:18px;color:var(--muted)">invoice · inv_7c1e4b</div>
+    <div class="disp tab" style="font-size:64px;font-weight:600;margin-top:10px">25.00 <span style="font-size:24px;color:var(--muted);font-family:var(--sans);letter-spacing:0">tUSD8</span></div>
+    <div style="font-size:20px;color:var(--muted);margin-top:6px">Northwind Coffee · Order #1042</div>
+    <div class="pill pend" style="margin-top:18px">pending</div>
+  </div>
+  <!-- doors -->
+  <div class="abs" data-in="1.8" data-anim="right" style="left:640px;top:200px;width:470px;padding:30px;border-radius:999px 999px 36px 36px;background:var(--s600);color:#fff;text-align:center">
+    <span class="dot" style="width:46px;height:46px;color:#fff;margin-top:10px"></span>
+    <div class="disp" style="font-size:36px;font-weight:600;margin-top:10px">Hosted checkout</div>
+    <div class="mono" style="font-size:20px;opacity:.85;margin-top:6px">/pay/inv_7c1e4b</div>
+    <div style="font-size:19px;opacity:.8;margin-top:6px">people · one signature, no gas</div>
+  </div>
+  <div class="abs" data-in="3.4" data-anim="right" style="left:640px;top:600px;width:470px;padding:30px;background:var(--ink);color:#fff;text-align:center;border:3px solid var(--a400)">
+    <span class="sq" style="width:46px;height:46px;color:var(--a400)"></span>
+    <div class="disp" style="font-size:36px;font-weight:600;margin-top:10px">x402 pay URL</div>
+    <div class="mono" style="font-size:20px;color:var(--a300);margin-top:6px">GET /v1/invoices/…/pay → 402</div>
+    <div style="font-size:19px;opacity:.75;margin-top:6px">agents · signed retry over HTTP</div>
+  </div>
+  <!-- router -->
+  <div class="abs" data-in="6.4" data-anim="pop" style="left:1250px;top:410px;width:300px;padding:28px;background:var(--s600);color:#fff;text-align:center">
+    <div class="disp" style="font-size:30px;font-weight:600">DualPayRouter</div>
+    <div style="font-size:17px;opacity:.85;margin-top:6px">QDay Aevum · chain 44005</div>
+  </div>
+  <div class="abs" data-in="8.6" data-anim="pop" style="left:1610px;top:395px;width:250px;padding:28px;border-radius:32px;background:var(--p600);color:#fff;text-align:center">
+    <div class="disp" style="font-size:40px;font-weight:600">tUSD8</div>
+    <div style="font-size:19px;font-weight:600;margin-top:4px">Merchant wallet</div>
+    <div class="disp tab" style="font-size:30px;margin-top:6px" data-count="11.5,2.8,0,50,2">0.00</div>
+  </div>
+  <svg class="flow" width="1920" height="1080">
+    <g stroke-width="5" fill="none" stroke-linecap="round">
+      <path id="pA1" d="M490 470 C 560 470, 570 320, 640 320" stroke="#93b0ff" data-in="1.8" data-anim="fade"/>
+      <path id="pB1" d="M490 520 C 560 520, 570 720, 640 720" stroke="#fcd34d" data-in="3.4" data-anim="fade"/>
+      <path id="pA2" d="M1110 320 C 1190 320, 1180 470, 1250 470" stroke="#93b0ff" data-in="6.4" data-anim="fade"/>
+      <path id="pB2" d="M1110 720 C 1190 720, 1180 520, 1250 520" stroke="#fcd34d" data-in="6.4" data-anim="fade"/>
+      <path id="pC" d="M1550 485 L 1610 485" stroke="#6ee7b7" data-in="8.6" data-anim="fade"/>
+    </g>
+  </svg>
+  <div class="token" id="tokA"></div><div class="token sqt" id="tokB"></div>
+  <div class="abs" data-in="13.6" data-anim="up" style="left:1250px;top:760px;width:610px;padding:24px 30px;border-radius:20px;background:var(--canvas);border:2px dashed #c7cdd7">
+    <div style="font-size:20px;color:var(--muted);font-weight:600">Balance held by DualPay</div>
+    <div class="disp tab" style="font-size:52px;font-weight:600">0.00 <span style="font-size:22px;font-family:var(--sans);letter-spacing:0;color:var(--muted)">tUSD8 · always</span></div>
+  </div>
+</div></section>
+
+<!-- ======================= 4 ONBOARD ======================= -->
+<section class="scene canvas-bg" id="onboard"><div class="cam">
+  <div class="chapter" data-in="0.1"><b>03</b>Merchant sign-up</div>
+  <div class="browser" data-in="0.2" data-anim="up" style="left:110px;top:130px;width:1700px;height:880px">
+    <div class="bar"><i></i><i></i><i></i><div class="url"><span class="lock"></span><span id="obUrl">dualpay.app/signup</span></div></div>
+    <div class="vp">
+      <div class="layer" data-out="5.6" data-anim="fade"><img src="shots/signup.png"><div class="tgt" id="obPasskey" style="left:597px;top:501px;width:506px;height:62px"></div></div>
+      <div class="layer" data-in="5.4" data-anim="fade"><div class="scroller" id="obScroll"><img src="shots/overview-full.png"></div><div class="pin"><img src="shots/overview-full.png"></div></div>
+    </div>
+  </div>
+  <div class="abs" data-in="2.3" data-out="3.8" data-anim="pop" style="left:800px;top:330px;width:320px;padding:30px;border-radius:26px;background:rgba(255,255,255,.97);box-shadow:0 30px 80px -20px rgba(0,0,0,.45);text-align:center;z-index:8">
+    <div style="width:90px;height:90px;margin:0 auto;border-radius:24px;border:4px solid var(--s600);display:flex;align-items:center;justify-content:center;font-size:44px;color:var(--s600)">☺</div>
+    <div style="font-size:21px;font-weight:600;margin-top:16px">Create passkey for dualpay.app</div>
+  </div>
+  <div class="abs" data-in="3.9" data-out="5.6" data-anim="up" style="left:660px;top:820px;width:600px;padding:22px 26px;border-radius:18px;background:#fff;border:2px solid var(--p300);box-shadow:0 20px 50px -20px rgba(11,14,23,.35);display:flex;gap:16px;align-items:center;z-index:8">
+    <span class="check">✓</span>
+    <div><div style="font-size:21px;font-weight:600;color:var(--p700)">Payout wallet created</div><div class="mono" style="font-size:18px;color:#3c4453">0x3C44…93BC · QDay Aevum</div></div>
+  </div>
+</div></section>
+
+<!-- ======================= 5 WOO ======================= -->
+<section class="scene" id="woo" style="background:linear-gradient(160deg,#efe9f7,#f3f5f8)"><div class="cam">
+  <div class="chapter" data-in="0.1"><b>04</b>WooCommerce</div>
+  <div class="browser" data-in="0.2" data-anim="up" style="left:110px;top:130px;width:1700px;height:880px">
+    <div class="bar"><i></i><i></i><i></i><div class="url"><span class="lock"></span>northwind-coffee.shop/checkout</div></div>
+    <div class="store-h"><div style="font-family:Georgia,serif;font-size:34px;font-weight:700;color:#3b2a1a">Northwind Coffee</div><div style="font-size:19px;color:#5a5348;display:flex;gap:34px"><span>Shop</span><span>Subscriptions</span><span>About</span><span>Cart (1)</span></div></div>
+    <div style="display:grid;grid-template-columns:1.1fr 1fr;gap:56px;padding:36px 56px;background:#fff">
+      <div>
+        <div style="font-family:Georgia,serif;font-size:34px;font-weight:700;color:#2b2b2b">Billing details</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px">
+          <div><div class="flabel">First name</div><div class="field">Ada</div></div>
+          <div><div class="flabel">Last name</div><div class="field">Okafor</div></div>
+        </div>
+        <div class="flabel">Street address</div><div class="field">14 Harbour Road</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 18px">
+          <div><div class="flabel">Town / City</div><div class="field">Portland</div></div>
+          <div><div class="flabel">ZIP</div><div class="field">97205</div></div>
+        </div>
+        <div class="flabel">Email address</div><div class="field">ada@example.com</div>
+      </div>
+      <div style="border:1.5px solid #ece7df;border-radius:10px;overflow:hidden">
+        <div style="padding:22px 24px;font-family:Georgia,serif;font-size:28px;font-weight:700;background:#fbf8f3">Your order</div>
+        <div class="payopt" style="justify-content:space-between"><span>Ethiopia Yirgacheffe, 1 kg × 1</span><span class="tab">$22.00</span></div>
+        <div class="payopt" style="justify-content:space-between"><span>Shipping</span><span class="tab">$3.00</span></div>
+        <div class="payopt" style="justify-content:space-between;font-weight:700"><span>Total</span><span class="tab">$25.00</span></div>
+        <div class="payopt" id="wooBank"><span class="radio" id="rBank"></span>Direct bank transfer</div>
+        <div class="payopt"><span class="radio"></span>Cash on delivery</div>
+        <div class="payopt" id="wooDP" style="background:#faf7ff"><span class="radio" id="rDP"></span>
+          <svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="8" fill="#2545f5"/><circle cx="11" cy="16" r="4.5" fill="#fff"/><rect x="17.5" y="11.5" width="9" height="9" rx="2" fill="#fff"/></svg>
+          <b>Pay with tUSD8 (DualPay)</b></div>
+        <div id="wooDPdesc" style="padding:0 24px;font-size:17px;color:#5a5348;height:0;overflow:hidden;background:#faf7ff">Pay 25.00 tUSD8 from your wallet. One signature, no gas.</div>
+        <div style="padding:20px 24px"><div class="btn" id="placeOrder" style="background:#7f54b3;color:#fff;border-radius:8px">Place order</div></div>
+      </div>
+    </div>
+  </div>
+  <!-- woo admin + redirect -->
+  <div class="card abs" data-in="6.6" data-anim="right" style="left:1160px;top:760px;width:660px;padding:30px;border:2px solid #e3dcef;z-index:6">
+    <div style="font-size:16px;color:#7f54b3;font-weight:700;letter-spacing:.06em;text-transform:uppercase">WooCommerce admin · Orders</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px">
+      <div class="disp" style="font-size:36px;font-weight:600">Order #1042</div><div class="pill pend">On hold</div>
+    </div>
+    <div style="font-size:19px;color:var(--muted);margin-top:8px">Awaiting DualPay payment · invoice <span class="mono">inv_7c1e4b</span></div>
+  </div>
+  <div class="abs" data-in="8.8" data-anim="pop" style="left:720px;top:470px;width:480px;padding:34px;border-radius:24px;background:rgba(11,14,23,.92);color:#fff;text-align:center;z-index:7">
+    <span class="spinner" id="wooSpin"></span>
+    <div style="font-size:24px;font-weight:600;margin-top:16px">Redirecting to DualPay checkout…</div>
+  </div>
+</div></section>
+
+<!-- ======================= 6 CHECKOUT ======================= -->
+<section class="scene canvas-bg" id="checkout"><div class="cam">
+  <div class="chapter" data-in="0.1"><b>05</b>A person pays</div>
+  <div class="browser" data-in="0.1" data-anim="fade" style="left:110px;top:130px;width:1080px;height:880px">
+    <div class="bar"><i></i><i></i><i></i><div class="url"><span class="lock"></span>dualpay.app/pay/inv_7c1e4b</div></div>
+    <div style="position:absolute;inset:56px 0 0 0;background:var(--canvas);display:flex;align-items:center;justify-content:center">
+      <div style="width:560px;background:#fff;border-radius:30px;border:1px solid var(--line);overflow:hidden">
+        <div style="display:flex;justify-content:space-between;padding:22px 30px;border-bottom:1px solid var(--line);font-size:20px"><b>Northwind Coffee</b><span class="tab" style="color:var(--muted)">Open for <span id="countdown">14:52</span></span></div>
+        <div style="padding:30px">
+          <div style="font-size:19px;color:var(--muted)">Order #1042</div>
+          <div class="disp tab" style="font-size:84px;font-weight:600;margin-top:4px">25.00 <span style="font-size:26px;font-family:var(--sans);letter-spacing:0;color:var(--muted)">tUSD8</span></div>
+          <div id="ckBtnConnect" class="btn dark" style="margin-top:26px" data-out="1.9">Connect wallet</div>
+          <div class="abs" style="left:0;right:0"></div>
+          <div id="ckBtnPay" class="btn dark" data-in="2.0" data-out="4.6" data-anim="fade" style="margin-top:-62px">Pay 25.00 tUSD8</div>
+          <div data-in="4.7" data-out="8.6" data-anim="fade" style="margin-top:-62px;height:62px;border-radius:14px;background:var(--s50);display:flex;align-items:center;justify-content:center;gap:14px;font-size:21px;font-weight:600;color:var(--s700)"><span class="spinner" id="ckSpin"></span><span id="ckStatus">Relaying · DualPay pays the gas</span></div>
+          <div data-in="8.7" data-anim="pop" style="margin-top:-62px;height:62px;border-radius:14px;background:var(--p600);display:flex;align-items:center;justify-content:center;gap:14px;font-size:23px;font-weight:700;color:#fff">✓ Paid</div>
+          <div style="text-align:center;font-size:17px;color:var(--muted);margin-top:14px">One signature. No gas needed.</div>
+          <div data-in="9.2" data-anim="up" style="margin-top:20px;padding:18px 20px;border-radius:16px;background:var(--canvas);font-size:18px">
+            <div class="kv"><span>Transaction</span><span class="mono">0x9f2c…e41a</span></div>
+            <div class="kv"><span>Block</span><span class="mono">5,412,881</span></div>
+            <div class="kv" style="border:0"><span>Explorer</span><span style="color:var(--s600);font-weight:600">explorer-test.qday.info ↗</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <!-- wallet popup -->
+  <div class="wallet-pop" data-in="2.3" data-out="4.6" data-anim="pop" style="left:720px;top:230px">
+    <div style="padding:20px 26px;background:var(--ink);color:#fff;display:flex;justify-content:space-between;font-size:18px"><b>Wallet</b><span>QDay Aevum · 44005</span></div>
+    <div style="padding:24px 26px">
+      <div style="font-size:16px;color:var(--muted);font-weight:600;letter-spacing:.06em;text-transform:uppercase">Signature request</div>
+      <div class="disp" style="font-size:30px;font-weight:600;margin:6px 0 12px">Transfer with authorization</div>
+      <div class="kv"><span>Amount</span><b class="tab">25.00 tUSD8</b></div>
+      <div class="kv"><span>To</span><span class="mono">DualPayRouter</span></div>
+      <div class="kv"><span>Nonce</span><span class="mono">invoice digest</span></div>
+      <div class="kv" style="border:0"><span>Network fee</span><b style="color:var(--p700)">0 · relayed</b></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px"><div class="btn line" style="height:56px">Reject</div><div class="btn blue" id="signBtn" style="height:56px">Sign</div></div>
+    </div>
+  </div>
+  <!-- right side: what happens -->
+  <div class="abs" style="left:1250px;top:140px;width:580px;display:flex;flex-direction:column;gap:20px">
+    <div class="card" data-in="5.0" data-anim="right" style="padding:24px 28px">
+      <div style="font-size:16px;color:var(--muted);font-weight:700;letter-spacing:.06em;text-transform:uppercase">On-chain</div>
+      <div class="mono" style="font-size:19px;margin-top:10px;line-height:1.6">DualPayRouter.<b>payWithAuthorization</b>()<br><span style="color:var(--muted)">payer → merchant · 25.00 tUSD8</span></div>
+      <div data-in="8.4" data-anim="fade" class="pill paid" style="margin-top:12px">InvoicePaid · confirmed</div>
+    </div>
+    <div class="card" data-in="9.6" data-anim="right" style="padding:24px 28px;background:var(--ink);color:#fff">
+      <div style="font-size:16px;color:#9aa3b2;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Webhook</div>
+      <div class="mono" style="font-size:18px;margin-top:10px;line-height:1.6">POST northwind-coffee.shop/?wc-api=dualpay<br><span style="color:var(--a300)">invoice.paid</span> · <span style="color:var(--p300)">200 OK</span><br><span style="color:#6b7385">DualPay-Signature: t=1765452180,v1=8c1f…</span></div>
+    </div>
+    <div class="card" data-in="11.2" data-anim="right" style="padding:24px 28px;border:2px solid #e3dcef">
+      <div style="font-size:16px;color:#7f54b3;font-weight:700;letter-spacing:.06em;text-transform:uppercase">WooCommerce · Order #1042</div>
+      <div style="display:flex;align-items:center;gap:14px;margin-top:12px"><span class="pill pend" style="text-decoration:line-through;opacity:.6">On hold</span><span style="font-size:24px">→</span><span class="pill paid">Processing</span></div>
+      <div style="font-size:18px;color:var(--muted);margin-top:10px">Transaction ID <span class="mono" style="color:var(--ink)">0x9f2c…e41a</span></div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ======================= 7 SHOPIFY ======================= -->
+<section class="scene" id="shopify" style="background:linear-gradient(160deg,#e8f3e1,#f3f5f8)"><div class="cam">
+  <div class="chapter" data-in="0.1"><b>06</b>Shopify</div>
+  <!-- checkout -->
+  <div class="browser" data-in="0.2" data-out="4.6" data-anim="up" style="left:110px;top:130px;width:1700px;height:880px">
+    <div class="bar"><i></i><i></i><i></i><div class="url"><span class="lock"></span>northwind-coffee.myshopify.com/checkouts/c/8f21</div></div>
+    <div style="display:grid;grid-template-columns:1.15fr 1fr;height:824px">
+      <div style="padding:44px 70px;background:#fff">
+        <div style="font-size:32px;font-weight:700">Northwind Coffee</div>
+        <div style="font-size:26px;font-weight:600;margin-top:34px">Payment</div>
+        <div style="font-size:17px;color:#707070;margin-top:4px">All transactions are secure.</div>
+        <div style="border:1.5px solid #d9d9d9;border-radius:10px;margin-top:18px;overflow:hidden;font-size:20px">
+          <div style="display:flex;gap:14px;align-items:center;padding:20px 22px;border-bottom:1.5px solid #d9d9d9"><span class="radio shop-radio" id="sCard"></span>Credit card</div>
+          <div style="display:flex;gap:14px;align-items:center;padding:20px 22px" id="sDProw"><span class="radio shop-radio" id="sDP"></span>
+            <svg viewBox="0 0 32 32" width="30" height="30"><rect width="32" height="32" rx="8" fill="#2545f5"/><circle cx="11" cy="16" r="4.5" fill="#fff"/><rect x="17.5" y="11.5" width="9" height="9" rx="2" fill="#fff"/></svg>
+            <b>Pay with tUSD8 (DualPay)</b></div>
+          <div id="sDPdesc" style="height:0;overflow:hidden;background:#f5f5f5;font-size:17px;color:#555;padding:0 22px">After you place the order, a Complete payment button appears. Pay from your wallet in one signature.</div>
+        </div>
+        <div class="btn" id="sComplete" style="margin-top:28px;background:#1773b0;color:#fff;border-radius:10px;height:66px">Complete order</div>
+      </div>
+      <div style="padding:44px 60px;background:#f5f5f5;border-left:1px solid #e1e1e1;font-size:20px">
+        <div style="display:flex;justify-content:space-between;align-items:center"><span style="display:flex;gap:16px;align-items:center"><span style="width:70px;height:70px;border-radius:10px;background:#c7a27a;display:inline-block"></span>Espresso Kit · Hand grinder</span><span class="tab">$42.00</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:30px;color:#555"><span>Subtotal</span><span class="tab">$42.00</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:12px;color:#555"><span>Shipping</span><span class="tab">$6.00</span></div>
+        <div style="display:flex;justify-content:space-between;margin-top:22px;font-size:26px;font-weight:700"><span>Total</span><span class="tab">USD $48.00</span></div>
+      </div>
+    </div>
+  </div>
+  <!-- thank you page -->
+  <div class="browser" data-in="4.7" data-anim="fade" style="left:110px;top:130px;width:1060px;height:880px">
+    <div class="bar"><i></i><i></i><i></i><div class="url"><span class="lock"></span>northwind-coffee.myshopify.com/…/thank-you</div></div>
+    <div style="padding:46px 60px">
+      <div style="font-size:18px;color:#707070">Order #2087</div>
+      <div style="font-size:40px;font-weight:700;margin-top:4px">Thank you, Ada!</div>
+      <div style="border:1.5px solid #d9d9d9;border-radius:12px;padding:26px;margin-top:26px">
+        <div style="font-size:24px;font-weight:600">Complete payment</div>
+        <div style="font-size:19px;color:#555;margin-top:6px">Your order is confirmed. Pay 48.00 tUSD8 to finish.</div>
+        <div class="btn blue" id="sPayBtn" style="margin-top:20px;border-radius:10px">
+          <svg viewBox="0 0 32 32" width="28" height="28"><rect width="32" height="32" rx="8" fill="#fff"/><circle cx="11" cy="16" r="4.5" fill="#2545f5"/><rect x="17.5" y="11.5" width="9" height="9" rx="2" fill="#2545f5"/></svg>
+          Complete payment with DualPay</div>
+      </div>
+      <div style="border:1.5px solid #d9d9d9;border-radius:12px;padding:26px;margin-top:20px;font-size:19px;color:#555;line-height:1.7">
+        <b style="color:#222;font-size:21px">Order details</b><br>Espresso Kit · Hand grinder × 1<br>Payment: Pay with tUSD8 (DualPay) · <span id="sPayState">pending</span>
+      </div>
+    </div>
+  </div>
+  <!-- mini checkout -->
+  <div class="wallet-pop" data-in="8.0" data-out="11.6" data-anim="pop" style="left:430px;top:330px;width:520px">
+    <div style="display:flex;justify-content:space-between;padding:20px 26px;border-bottom:1px solid var(--line);font-size:19px"><b>Northwind Coffee</b><span class="mono" style="color:var(--muted)">dualpay.app/pay/inv_d40a</span></div>
+    <div style="padding:26px">
+      <div class="disp tab" style="font-size:70px;font-weight:600">48.00 <span style="font-size:24px;font-family:var(--sans);letter-spacing:0;color:var(--muted)">tUSD8</span></div>
+      <div data-out="9.6" data-anim="fade" class="btn dark" style="margin-top:20px">Signing…</div>
+      <div data-in="9.7" data-anim="pop" class="btn" style="margin-top:-62px;background:var(--p600);color:#fff">✓ Paid · 0x2d7b…a90c</div>
+    </div>
+  </div>
+  <!-- shopify admin -->
+  <div class="card abs" data-in="11.8" data-anim="right" style="left:1230px;top:220px;width:600px;padding:30px;border:2px solid #cfe3c3">
+    <div style="font-size:16px;color:#5e8e3e;font-weight:700;letter-spacing:.06em;text-transform:uppercase">Shopify admin · Orders</div>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><div class="disp" style="font-size:36px;font-weight:600">#2087</div><div style="display:flex;gap:10px;align-items:center"><span class="pill pend" style="text-decoration:line-through;opacity:.6">Payment pending</span><span class="pill paid" data-in="12.6" data-anim="pop">Paid</span></div></div>
+    <div style="margin-top:20px;border-left:3px solid #cfe3c3;padding-left:18px;font-size:19px;line-height:1.7;color:#3c4453">
+      <div data-in="12.9">DualPay · payment confirmed on Aevum</div>
+      <div data-in="13.4" class="mono" style="font-size:17px;color:var(--muted)">tx 0x2d7b…a90c · 48.00 tUSD8</div>
+      <div data-in="13.9">Marked as paid by the DualPay app</div>
+    </div>
+  </div>
+</div></section>
+
+<!-- ======================= 8 AGENT ======================= -->
+<section class="scene ink-bg" id="agent"><div class="cam">
+  <div class="grid"></div>
+  <div class="chapter light" data-in="0.1"><b>07</b>An AI agent pays</div>
+  <!-- chat -->
+  <div class="abs" data-in="0.3" data-anim="left" style="left:72px;top:140px;width:680px;height:860px;border-radius:26px;background:#121726;border:1px solid rgba(255,255,255,.1);padding:30px;display:flex;flex-direction:column;gap:22px">
+    <div style="display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:1px solid rgba(255,255,255,.1)">
+      <span class="sq" style="width:46px;height:46px;color:var(--a400)"></span>
+      <div><div style="font-size:23px;font-weight:600">Procurement agent</div><div style="font-size:17px;color:#9aa3b2">tools: dualpay · create_invoice, pay_invoice, get_spending_status</div></div>
+    </div>
+    <div class="chatb" data-in="0.9" style="align-self:flex-end;background:var(--s600)">Reorder the sample pack from Northwind Coffee.</div>
+    <div class="chatb" data-in="2.2" style="background:#1d2335"><span style="color:#9aa3b2;font-size:18px">tool call</span><br><span class="mono" style="font-size:19px;color:var(--a300)">pay_invoice(</span><span class="mono" style="font-size:19px">"inv_a91f…"</span><span class="mono" style="font-size:19px;color:var(--a300)">)</span></div>
+    <div class="chatb" data-in="15.8" style="background:#1d2335;border:2px solid rgba(110,231,183,.45)">
+      <span style="color:var(--p300);font-weight:700">✓ Paid 3.00 tUSD8 to Northwind Coffee.</span><br>
+      <span style="font-size:19px;color:#b6bdca">Receipt <span class="mono">0x51be…07ad</span> · within limits · 0 gas</span>
+    </div>
+  </div>
+  <!-- terminal -->
+  <div class="term abs" data-in="1.4" data-anim="right" style="left:800px;top:140px;width:1048px;height:860px;font-size:25px;line-height:1.65">
+    <div class="g" style="font-size:18px;margin-bottom:14px">● ● ●   dualpay-mcp · x402</div>
+    <div data-type="2.6,0.8" class="w">→ GET /v1/invoices/inv_a91f…/pay</div>
+    <div data-in="4.6" data-anim="fade" class="y" style="font-weight:700">← 402 Payment Required</div>
+    <div data-type="5.2,0.6" class="g">  PAYMENT-REQUIRED:</div>
+    <div data-type="5.7,0.6">    x402Version: 2, network: eip155:44005</div>
+    <div data-type="6.2,0.6">    amount: <span class="w">"3.00"</span> tUSD8 · payTo: Northwind Coffee</div>
+    <div data-type="6.7,0.5">    accepts: [</div>
+    <div data-type="7.1,0.4" class="b">      dualpay-authorization,</div>
+    <div data-type="7.5,0.4" class="y">      dualpay-agent-wallet,</div>
+    <div data-type="7.9,0.4" class="b">      dualpay-onchain ]</div>
+    <div data-in="9.6" data-anim="fade" style="margin-top:12px" class="w">✎ sign PayIntent · AgentWallet <span class="y">0x7a2D…c19E</span></div>
+    <div data-type="10.8,0.8" class="w" style="margin-top:12px">→ GET /v1/invoices/inv_a91f…/pay</div>
+    <div data-type="11.5,0.6" class="g">  PAYMENT-SIGNATURE: eyJ4NDAyVmVyc2lvbiI6Mi…</div>
+    <div data-in="13.3" data-anim="fade" class="gr" style="font-weight:700;margin-top:12px">← 200 OK</div>
+    <div data-type="13.8,0.7">  { object: "receipt", amount: "3.00",</div>
+    <div data-type="14.4,0.7">    tx_hash: <span class="gr">"0x51be…07ad"</span>, gas_paid_by: relayer }</div>
+  </div>
+</div></section>
+
+<!-- ======================= 9 LIMITS ======================= -->
+<section class="scene ink-bg" id="limits"><div class="cam">
+  <div class="grid"></div>
+  <div class="chapter light" data-in="0.1"><b>08</b>Limits the chain enforces</div>
+  <div class="abs" data-in="0.3" data-anim="up" style="left:72px;top:150px;width:780px;padding:40px;border-radius:0;background:#fff;color:var(--ink);border-top:10px solid var(--a400)">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="display:flex;align-items:center;gap:14px"><span class="sq" style="width:44px;height:44px;color:var(--a500)"></span><div class="disp" style="font-size:40px;font-weight:600">AgentWallet</div></div>
+      <span class="mono" style="font-size:19px;color:var(--muted)">0x7a2D…c19E</span>
+    </div>
+    <div style="margin-top:28px;display:grid;grid-template-columns:1fr 1fr;gap:18px">
+      <div class="stat" data-in="1.2" style="background:var(--canvas)"><div class="k">Per-payment cap</div><div class="v tab">5.00 <small>tUSD8</small></div></div>
+      <div class="stat" data-in="1.9" style="background:var(--canvas)"><div class="k">Daily limit</div><div class="v tab">20.00 <small>tUSD8</small></div></div>
+    </div>
+    <div data-in="2.6" style="margin-top:18px">
+      <div style="display:flex;justify-content:space-between;font-size:19px;color:var(--muted)"><span>Spent in last 24 h</span><span class="tab"><b style="color:var(--ink)">3.00</b> / 20.00</span></div>
+      <div style="height:14px;border-radius:99px;background:#e9edf2;margin-top:10px;overflow:hidden"><div data-bar="2.9,1.2,0,15" style="height:100%;background:var(--a500);border-radius:99px;width:0"></div></div>
+    </div>
+    <div data-in="3.6" style="margin-top:26px">
+      <div style="font-size:19px;color:var(--muted);margin-bottom:10px">Merchant allowlist</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap"><span class="pill paid">✓ ComputeHub</span><span class="pill paid">✓ Northwind Coffee</span><span class="pill ref">✕ everyone else</span></div>
+    </div>
+    <div data-in="4.3" style="margin-top:22px;font-size:19px;color:var(--muted);display:flex;justify-content:space-between"><span>Expires 31 Jan 2027</span><span>Owner can revoke any time</span></div>
+  </div>
+  <div class="term abs" data-in="6.6" data-anim="right" style="left:920px;top:150px;width:928px;height:520px">
+    <div class="g" style="font-size:18px;margin-bottom:14px">● ● ●   agent</div>
+    <div data-type="7.0,1.0" class="w">→ pay_invoice("inv_ff02…")  amount 50.00</div>
+    <div data-type="8.2,0.7" class="g">  AgentWallet.payWithSignature(…)</div>
+    <div data-in="9.3" data-anim="fade" class="r" style="font-weight:700">  ✕ reverted: OverPerPaymentCap(50.00 &gt; 5.00)</div>
+    <div data-in="10.4" data-anim="fade" class="y" style="font-weight:700;margin-top:12px">← 402 Payment Required</div>
+    <div data-type="10.9,0.8">  error_code: <span class="r">"spending_policy_violation"</span></div>
+    <div data-type="11.6,0.6">  reason: <span class="w">"OverPerPaymentCap"</span></div>
+  </div>
+  <div class="abs" data-in="11.2" data-anim="pop" style="left:920px;top:710px;width:928px;padding:30px 36px;border-radius:22px;background:rgba(179,38,30,.16);border:2px solid rgba(255,138,128,.5);display:flex;align-items:center;gap:28px">
+    <div style="width:90px;height:90px;border-radius:20px;background:#b3261e;display:flex;align-items:center;justify-content:center;font-size:48px;font-weight:800">✕</div>
+    <div><div style="font-size:24px;color:#ffb4ab;font-weight:600">Funds moved</div><div class="disp tab" style="font-size:60px;font-weight:600;color:#fff">0.00 tUSD8</div></div>
+  </div>
+</div></section>
+
+<!-- ======================= 10 MERCHANT ======================= -->
+<section class="scene canvas-bg" id="merchant"><div class="cam">
+  <div class="chapter" data-in="0.1"><b>09</b>One dashboard</div>
+  <div class="browser" data-in="0.2" data-anim="up" style="left:110px;top:130px;width:1700px;height:880px">
+    <div class="bar"><i></i><i></i><i></i><div class="url"><span class="lock"></span><span id="mUrl">dualpay.app/dashboard/payments</span></div></div>
+    <div class="vp">
+      <div class="layer" data-out="7.0" data-anim="fade"><img src="shots/payments.png">
+        <div class="hl" data-in="1.2" data-out="6.0" data-anim="fade" style="left:386px;top:385px;width:1265px;height:75px;border-color:var(--a500)"><span class="hl-tag" style="background:var(--a500)"><span class="sq" style="width:13px;height:13px;color:#fff"></span>AI agent</span></div>
+        <div class="hl" data-in="1.8" data-out="6.0" data-anim="fade" style="left:386px;top:466px;width:1265px;height:75px;border-color:var(--s600)"><span class="hl-tag" style="background:var(--s600)"><span class="dot" style="width:13px;height:13px;color:#fff"></span>Person</span></div>
+        <div class="hl" data-in="2.2" data-out="6.0" data-anim="fade" style="left:386px;top:546px;width:1265px;height:75px;border-color:var(--s600)"><span class="hl-tag" style="background:var(--s600)"><span class="dot" style="width:13px;height:13px;color:#fff"></span>Person</span></div>
+        <div class="hl" data-in="2.6" data-out="6.0" data-anim="fade" style="left:386px;top:626px;width:1265px;height:75px;border-color:var(--a500)"><span class="hl-tag" style="background:var(--a500)"><span class="sq" style="width:13px;height:13px;color:#fff"></span>AI agent</span></div>
+        <div class="tgt" id="mWooRow" style="left:412px;top:544px;width:438px;height:79px"></div>
+      </div>
+      <div class="layer" data-in="6.9" data-out="11.3" data-anim="fade"><div class="scroller" id="mScroll"><img src="shots/invoice-full.png">
+        <div class="tgt" id="mRefund" style="left:639px;top:1141px;width:104px;height:47px"></div>
+        <div class="abs" data-in="10.0" data-anim="fade" style="left:639px;top:1141px;width:148px;height:47px;background:#3a3f4b;border-radius:11px;color:#fff;font-size:18.4px;font-weight:500;display:flex;align-items:center;justify-content:center">Submitting…</div>
+      </div><div class="pin"><img src="shots/invoice-full.png"></div></div>
+      <div class="layer" data-in="11.2" data-out="13.7" data-anim="fade"><img src="shots/invoice-refunded-full.png"></div>
+      <div class="layer" data-in="13.6" data-anim="fade"><img src="shots/payments-refunded.png">
+        <div class="hl" data-in="14.0" data-out="99" data-anim="fade" style="left:386px;top:546px;width:1265px;height:75px;border-color:var(--s600)"><span class="hl-tag" style="background:var(--s600)"><span class="dot" style="width:13px;height:13px;color:#fff"></span>Refunded</span></div>
+      </div>
+    </div>
+  </div>
+  <div class="abs" data-in="11.6" data-out="13.8" data-anim="up" style="left:1180px;top:780px;width:600px;padding:22px 26px;border-radius:18px;background:var(--ink);color:#fff;box-shadow:0 20px 50px -20px rgba(11,14,23,.5);z-index:8;font-size:19px;line-height:1.65">
+    <div style="font-size:21px;font-weight:600;color:var(--p300)">✓ Refund confirmed on Aevum</div>
+    <div>Sent by the DualPay relayer · <b>merchant gas: 0</b></div>
+    <div class="mono" style="font-size:17px;color:#9aa3b2">webhook invoice.refunded → 200</div>
+  </div>
+</div></section>
+
+<!-- ======================= 11 DEVS ======================= -->
+<section class="scene ink-bg" id="devs"><div class="cam">
+  <div class="grid"></div>
+  <div class="chapter light" data-in="0.1"><b>10</b>For developers</div>
+  <div class="term abs" data-in="0.4" data-anim="up" style="left:72px;top:150px;width:880px;height:340px;font-size:21px">
+    <div class="g" style="font-size:17px;margin-bottom:10px">REST · create an invoice</div>
+    <div data-type="0.8,1.2"><span class="b">curl</span> -X POST $APP_URL/v1/invoices \</div>
+    <div data-type="1.8,1.0">  -H <span class="gr">"Authorization: Bearer $DUALPAY_API_KEY"</span> \</div>
+    <div data-type="2.6,0.8">  -H <span class="gr">"Idempotency-Key: order-42"</span> \</div>
+    <div data-type="3.2,1.0">  -d <span class="y">'{"amount":"12.50","description":"Order 42"}'</span></div>
+  </div>
+  <div class="term abs" data-in="1.4" data-anim="up" style="left:980px;top:150px;width:868px;height:340px;font-size:21px">
+    <div class="g" style="font-size:17px;margin-bottom:10px">TypeScript SDK</div>
+    <div data-type="1.8,0.9"><span class="b">import</span> { DualPay, payInvoice } <span class="b">from</span> <span class="gr">"@dualpay/sdk"</span>;</div>
+    <div data-type="2.8,1.0"><span class="b">const</span> invoice = <span class="b">await</span> dualpay.<span class="y">createInvoice</span>({ amount: <span class="gr">"12.50"</span> });</div>
+    <div data-type="3.9,0.6" class="g">// agent side</div>
+    <div data-type="4.4,1.0"><span class="b">const</span> { receipt } = <span class="b">await</span> <span class="y">payInvoice</span>(invoice.pay_url, { account, agentWallet });</div>
+  </div>
+  <div class="abs" data-in="3.0" data-anim="up" style="left:72px;top:530px;width:1776px;display:grid;grid-template-columns:repeat(4,1fr);gap:22px">
+    <div style="padding:30px;border-radius:22px;background:#121726;border:1px solid rgba(255,255,255,.1)"><div class="mono" style="color:var(--a300);font-size:22px">create_invoice</div><div style="color:#9aa3b2;font-size:19px;margin-top:8px">MCP tool</div></div>
+    <div style="padding:30px;border-radius:22px;background:#121726;border:1px solid rgba(255,255,255,.1)"><div class="mono" style="color:var(--a300);font-size:22px">get_invoice</div><div style="color:#9aa3b2;font-size:19px;margin-top:8px">MCP tool</div></div>
+    <div style="padding:30px;border-radius:22px;background:#121726;border:1px solid rgba(255,255,255,.1)"><div class="mono" style="color:var(--a300);font-size:22px">pay_invoice</div><div style="color:#9aa3b2;font-size:19px;margin-top:8px">MCP tool · x402</div></div>
+    <div style="padding:30px;border-radius:22px;background:#121726;border:1px solid rgba(255,255,255,.1)"><div class="mono" style="color:var(--a300);font-size:22px">get_spending_status</div><div style="color:#9aa3b2;font-size:19px;margin-top:8px">MCP tool</div></div>
+  </div>
+  <div class="abs" data-in="5.2" data-anim="up" style="left:72px;top:720px;width:1776px;display:flex;gap:18px;flex-wrap:wrap;font-size:22px">
+    <span class="pill" style="background:rgba(255,255,255,.08);color:#fff;padding:12px 22px">Signed webhooks · HMAC-SHA256</span>
+    <span class="pill" style="background:rgba(255,255,255,.08);color:#fff;padding:12px 22px">Idempotent creates</span>
+    <span class="pill" style="background:rgba(255,255,255,.08);color:#fff;padding:12px 22px">Automatic retries</span>
+    <span class="pill" style="background:rgba(255,255,255,.08);color:#fff;padding:12px 22px">49 Foundry tests, incl. fuzzing</span>
+    <span class="pill" style="background:rgba(255,255,255,.08);color:#fff;padding:12px 22px">Verified contracts</span>
+  </div>
+</div></section>
+
+<!-- ======================= 12 OUTRO ======================= -->
+<section class="scene blue-bg" id="outro"><div class="cam">
+  <div class="grid"></div>
+  <div class="abs" style="left:0;right:0;top:230px;display:flex;flex-direction:column;align-items:center;text-align:center">
+    <svg viewBox="0 0 32 32" width="130" height="130" data-in="0.2" data-anim="pop"><rect width="32" height="32" rx="8" fill="#fff"/><circle cx="11" cy="16" r="4.5" fill="#2545f5"/><rect x="17.5" y="11.5" width="9" height="9" rx="2" fill="#2545f5"/></svg>
+    <h1 class="disp" data-in="0.6" style="font-size:110px;line-height:1;font-weight:600;margin-top:40px">DualPay</h1>
+    <p data-in="1.2" style="font-size:40px;margin-top:20px;color:rgba(255,255,255,.9)">Checkout for humans <span class="dot" style="width:.55em;height:.55em"></span> and AI agents <span class="sq" style="width:.55em;height:.55em;color:var(--a300)"></span></p>
+    <div data-in="2.4" style="display:flex;gap:16px;margin-top:50px;font-size:23px">
+      <span class="pill" style="background:rgba(255,255,255,.14);color:#fff;padding:12px 22px">WooCommerce</span>
+      <span class="pill" style="background:rgba(255,255,255,.14);color:#fff;padding:12px 22px">Shopify</span>
+      <span class="pill" style="background:rgba(255,255,255,.14);color:#fff;padding:12px 22px">REST API &amp; SDK</span>
+      <span class="pill" style="background:rgba(255,255,255,.14);color:#fff;padding:12px 22px">MCP · x402</span>
+    </div>
+    <p data-in="3.4" style="font-size:24px;margin-top:44px;color:rgba(255,255,255,.75)">Live on the QDay Aevum testnet · chain 44005 · Built for the Aevum Builder Challenge #1 · MIT</p>
+  </div>
+</div></section>
+
+<svg id="cursor" viewBox="0 0 24 24"><path d="M4 2 L4 19 L8.5 15 L11.5 22 L14.5 20.7 L11.6 14 L18 14 Z" fill="#fff" stroke="#0b0e17" stroke-width="1.6" stroke-linejoin="round"/></svg>
+<div id="ripple"></div>
+<div id="caption"></div>
+<div id="progress"></div>
+</div>
+
+<script>
+// ---- timeline ------------------------------------------------------------------------------------------------
+const SCENES = [
+  ["intro",10],["problem",16],["solution",19.5],["onboard",14],["woo",14],["checkout",16],
+  ["shopify",18],["agent",22],["limits",17],["merchant",16],["devs",10],["outro",7.5]
+];
+const VO_OFFSET = 0.7; // narration starts this long after a scene begins
+let acc = 0;
+const scenes = SCENES.map(([id, dur]) => { const s = { id, dur, start: acc, el: document.getElementById(id) }; acc += dur; return s; });
+const TOTAL = acc;
+window.TIMELINE = { scenes: scenes.map(({id,dur,start}) => ({id,dur,start})), total: TOTAL, voOffset: VO_OFFSET };
+
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = (x) => { x = clamp(x); return x < .5 ? 4*x*x*x : 1 - Math.pow(-2*x + 2, 3) / 2; };
+const easeOut = (x) => 1 - Math.pow(1 - clamp(x), 3);
+const back = (x) => { x = clamp(x); const c1 = 1.5, c3 = c1 + 1; return 1 + c3*Math.pow(x-1,3) + c1*Math.pow(x-1,2); };
+const win = (lt, a, d) => clamp((lt - a) / d);
+
+// cache animated elements per scene
+for (const s of scenes) {
+  s.ins = [...s.el.querySelectorAll("[data-in],[data-out]")];
+  s.types = [...s.el.querySelectorAll("[data-type]")].map((el) => ({ el, html: el.innerHTML, len: el.textContent.length, spec: el.dataset.type.split(",").map(Number) }));
+  s.counts = [...s.el.querySelectorAll("[data-count]")];
+  s.bars = [...s.el.querySelectorAll("[data-bar]")];
+  s.cam = s.el.querySelector(".cam");
+}
+
+// truncate HTML to n visible chars, keeping tags
+function truncHTML(html, n) {
+  let out = "", count = 0, i = 0;
+  while (i < html.length && count < n) {
+    if (html[i] === "<") { const j = html.indexOf(">", i); out += html.slice(i, j + 1); i = j + 1; }
+    else if (html[i] === "&") { const j = html.indexOf(";", i); out += html.slice(i, j + 1); i = j + 1; count++; }
+    else { out += html[i++]; count++; }
+  }
+  // close open spans/b
+  const opens = (out.match(/<(span|b)[\s>]/g) || []).length - (out.match(/<\/(span|b)>/g) || []).length;
+  for (let k = 0; k < opens; k++) out += "</span>";
+  return out;
+}
+
+function applyIn(el, lt) {
+  const tin = el.dataset.in !== undefined ? +el.dataset.in : -1e9;
+  const tout = el.dataset.out !== undefined ? +el.dataset.out : 1e9;
+  const kind = el.dataset.anim || "up";
+  const p = el.dataset.in !== undefined ? win(lt, tin, kind === "pop" ? 0.5 : 0.6) : 1;
+  const q = 1 - win(lt, tout, 0.35);
+  const op = (kind === "pop" ? clamp(p * 2) : easeOut(p)) * q;
+  let tr = "";
+  if (kind === "up") tr = `translateY(${(1 - easeOut(p)) * 36}px)`;
+  else if (kind === "left") tr = `translateX(${(1 - easeOut(p)) * -60}px)`;
+  else if (kind === "right") tr = `translateX(${(1 - easeOut(p)) * 60}px)`;
+  else if (kind === "pop") tr = `scale(${0.82 + 0.18 * back(p)})`;
+  el.style.opacity = op;
+  if (tr) el.style.transform = (el._baseTr || "") + tr;
+  el.style.visibility = op < 0.001 ? "hidden" : "visible";
+}
+
+function fmt(v, dec) { return v.toLocaleString("en-US", { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+
+// ---- cursor -----------------------------------------------------------------------------------------------------
+const cursor = document.getElementById("cursor"), ripple = document.getElementById("ripple");
+// [time, selector or [x,y], click?]
+const CURSOR = {
+  onboard: [[0.6,[1500,900]],[1.6,"#obPasskey","click"],[3.0,"#obPasskey"],[4.6,[1400,900]]],
+  woo: [[0.8,[700,950]],[2.2,"#rDP","click"],[3.6,"#rDP"],[4.8,"#placeOrder","click"],[6.0,"#placeOrder"]],
+  checkout: [[0.4,[900,980]],[1.3,"#ckBtnConnect","click"],[2.6,"#ckBtnConnect"],[3.9,"#signBtn","click"],[5.0,"#signBtn"],[6.2,[1060,960]]],
+  shopify: [[0.6,[900,950]],[1.8,"#sDP","click"],[2.6,"#sDP"],[3.7,"#sComplete","click"],[4.4,"#sComplete"],[5.8,[700,800]],[7.3,"#sPayBtn","click"],[8.4,"#sPayBtn"],[9.5,[1000,980]]],
+  merchant: [[4.4,[1300,960]],[6.1,"#mWooRow","click"],[7.0,"#mWooRow"],[8.6,[1000,700]],[9.6,"#mRefund","click"],[10.6,"#mRefund"],[12.0,[1500,980]]],
+};
+function targetPos(target, sceneEl) {
+  if (Array.isArray(target)) return target;
+  const el = sceneEl.querySelector(target);
+  const r = el.getBoundingClientRect();
+  return [r.left + r.width * 0.5, r.top + r.height * 0.55];
+}
+function renderCursor(s, lt) {
+  const kf = CURSOR[s.id];
+  if (!kf) return false;
+  const first = kf[0][0], last = kf[kf.length - 1][0];
+  const vis = win(lt, first - 0.3, 0.3) * (1 - win(lt, last, 0.4));
+  let x, y;
+  if (lt <= first) [x, y] = targetPos(kf[0][1], s.el);
+  else if (lt >= last) [x, y] = targetPos(kf[kf.length - 1][1], s.el);
+  else {
+    let i = 0; while (kf[i + 1][0] < lt) i++;
+    const a = kf[i], b = kf[i + 1];
+    const [x0, y0] = targetPos(a[1], s.el), [x1, y1] = targetPos(b[1], s.el);
+    const p = ease((lt - a[0]) / (b[0] - a[0]));
+    x = x0 + (x1 - x0) * p; y = y0 + (y1 - y0) * p - Math.sin(p * Math.PI) * 40;
+  }
+  cursor.style.opacity = vis;
+  cursor.style.transform = `translate(${x - 6}px, ${y - 4}px)`;
+  // clicks
+  let rip = 0, rx = 0, ry = 0;
+  for (const k of kf) if (k[2] === "click") {
+    const d = lt - k[0];
+    if (d >= 0 && d < 0.6) { rip = 1 - d / 0.6; [rx, ry] = targetPos(k[1], s.el); }
+    const el = typeof k[1] === "string" ? s.el.querySelector(k[1]) : null;
+    if (el) el.classList.toggle("pressed", d >= 0 && d < 0.18);
+  }
+  ripple.style.opacity = rip * vis;
+  ripple.style.left = rx + "px"; ripple.style.top = ry + "px";
+  ripple.style.transform = `scale(${0.4 + (1 - rip) * 1.0})`;
+  return true;
+}
+
+// ---- scene hooks ------------------------------------------------------------------------------------------------
+function pathPoint(id, p) { const path = document.getElementById(id); const L = path.getTotalLength(); const pt = path.getPointAtLength(L * clamp(p)); return [pt.x, pt.y]; }
+function placeToken(el, pts, lt, t0, segDur) {
+  // pts: list of path ids traversed in sequence
+  const total = pts.length * segDur;
+  const p = (lt - t0) / total;
+  if (p < 0 || p > 1.15) { el.style.opacity = 0; return; }
+  const k = Math.min(pts.length - 1, Math.floor(clamp(p, 0, 0.9999) * pts.length));
+  const local = clamp(p * pts.length - k);
+  const [x, y] = pathPoint(pts[k], ease(local));
+  el.style.left = x + "px"; el.style.top = y + "px";
+  el.style.opacity = p > 1 ? 1 - (p - 1) / 0.15 : Math.min(1, p * 8);
+}
+const HOOKS = {
+  intro(lt) {
+    const c = document.getElementById("logoC"), sq = document.getElementById("logoS");
+    const a = back(win(lt, 0.6, 0.5)), b = back(win(lt, 0.8, 0.5));
+    c.setAttribute("r", 4.5 * a); sq.setAttribute("transform", `translate(${22 - 22 * b} ${16 - 16 * b}) scale(${b})`);
+  },
+  solution(lt) {
+    placeToken(document.getElementById("tokA"), ["pA1", "pA2", "pC"], lt, 10.6, 0.9);
+    placeToken(document.getElementById("tokB"), ["pB1", "pB2", "pC"], lt, 11.8, 0.9);
+  },
+  woo(lt) {
+    const sel = lt >= 2.3;
+    document.getElementById("rDP").classList.toggle("sel", sel);
+    document.getElementById("wooDPdesc").style.height = (ease(win(lt, 2.4, 0.4)) * 50) + "px";
+    document.getElementById("wooSpin").style.transform = `rotate(${lt * 400}deg)`;
+  },
+  checkout(lt) {
+    const secs = 14 * 60 + 52 - Math.floor(lt);
+    document.getElementById("countdown").textContent = `${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}`;
+    document.getElementById("ckSpin").style.transform = `rotate(${lt * 400}deg)`;
+    document.getElementById("ckStatus").textContent = lt < 6.6 ? "Relaying · DualPay pays the gas" : "Confirming on Aevum · block 5,412,881";
+  },
+  shopify(lt) {
+    document.getElementById("sDP").classList.toggle("sel", lt >= 1.9);
+    document.getElementById("sDPdesc").style.height = (ease(win(lt, 2.0, 0.4)) * 64) + "px";
+    document.getElementById("sDPdesc").style.paddingTop = (ease(win(lt, 2.0, 0.4)) * 10) + "px";
+    document.getElementById("sPayState").textContent = lt >= 10 ? "paid ✓" : "pending";
+    document.getElementById("sPayState").style.color = lt >= 10 ? "#047857" : "#b45309";
+  },
+  onboard(lt) {
+    document.getElementById("obUrl").textContent = lt < 5.5 ? "dualpay.app/signup" : "dualpay.app/dashboard";
+    document.getElementById("obScroll").style.transform = `translateY(${-647 * ease(win(lt, 8.2, 3.6))}px)`;
+  },
+  merchant(lt) {
+    document.getElementById("mUrl").textContent = lt < 6.9 ? "dualpay.app/dashboard/payments" : lt < 13.6 ? "dualpay.app/dashboard/invoices/inv_7c1e4b" : "dualpay.app/dashboard/payments";
+    document.getElementById("mScroll").style.transform = `translateY(${-482 * ease(win(lt, 7.5, 1.5))}px)`;
+  },
+};
+
+// ---- captions ---------------------------------------------------------------------------------------------------
+const CAPTIONS = {}; // filled by render script: id -> [{t, text}]
+const capEl = document.getElementById("caption");
+
+// ---- seek -------------------------------------------------------------------------------------------------------
+const FADE = 0.45;
+window.seek = function (t) {
+  let cursorShown = false;
+  for (const s of scenes) {
+    const lt = t - s.start;
+    const visible = lt > -FADE && lt < s.dur + FADE;
+    if (!visible) { s.el.style.opacity = 0; s.el.style.display = "none"; continue; }
+    s.el.style.display = "block";
+    const op = s.start === 0 ? win(lt, 0, 0.6) : win(lt, -FADE, FADE * 2);
+    const outOp = s.start + s.dur >= TOTAL ? 1 - win(lt, s.dur - 1.2, 1.2) : 1;
+    s.el.style.opacity = Math.min(op, outOp);
+    s.el.style.zIndex = lt < 0 ? 2 : 1;
+    s.cam.style.transform = `scale(${1 + 0.025 * clamp(lt / s.dur)})`;
+    for (const el of s.ins) applyIn(el, lt);
+    for (const ty of s.types) {
+      const [t0, d] = ty.spec; const n = Math.round(ty.len * clamp((lt - t0) / d));
+      ty.el.innerHTML = n >= ty.len ? ty.html : n <= 0 ? "&nbsp;" : truncHTML(ty.html, n) + '<span style="background:#cbd2de;color:transparent">_</span>';
+    }
+    for (const el of s.counts) { const [t0, d, a, b, dec] = el.dataset.count.split(",").map(Number); el.textContent = fmt(a + (b - a) * easeOut((lt - t0) / d), dec); }
+    for (const el of s.bars) { const [t0, d, a, b] = el.dataset.bar.split(",").map(Number); el.style.width = (a + (b - a) * easeOut((lt - t0) / d)) + "%"; }
+    if (HOOKS[s.id]) HOOKS[s.id](lt);
+    if (lt >= 0 && lt < s.dur && renderCursor(s, lt)) cursorShown = true;
+  }
+  if (!cursorShown) { cursor.style.opacity = 0; ripple.style.opacity = 0; }
+  // captions
+  let cap = "", capOp = 0;
+  for (const s of scenes) {
+    const list = CAPTIONS[s.id]; if (!list) continue;
+    const lt = t - s.start - VO_OFFSET;
+    for (const c of list) if (lt >= c.t && lt < c.end) { cap = c.text; capOp = Math.min(win(lt, c.t, 0.15), 1 - win(lt, c.end - 0.15, 0.15)); }
+  }
+  capEl.textContent = cap; capEl.style.opacity = cap ? capOp : 0;
+  document.getElementById("progress").style.width = (t / TOTAL * 100) + "%";
+};
+window.setCaptions = (c) => Object.assign(CAPTIONS, c);
+document.fonts.ready.then(() => { window.READY = true; seek(+(location.hash.slice(1) || 0)); });
+</script>
+</body>
+</html>
